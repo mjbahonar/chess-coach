@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chess Coach</title>
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav class="rail" aria-label="Main">
+  <img src="/logo.svg" alt="Chess Coach" width="44" height="44">
+  <button id="back" disabled><svg viewBox="0 0 24 24" class="turn"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Back</button>
+  <button data-view="games"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Games</button>
+  <button data-view="review"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg>Review</button>
+  <button data-view="lab"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500M13 20h7"/></svg>Board</button>
+  <button data-view="mistakes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Mistakes</button>
+  <button data-view="puzzles"><svg viewBox="0 0 24 24"><path d="M9 4.500a2 2 0 0 1 4 0V7h5v4.500h-1.500a2 2 0 0 0 0 4H18V20H5v-4.500h1.500a2 2 0 0 0 0-4H5V7h4z"/></svg>Practice</button>
+  <button data-view="play"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 2.200 5H16v2h-2l1 6h2v4H7v-4h2l1-6H8V8h1.800A3 3 0 0 1 12 3z"/></svg>Play</button>
+  <button data-view="history"><svg viewBox="0 0 24 24"><path d="M4.500 9.500a8 8 0 1 1-.4 4M4 4.500v5h5M12 8v4.500l3 2"/></svg>History</button>
+  <button data-view="report"><svg viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8M15 7h5v5"/></svg>Report</button>
+  <button data-view="settings" class="bottom"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg>Settings</button>
+</nav>
+<div class="stage">
+<div id="working" class="working" hidden>
+  <span id="working-text"></span><progress id="working-bar" max="100"></progress>
+  <button id="stop-all" data-icon="stop">Stop analysis</button>
+</div>
+
+<section id="games" class="view">
+  <div class="panel">
+    <h1>Add games</h1>
+    <h3>From Lichess and chess.com</h3>
+    <label for="l-count">How many games</label>
+    <select id="l-count"><option value="5">Last 5</option><option value="10" selected>Last 10</option><option value="25">Last 25</option><option value="50">Last 50</option><option value="100">Last 100</option><option value="300">Last 300</option><option value="1000">Up to 1000</option></select>
+    <label class="check"><input type="checkbox" id="l-now" checked> Analyse them right away</label>
+    <button id="l-quick" data-icon="again" class="wide">Sync now</button>
+    <button id="l-check" class="wide">How many are there?</button>
+    <div id="quick-info" class="muted" role="status"></div>
+    <p id="quick-msg" class="msg" role="status"></p>
+    <form id="import">
+      <h3>From PGN</h3>
+      <textarea id="pgn" rows="5" spellcheck="false" aria-label="PGN" placeholder="Paste a PGN or a Lichess game link, or drop a .pgn file"></textarea>
+      <label class="file" data-icon="file">Choose a file<input type="file" id="file" accept=".pgn,.txt"></label>
+      <label for="side">You played</label>
+      <select id="side"><option value="auto">Detect my name</option><option value="white">White</option><option value="black">Black</option><option value="both">Neither, review both sides</option></select>
+      <button class="primary" data-icon="chart">Analyse</button>
+      <p id="import-msg" class="msg" role="status"></p>
+    </form>
+  </div>
+  <main class="work"><h2>Your games</h2><div id="g-bar" class="bar" hidden>
+      <input id="g-find" placeholder="Find a player" aria-label="Find a player" autocomplete="off" spellcheck="false">
+      <select id="g-pick" aria-label="Result"><option value="">All</option><option value="star">With a star</option><option value="won">You won</option><option value="lost">You lost</option><option value="draw">Draw</option></select>
+      <span id="g-count" class="muted"></span>
+      <button id="g-report" data-icon="trend">Report</button>
+    </div>
+    <div id="game-list"></div></main>
+</section>
+
+<section id="review" class="view">
+  <aside class="panel">
+    <h1 id="r-title"></h1>
+    <p id="r-sub" class="muted"></p>
+    <div id="r-summary"></div>
+    <div id="r-moves" class="moves"></div>
+    <div class="actions">
+      <button id="r-try" data-icon="pen">Try other moves</button>
+      <button id="r-play" data-icon="play">Play from here</button>
+      <a id="r-chesscom" data-icon="out" class="btn" target="_blank" rel="noopener noreferrer">Game on chess.com</a>
+      <a id="r-lichess" data-icon="out" class="btn" target="_blank" rel="noopener noreferrer">Game on Lichess</a>
+      <a id="r-pgn" data-icon="down" class="btn">Save annotated PGN</a>
+      <select id="r-side" aria-label="You played"><option value="white">I played White</option><option value="black">I played Black</option><option value="both">Review both sides</option></select>
+    </div>
+  </aside>
+  <main class="work review-work">
+    <div class="board-col">
+      <div id="p-top" class="player"></div>
+      <div class="board-row">
+        <div id="evalbar" class="evalbar"><div></div><span></span></div>
+        <div id="board" class="board"></div>
+      </div>
+      <div id="p-bottom" class="player"></div>
+      <div class="controls">
+        <div class="group">
+          <button data-go="start" title="Start" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M7 6v12"/></svg></button>
+          <button data-go="prev" title="Previous (Left)" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button data-go="auto" title="Play through the game (Space)" aria-label="Play through the game"></button>
+          <button data-go="next" title="Next (Right)" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button data-go="end" title="End" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M17 6v12"/></svg></button>
+        </div>
+        <button data-go="flip" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24"><path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.500 8.500L16 5l3.500 3.500"/></svg></button>
+        <button data-share="review" title="Share" aria-label="Share" data-icon="share"></button>
+        <span class="time" id="r-time" title="Time in the real game: until this move / whole game" data-icon="clock"><span></span></span>
+        <button data-go="mistake" data-icon="next" class="primary" title="Next mistake (Down)">Next mistake</button>
+      </div>
+      <div id="graph" class="graph"></div>
+    </div>
+    <div id="coach" class="coach" aria-live="polite"></div>
+  </main>
+</section>
+
+<section id="lab" class="view">
+  <aside class="panel">
+    <h1>Analysis board</h1>
+    <button id="x-back" data-icon="back" hidden><span></span></button>
+    <div id="x-moves" class="moves"></div>
+    <div id="x-other"></div>
+    <div class="actions">
+      <button id="x-drop" data-icon="undo">Remove this move</button>
+      <button id="x-play" data-icon="play">Play from here</button>
+      <button id="x-new" data-icon="plus">New board</button>
+    </div>
+    <form id="x-line">
+      <h3>Keep as an opening line</h3>
+      <input id="x-opening" aria-label="Name of the opening" placeholder="Name of the opening" autocomplete="off" required maxlength="60" dir="auto">
+      <select id="x-color" aria-label="You play"><option value="white">You play White</option><option value="black">You play Black</option></select>
+      <button data-icon="mark">Save the line</button>
+      <p id="x-line-msg" class="msg" role="status"></p>
+    </form>
+    <form id="x-open">
+      <h3>Open a position or a game</h3>
+      <textarea id="x-text" rows="3" spellcheck="false" aria-label="FEN or PGN" placeholder="Paste a position (FEN) or a game (PGN)"></textarea>
+      <button data-icon="folder">Open</button>
+      <p id="x-msg" class="msg" role="status"></p>
+    </form>
+  </aside>
+  <main class="work review-work">
+    <div class="board-col">
+      <div id="x-top" class="player"></div>
+      <div class="board-row">
+        <div id="x-evalbar" class="evalbar"><div></div><span></span></div>
+        <div id="x-board" class="board play"></div>
+      </div>
+      <div id="x-bottom" class="player"></div>
+      <div class="controls">
+        <div class="group">
+          <button data-lab="start" title="Start" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M7 6v12"/></svg></button><button data-lab="prev" title="Previous (Left)" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button data-lab="next" title="Next (Right)" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button data-lab="end" title="End" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M17 6v12"/></svg></button>
+        </div>
+        <button data-lab="flip" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24"><path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.500 8.500L16 5l3.500 3.500"/></svg></button>
+        <button data-share="lab" title="Share" aria-label="Share" data-icon="share"></button>
+      </div>
+    </div>
+    <div id="x-side" class="coach" aria-live="polite"></div>
+  </main>
+</section>
+
+<section id="mistakes" class="view">
+  <aside class="panel">
+    <h1>Mistakes</h1>
+    <label for="f-cls">Severity</label>
+    <select id="f-cls"><option value="">All</option><option value="blunder">Blunders</option><option value="mistake">Mistakes</option><option value="inaccuracy">Inaccuracies</option></select>
+    <label class="check"><input type="checkbox" id="f-learned"> Show learned ones</label>
+    <h3>By cause</h3>
+    <div id="themes"></div>
+  </aside>
+  <main class="work"><h2 id="m-title"></h2><div id="mistake-list"></div></main>
+</section>
+
+<section id="puzzles" class="view">
+  <aside class="panel">
+    <h1>Practice</h1>
+    <p id="t-level" class="muted"></p>
+    <div id="t-menu" class="menu"></div>
+  </aside>
+  <main class="work review-work">
+    <div class="board-col solo" id="t-left">
+      <div class="player"><span id="t-turn"></span><span id="t-dots" class="dots"></span><span class="time" id="t-time" title="Time on this puzzle"></span></div>
+      <div id="t-board" class="board play"></div>
+      <div class="controls"><button data-share="puzzles" title="Share" aria-label="Share" data-icon="share"></button></div>
+    </div>
+    <div id="t-side" class="coach" aria-live="polite"></div>
+  </main>
+</section>
+
+<section id="play" class="view">
+  <aside class="panel">
+    <button id="g-back" class="back" data-icon="back" hidden><span></span></button>
+    <h1>Play Stockfish</h1>
+    <label for="g-level">Level</label>
+    <select id="g-level"></select>
+    <label for="g-color">Your side</label>
+    <select id="g-color"><option value="white">White</option><option value="black">Black</option><option value="random">Random</option></select>
+    <label for="g-start">Start from</label>
+    <select id="g-start"></select>
+    <input id="g-fen" aria-label="Position (FEN)" placeholder="Paste a position (FEN)" autocomplete="off" spellcheck="false" hidden>
+    <label for="g-clock">Clock</label>
+    <select id="g-clock"><option value="">No limit, just count the time</option><option value="60+0">1 min</option><option value="180+2">3 min + 2 sec</option><option value="300+3">5 min + 3 sec</option><option value="600+0">10 min</option><option value="900+10">15 min + 10 sec</option><option value="1800+0">30 min</option></select>
+    <label class="check"><input type="checkbox" id="g-warn"> Warn me before a bad move</label>
+    <label class="check"><input type="checkbox" id="g-eval"> Show who is ahead</label>
+    <label class="check"><input type="checkbox" id="g-talk"> Comment on my moves</label>
+    <button id="g-new" data-icon="plus" class="primary wide">New game</button>
+    <p class="muted">Beginner and Casual make mistakes on purpose. The numbers are Stockfish's own rating setting.</p>
+  </aside>
+  <main class="work review-work">
+    <div class="board-col solo" id="g-left">
+      <div id="g-top" class="player"></div>
+      <div class="board-row">
+        <div id="g-evalbar" class="evalbar"><div></div><span></span></div>
+        <div id="g-board" class="board play"></div>
+      </div>
+      <div id="g-bottom" class="player"></div>
+      <div class="controls">
+        <div class="group">
+          <button data-look="start" title="Start" aria-label="Start"><svg viewBox="0 0 24 24"><path d="M18 6l-6 6 6 6M7 6v12"/></svg></button>
+          <button data-look="prev" title="Previous (Left)" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button data-look="next" title="Next (Right)" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+          <button data-look="end" title="End" aria-label="End"><svg viewBox="0 0 24 24"><path d="M6 6l6 6-6 6M17 6v12"/></svg></button>
+        </div>
+        <button data-look="flip" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24"><path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.500 8.500L16 5l3.500 3.500"/></svg></button>
+        <button data-share="play" title="Share" aria-label="Share" data-icon="share"></button>
+        <button id="g-sound" class="end" title="Sounds" aria-label="Sounds"></button>
+      </div>
+    </div>
+    <div id="g-side" class="coach" aria-live="polite"></div>
+  </main>
+</section>
+
+<section id="history" class="view">
+  <aside class="panel">
+    <h1>History</h1>
+    <div id="h-menu" class="menu"></div>
+    <div id="h-filter"></div>
+  </aside>
+  <main class="work"><h2 id="h-title"></h2><div id="h-list"></div></main>
+</section>
+
+<section id="report" class="view">
+  <main class="work"><div class="title-row"><h1>Report card</h1><span id="c-count" class="muted"></span><button id="c-reset" class="small" hidden>Clear filters</button></div><div id="c-filter"></div><div id="c-tabs" class="tabs" role="tablist"></div><div id="c-body"></div></main>
+</section>
+<section id="settings" class="view">
+  <div class="panel">
+    <h1>Settings</h1>
+    <h3>Language</h3>
+    <div class="languages"><button data-lang="fa"><img src="/flags/fa.svg" alt="">فارسی</button><button data-lang="en"><img src="/flags/en.svg" alt="">English</button></div>
+    <label for="s-theme">Appearance</label>
+    <select id="s-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+    <label for="level">Analysis depth</label>
+    <select id="level"><option value="quick">Quick</option><option value="normal" selected>Normal</option><option value="deep">Deep (about 4 times slower)</option></select>
+    <label for="s-glide">Piece movement</label>
+    <select id="s-glide"><option value="220">Smooth</option><option value="450">Smooth and slow</option><option value="0">No animation</option></select>
+    <label for="s-sound">Sounds</label>
+    <select id="s-sound"><option value="1">On</option><option value="0">Off</option></select>
+    <label for="s-tone">Explanations</label>
+    <select id="s-tone"><option value="easy">Simple</option><option value="exact">Detailed</option></select>
+    <label for="s-band">Rating of the players in "What people play here"</label>
+    <select id="s-band"><option value="">All ratings</option><option value="0">Under 1000</option><option value="1">1000 to 1400</option><option value="2">1400 to 1800</option><option value="3">1800 to 2200</option><option value="4">Over 2200</option></select>
+    <button id="s-keys" class="wide">Keyboard shortcuts</button>
+    <form id="lichess">
+      <h3>Your games online</h3>
+      <label for="l-source">Lichess username</label>
+      <input id="l-source" autocomplete="off" spellcheck="false">
+      <label for="c-source">chess.com username</label>
+      <input id="c-source" autocomplete="off" spellcheck="false">
+      <button class="primary" data-icon="down">Get games now</button>
+      <p id="lichess-msg" class="msg" role="status"></p>
+    </form>
+  </div>
+  <main class="work"><h2>Files on this computer</h2><p id="s-msg" class="msg error" role="alert"></p><div id="s-files"></div></main>
+</section>
+</div>
+<dialog id="share"></dialog>
+<dialog id="keys"></dialog>
+<div id="toast" role="status"></div>
+<script src="/easy.js"></script>
+<script src="/fa.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

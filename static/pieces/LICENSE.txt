@@ -1,0 +1,4 @@
+Staunty chess pieces by sadsnake1
+https://github.com/lichess-org/lila/tree/master/public/piece/staunty
+Licence: CC BY-NC-SA 4.0 (non-commercial use only)
+https://creativecommons.org/licenses/by-nc-sa/4.0/

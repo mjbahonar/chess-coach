@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Chess Coach">
+  <!-- A pawn whose head is a magnifying lens with a sage eye. -->
+  <rect width="64" height="64" rx="15" fill="#3a4643"/>
+  <path d="M23.500 33.500h17l-1.800 5h-2.200c.6 5.400 3.300 9 8 11.500V54h-25v-4c4.700-2.500 7.400-6.100 8-11.500h-2.200z" fill="#f0f2f1"/>
+  <circle cx="32" cy="21" r="10" fill="#3a4643" stroke="#f0f2f1" stroke-width="5"/>
+  <circle cx="32" cy="21" r="4.500" fill="#8abfa8"/>
+</svg>
