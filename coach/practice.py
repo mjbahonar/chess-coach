@@ -22,7 +22,7 @@ from .motifs import story
 ANGLES = {"Fork": "fork", "Pin": "pin", "Skewer": "skewer", "Discovered attack": "discoveredAttack",
           "Hanging piece": "hangingPiece", "Lost material": "hangingPiece", "Unequal trade": "hangingPiece",
           "Trapped piece": "trappedPiece", "Removed defender": "capturingDefender", "Promotion": "advancedPawn",
-          "Missed mate": "mateIn2", "Allowed mate": "mateIn2", "King safety": "exposedKing", "Missed tactic": "mix"}
+          "Missed mate": "mateIn2", "Allowed mate": "mateIn2", "King safety": "exposedKing", "Passed pawn": "advancedPawn", "King activity": "pawnEndgame", "Strong reply": "defensiveMove", "Missed tactic": "mix"}
 MIXED = "Mixed"
 BROWSE = ["mix", "fork", "pin", "skewer", "discoveredAttack", "hangingPiece", "trappedPiece", "capturingDefender",
           "deflection", "attraction", "sacrifice", "mateIn1", "mateIn2", "mateIn3", "backRankMate", "smotheredMate",
@@ -34,6 +34,11 @@ _shown = {}  # puzzles last listed on the browse page, until one is opened
 DAYS = [1, 3, 7, 21, 60]  # wait after a miss, then after each right answer
 BATCH = 10
 SKIP_FRAME = 0x184D2A50
+
+
+def named(angle):
+    """What we call a Lichess theme: "kingsideAttack" is a "Kingside attack"."""
+    return MIXED if angle == "mix" else re.sub(r"([A-Z0-9]+)", r" \1", angle).capitalize()
 
 
 def is_mix(theme):
@@ -239,7 +244,15 @@ class Practice:
                 "topics": sorted(([t, n] for t, n in count.items()), key=lambda x: -x[1]),
                 "solved": sum(r["right"] > 0 for r in tried), "tried": len(tried),
                 "file": paths.PUZZLES.exists(),
-                **{name: self.store.all(f"SELECT COUNT(*) n FROM drills WHERE key {how} 'end/%' AND due IS NOT NULL AND due<=?", (today,))[0]["n"] for name, how in (("lines", "NOT LIKE"), ("endings", "LIKE"))}}
+                **{name: self.store.all(f"SELECT COUNT(*) n FROM drills WHERE ({which}) AND due IS NOT NULL AND due<=?", (today,))[0]["n"] for name, which in (
+                    ("lines", "key LIKE 'idea/opening/%' OR key NOT LIKE 'end/%' AND key NOT LIKE 'idea/%'"), ("middle", "key LIKE 'idea/middle/%'"),
+                    ("endings", "key LIKE 'idea/ending/%' OR key LIKE 'end/%'"))}}
+
+    def own_part(self, part):
+        """Your mistakes from the opening, middlegame or endgame, those not tried yet first."""
+        from .report import phase  # here, because the report needs this file
+        rows = self.rows()
+        return sorted((m for m in self.own() if phase(m["before"], m["number"]) == part), key=lambda m: rows.get(self.key(m), {}).get("tries") or 0)
 
     def own_item(self, m):
         """One of your positions as a puzzle; None when its game was deleted a moment ago."""
@@ -252,7 +265,7 @@ class Practice:
         return {"why": why, "key": self.key(m), "kind": "own", "last": m["last"] or "", "steps": steps(m["before"], [m["best"]]),
                 "played": m["uci"], "played_san": m["san"], "color": m["color"], "number": m["number"],
                 "game_id": m["game_id"], "ply": m["ply"], "white": m["white"], "black": m["black"], "date": m["date"],
-                "cls": m["cls"], "theme": m["theme"], "text": m["text"], "better": m["better"], "habit": m["habit"]}
+                "cls": m["cls"], "theme": m["theme"], "text": m["text"], "better": m["better"], "habit": m["habit"], "study": m["study"]}
 
     @staticmethod
     def puzzle_item(row):
@@ -266,14 +279,14 @@ class Practice:
         return {"line": line, "key": row["key"], "kind": "lichess", "id": p["id"], "last": p["last"], "steps": steps(p["fen"], p["moves"]),
                 "rating": p["rating"], "themes": p["themes"], "theme": row["theme"]}
 
-    def puzzles(self, theme, count):
+    def puzzles(self, theme, count, angle=None):
         """Unsolved stored puzzles on this theme; more are fetched when they run out."""
         def waiting():
             return self.store.all("SELECT * FROM practice WHERE data IS NOT NULL AND tries=0 AND theme=? LIMIT ?", (theme, count))
         ready = waiting()
         if len(ready) < count:
             seen = {k.split(":")[1] for k in self.rows() if k.startswith("lichess:")}
-            angle, level = ANGLES.get(theme, "mix"), self.level()
+            angle, level = angle or ANGLES.get(theme, "mix"), self.level()
             try:
                 new = from_file(angle, level, BATCH, seen) or from_lichess(angle, level, BATCH, seen)
             except ValueError:
@@ -370,7 +383,7 @@ class Practice:
         key = f"lichess:{puzzle_id}"
         p = _shown.get(puzzle_id)
         if p:
-            label = MIXED if angle == "mix" else re.sub(r"([A-Z0-9]+)", r" \1", angle).capitalize()
+            label = named(angle)
             data = {k: v for k, v in p.items() if k != "state"}
             self.store.run("INSERT OR IGNORE INTO practice(key, data, theme) VALUES(?,?,?)", (key, json.dumps(data), label))
         row = self.rows().get(key)
@@ -408,6 +421,12 @@ class Practice:
             return items
         if kind == "theme" and (theme in ANGLES or theme == MIXED):
             return self.puzzles(theme, 5)
+        if kind == "part" and theme in ("Opening", "Middlegame", "Endgame"):
+            return [x for x in map(self.own_item, self.own_part(theme)[:BATCH]) if x]
+        if kind == "angle":
+            from .ideas import THEMES  # here, because the lessons need this file
+            if theme in THEMES:
+                return self.puzzles(named(theme), 5, theme)
         raise ValueError("Unknown kind of practice.")
 
     def result(self, key, right, seconds=None):

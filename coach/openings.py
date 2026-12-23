@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import chess
 import chess.pgn
 
-from . import library
+from . import ideas, library
 from .motifs import story
 from .practice import DAYS
 
@@ -141,7 +141,7 @@ def overview(store):
                   "box": state.get(x["key"], {}).get("box", 0), "due": state.get(x["key"], {}).get("due")} for x in o["lines"]]
         found = [f for g in played if (f := follow(o, g))]
         out.append({k: o.get(k) for k in ("id", "name", "color", "idea", "own")} | {
-            "lines": lines, "games": len(found), "chosen": o["id"] in chosen or bool(o.get("own")), "fen": end_of(o["bases"][0])[0], "last": end_of(o["bases"][0])[1], "base": o["bases"][0],
+            "lines": lines, "games": len(found), "chosen": o["id"] in chosen or bool(o.get("own")), "fen": end_of(o["bases"][0])[0], "last": end_of(o["bases"][0])[1], "base": o["bases"][0], "plan": ideas.plan(store, o["id"]),
             "due": sum(bool(x["due"]) and x["due"] <= today for x in lines)})
         if out[-1]["chosen"]:
             left += [f | {"opening": o["name"]} for f in found if f["ply"]]
@@ -151,7 +151,7 @@ def overview(store):
 
 def due(store):
     """Keys of the lines whose day has come."""
-    return [r["key"] for r in store.all("SELECT key FROM drills WHERE key NOT LIKE 'end/%' AND due IS NOT NULL AND due<=? ORDER BY due", (date.today().isoformat(),))]
+    return [r["key"] for r in store.all("SELECT key FROM drills WHERE key NOT LIKE 'end/%' AND key NOT LIKE 'idea/%' AND due IS NOT NULL AND due<=? ORDER BY due", (date.today().isoformat(),))]
 
 
 def end_of(moves):

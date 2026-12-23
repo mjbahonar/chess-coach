@@ -37,6 +37,12 @@ LESSONS = {
                        "Before a pawn move or a trade, look at which pawns will be left without a neighbour."),
     "Centre control": ("Pieces near the centre reach both sides of the board.",
                        "Keep a pawn on or aimed at the central squares, and think twice before trading it."),
+    "King activity": ("With few pieces left the king is no longer in danger. It attacks pawns and leads its own forward.",
+                      "When the queens are gone, ask first whether your king can come closer to the centre or the pawns."),
+    "Passed pawn": ("A pawn that no enemy pawn can stop ties up the other side's pieces.",
+                    "In an endgame, look at the passed pawns first: push your own, and stop the enemy's early."),
+    "Strong reply": ("A quiet move is only as good as the answer it allows.",
+                     "Before you let go of the piece, find your opponent's best answer and see whether you like it."),
     "Positional": ("Nothing is lost at once, but the other plan was stronger.",
                    "Play both lines on the board and compare what your pieces do at the end."),
 }

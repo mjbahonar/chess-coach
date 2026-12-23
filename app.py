@@ -17,7 +17,7 @@ import chess
 
 from coach import downloads as dl
 from coach import engine as eng
-from coach import chesscom, endgames, history, library, lichess, openings, paths, play, ranks, report
+from coach import chesscom, endgames, history, ideas, library, lichess, openings, paths, play, ranks, report, today
 from coach.explain import VERSION
 from coach.motifs import enrich, story
 from coach.practice import BROWSE, Practice
@@ -332,6 +332,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(openings.overview(store))
             if path == "/api/endgames":
                 return self.send(endgames.overview(store))
+            if m := re.fullmatch(r"/api/ideas/(opening|middle|ending)", path):
+                return self.send({"lessons": ideas.overview(store, m[1]), "own": len(Practice(store).own_part(ideas.PARTS[m[1]]))})
+            if path == "/api/ideas":
+                return self.send(ideas.names(store))
+            if path == "/api/today":
+                return self.send(today.overview(store))
             if path == "/api/history/games":
                 return self.send(history.games(store))
             if path == "/api/puzzles":
@@ -339,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
             if path == "/api/practice/progress":
                 return self.send(Practice(store).progress())
             if path == "/api/practice":
-                return self.send(Practice(store).overview())
+                return self.send(Practice(store).overview() | {"today": today.left(store)})
             if path == "/api/games":
                 games = store.games()
                 for g in games:
@@ -457,6 +463,8 @@ class Handler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/api/practice/start":
             if body.get("kind") == "puzzle":
                 return self.send(Practice(store).open_shown(str(body.get("id")), str(body.get("theme"))))
+            if body.get("kind") == "today":
+                return self.send(today.session(store, str(body.get("theme"))))
             return self.send(Practice(store).session(body.get("kind"), str(body.get("theme", "")), body.get("mistake")))
         if method == "POST" and path == "/api/practice/check":
             try:
@@ -497,6 +505,15 @@ class Handler(BaseHTTPRequestHandler):
             if m[1] == "result":
                 return self.send(endgames.result(store, str(body.get("topic")), bool(body.get("right"))))
             return self.send({"step": endgames.step, "hint": endgames.hint, "show": endgames.show}[m[1]](body))
+        if method == "POST" and path == "/api/ideas/lesson":
+            return self.send(ideas.lesson(store, str(body.get("part")), str(body.get("id"))))
+        if method == "POST" and path == "/api/ideas/result":
+            found = ideas.result(store, str(body.get("part")), str(body.get("id")), bool(body.get("right")))
+            today.lesson_done(store, str(body.get("part")), str(body.get("id")))
+            return self.send(found)
+        if method == "POST" and path == "/api/today/done":
+            today.done(store, str(body.get("step")))
+            return self.send(today.overview(store))
         if method == "POST" and path == "/api/openings/line":
             return self.send(openings.drill(store, str(body.get("key"))))
         if method == "POST" and path == "/api/openings/result":

@@ -189,6 +189,7 @@ class Store:
                         "json_extract(g.analysis,'$.plies['||(m.ply-1)||'].uci') uci, "
                         "json_extract(g.analysis,'$.plies['||(m.ply-1)||'].why.habit') habit, "
                         "json_extract(g.analysis,'$.plies['||(m.ply-1)||'].why.idea') idea, "
+                        "json_extract(g.analysis,'$.plies['||(m.ply-1)||'].why.study') study, "
                         "json_extract(g.analysis,'$.plies['||(m.ply-1)||'].best.uci') best, "
                         "CASE m.ply WHEN 1 THEN json_extract(g.analysis,'$.start.fen') "
                         "ELSE json_extract(g.analysis,'$.plies['||(m.ply-2)||'].fen') END before, "

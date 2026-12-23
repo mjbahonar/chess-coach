@@ -302,7 +302,7 @@ dl { display: grid; grid-template-columns: 76px 1fr; gap: 3px 10px; margin: 0 0 
 .group-head { margin-top: 20px; }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; } .modes button { padding: 14px; display: grid; gap: 5px; align-content: start; text-align: start; } .modes span { font-weight: 400; font-size: 14px; color: var(--muted); } .modes small { border: 0; padding: 0; }
 .clock { font: 700 34px/1.1 "Segoe UI Variable Display", "Segoe UI", system-ui; font-variant-numeric: tabular-nums; direction: ltr; text-align: start; } .clock.low { color: var(--blunder); }
-.score { display: flex; gap: 22px; align-items: center; margin-bottom: 10px; } .score > div > span { display: block; font-size: 13px; color: var(--muted); } .score b { font-size: 26px; }
+.score { display: flex; gap: 22px; align-items: flex-end; margin-bottom: 10px; } .score > div > span { display: block; font-size: 13px; color: var(--muted); } .score b { font-size: 26px; }
 .race { display: grid; gap: 8px; margin: 14px 0; } .lane { display: grid; grid-template-columns: 100px 1fr 30px; gap: 10px; align-items: center; font-size: 14px; }
 .road { height: 12px; border-radius: 6px; background: var(--fill); } .road i { display: block; height: 100%; width: 0; border-radius: 6px; background: var(--muted); transition: width .2s linear; } .lane.mine { font-weight: 600; } .lane.mine .road i { background: var(--accent); }
 dialog { width: min(560px, 100vw - 28px); padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); } dialog::backdrop { background: #1e212280; }
@@ -352,7 +352,9 @@ small.lost { color: var(--blunder); border-color: var(--blunder); } .who.good .i
   .view.on { flex-direction: column; overflow-y: auto; }
   .panel { width: auto; border: 0; border-bottom: 1px solid var(--line); overflow: visible; flex: none; }
   .work { overflow: visible; padding: 16px 14px; flex: none; }
-  #review .panel, #puzzles .panel, #editor .panel { order: 2; } .solo { width: calc(100vw - 28px); --b: calc(100vw - 28px) !important; } #g-left.barred { width: 100%; --b: calc(100vw - 60px) !important; } #g-left.barred :is(.player, .controls) { margin-inline-start: 0; }
+  #review .panel, #puzzles .panel, #editor .panel, #lab .panel, #games:has(.tile) .panel, #play:has(#g-left:not([hidden])) .panel { order: 2; }
+  #themes { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; } #themes button { width: auto; flex: none; gap: 8px; }
+  .solo { width: calc(100vw - 28px); --b: calc(100vw - 28px) !important; } #g-left.barred { width: 100%; --b: calc(100vw - 60px) !important; } #g-left.barred :is(.player, .controls) { margin-inline-start: 0; }
   .board-col { --b: calc(100vw - 60px); width: 100%; }
   .player, #p-bottom, .controls, .graph { margin-inline-start: 0; }
   #game-list, .tiles { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 22px 14px; }
@@ -418,3 +420,24 @@ small.lost { color: var(--blunder); border-color: var(--blunder); } .who.good .i
 /* Stockfish's arrows and how many of them. */
 .hint-count button { min-width: 34px; font-variant-numeric: tabular-nums; } .hint-count button.on { background: var(--accent-bg); color: var(--accent); } .hint-count[hidden] { display: none; }
 #x-turn { margin-bottom: 12px; }
+/* parts of the game on the chart, and the lessons */
+.phases { display: flex; direction: ltr; font-size: 12px; color: var(--muted); margin-bottom: 3px; padding: 0 1px; } .phases span { text-align: center; white-space: nowrap; overflow: hidden; min-width: 0; }
+.plot .phase { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.lead { font-size: 17px; line-height: 1.6; } .shelf ul { padding-inline-start: 22px; } .shelf .card-head { margin-top: 18px; }
+.ideas { opacity: .85; }
+.shelf > .actions { margin-bottom: 18px; }
+
+/* today's practice */
+.today { max-width: 44rem; }
+.today .chips { align-items: center; }
+.today ol { list-style: none; margin: 1rem 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.today li { display: flex; align-items: center; gap: 0.9rem; padding: 0.9rem 1rem; }
+.today li + li { border-top: 1px solid var(--line); }
+.today li > i { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid var(--line); border-radius: 50%; font-style: normal; font-weight: 600; }
+.today li.next > i { border-color: var(--accent); color: var(--accent); }
+.today li.done > i { border-color: transparent; background: var(--accent-bg); color: var(--accent); }
+.today li > div { flex: 1; min-width: 0; }
+.today li p { margin: 0.15rem 0 0; }
+.today li button { flex: none; }
+.lesson-link { margin-top: 0.6rem; }
+.tile > small { justify-self: start; }

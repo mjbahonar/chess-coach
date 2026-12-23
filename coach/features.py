@@ -6,6 +6,8 @@ from the final positions of the played line and the better line.
 """
 import chess
 
+from .reasons import few, reasons
+
 MINORS = (chess.KNIGHT, chess.BISHOP)
 CENTRE = (chess.D4, chess.E4, chess.D5, chess.E5)
 
@@ -81,13 +83,15 @@ def compare(before, played, best):
         add(3.2, "King safety", "leaves the king in the centre",
             f"In the better line {who} gets castled within {count((size + 1) // 2, 'move')}. "
             "Here the king is still in the middle.")
+    ending = few(before)
+    hunted = lambda color: not ending or before.pieces(chess.QUEEN, not color)  # without queens few kings are in danger
     extra = a["raiders"] - b["raiders"]
-    if extra >= 1 and a["raiders"] >= 2:
+    if hunted(me) and extra >= 1 and a["raiders"] >= 2:
         add(1.5 * extra + (a["raiders"] >= 3), "King safety", "lets the king come under fire",
             f"{who}'s king ends up under more pressure: {count(a['raiders'], 'enemy piece')} "
             f"{'aims' if a['raiders'] == 1 else 'aim'} at the squares around it, against {b['raiders']} in the better line.")
     eased = y["raiders"] - x["raiders"]
-    if eased >= 1 and y["raiders"] >= 2:
+    if hunted(not me) and eased >= 1 and y["raiders"] >= 2:
         add(1.3 * eased, "Lost initiative", "lets the attack fade",
             f"In the better line {count(y['raiders'], 'piece')} of {who} would aim at {other}'s king. "
             + (f"Here it is only {x['raiders']}." if x["raiders"] else "Here there is none."))
@@ -118,7 +122,7 @@ def compare(before, played, best):
         add(1.2, "Pawn structure", "damages the pawn structure",
             f"{who} gets doubled pawns on the {doubled[0]}-file, which cannot protect each other.")
     centre = (b["centre"] - a["centre"]) + (x["centre"] - y["centre"])
-    if centre >= 4:
+    if centre >= 4 and not ending:
         add(centre / 3.2, "Centre control", "gives up the centre",
             f"{other} gets the better grip on the four central squares (d4, e4, d5, e5). "
             f"The better line keeps {who}'s pawns and pieces fighting for them.")
@@ -128,6 +132,7 @@ def compare(before, played, best):
                 f"{other} gets a rook onto a file with no {other} pawns in its way.")
         add(1.1, "Piece activity", "leaves the rooks less active", text)
 
+    found += reasons(before, played, best)
     found.sort(key=lambda f: -f[0])
     seen, out = set(), []
     for _, theme, ending, text in found:
@@ -135,5 +140,5 @@ def compare(before, played, best):
             seen.add(theme)
             out.append((theme, ending, text))
     if found and found[0][0] < 1.15:  # too thin for a headline; mention it without blaming it
-        return [("Positional", "weakens the position", out[0][2])]
+        return [("Positional", "", out[0][2])]
     return out[:3]

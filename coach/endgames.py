@@ -11,7 +11,21 @@ import chess.syzygy
 from . import paths, play
 
 HOLD = 12  # moves to survive in a drill where a draw is the goal
-# "make" places the pieces: letters are pieces (capital: White), then the ranks they may stand on.
+
+
+def seventh(board):
+    """A black rook or bishop pawn, the only ones that hold against the queen, with its king beside it."""
+    pawn, king = next(iter(board.pieces(chess.PAWN, chess.BLACK))), board.king(chess.BLACK)
+    return chess.square_file(pawn) in (0, 2, 5, 7) and chess.square_distance(pawn, king) == 1
+
+
+def wrong_corner(board):
+    pawn, bishop = next(iter(board.pieces(chess.PAWN, chess.WHITE))), next(iter(board.pieces(chess.BISHOP, chess.WHITE)))
+    corner = chess.square(chess.square_file(pawn), 7)
+    return chess.square_file(pawn) in (0, 7) and (corner in chess.SquareSet(chess.BB_LIGHT_SQUARES)) != (bishop in chess.SquareSet(chess.BB_LIGHT_SQUARES))
+
+
+# "fit" sorts out positions that do not show the idea. "make" places the pieces: letters are pieces (capital: White), then the ranks they may stand on.
 TOPICS = [
     {"id": "two-rooks", "name": "Mate with two rooks", "level": "Easy", "goal": "mate", "color": "white", "fen": "8/8/3k4/8/R7/1R6/8/4K3 w - - 0 1", "make": {"K": "12", "R": "1234", "r2": "1234", "k": "45"},
      "about": "The rooks drive the king to the edge on their own, one row at a time.",
@@ -52,6 +66,21 @@ TOPICS = [
     {"id": "rook-hold", "name": "Rook and pawn: hold the draw", "level": "Hard", "goal": "draw", "color": "black", "fen": "4k3/R7/8/3KP3/8/7r/8/8 b - - 0 1", "make": {"K": "456", "R": "12345678", "P": "45", "k": "78", "r": "12345678"},
      "about": "A pawn down and still a draw, if you know where the rook belongs (Philidor).",
      "tips": ["Keep your king in front of the pawn.", "Keep the rook on the sixth row (from White's side) so that the white king cannot come forward.", "As soon as the pawn steps to the sixth row, go far back with the rook and give checks from behind."]},
+    {"id": "queen-hold", "name": "Pawn against the queen: hold the draw", "level": "Medium", "goal": "draw", "color": "black", "fen": "8/8/8/8/3K4/1Q6/2p5/1k6 b - - 0 1", "make": {"K": "345678", "Q": "12345678", "k": "12", "p": "2"}, "fit": seventh,
+     "about": "With a rook or bishop pawn one step from queening, stalemate can save you.",
+     "tips": ["Stay next to your pawn, so that it threatens to queen on every move.", "Bishop pawn: when the queen checks, go to the corner. If she takes the pawn, it is stalemate.", "Rook pawn: in the corner in front of your pawn you have no moves left, so the white king gets no time to come."]},
+    {"id": "wrong-bishop", "name": "The wrong bishop: hold the draw", "level": "Medium", "goal": "draw", "color": "black", "fen": "8/2k5/8/P1K5/8/4B3/8/8 b - - 0 1", "make": {"K": "3456", "B": "123456", "P": "3456", "k": "5678"}, "fit": wrong_corner,
+     "about": "A rook pawn and a bishop that cannot reach the queening square: run to the corner.",
+     "tips": ["Check the colour: the bishop must not control the corner where the pawn queens.", "Go to that corner by the shortest way.", "Once you are there, step back and forth next to it. Nobody can drive you out."]},
+    {"id": "knight-stops", "name": "Knight against a pawn: hold the draw", "level": "Medium", "goal": "draw", "color": "white", "fen": "8/8/8/8/4N3/2pk4/8/6K1 w - - 0 1", "make": {"K": "12345678", "N": "12345678", "k": "123456", "p": "3456"},
+     "about": "The knight can stop a pawn alone, but it must find the right squares.",
+     "tips": ["Look for a square from which the knight controls the next step of the pawn.", "If you cannot reach the pawn directly, look for a check that brings the knight closer.", "Giving the knight for the pawn is a draw. Do it when you can."]},
+    {"id": "bishop-hold", "name": "Bishop against rook: hold the draw", "level": "Hard", "goal": "draw", "color": "black", "fen": "7k/8/5K2/8/8/8/2b5/6R1 b - - 0 1", "make": {"K": "3456", "R": "12345678", "k": "78", "b": "12345678"},
+     "about": "Without pawns the rook usually cannot win. The king needs the right corner.",
+     "tips": ["If you are pushed to the edge, go to a corner of the colour your bishop cannot reach.", "Answer a check on the last row with the bishop. In the right corner, if the rook just waits, it is stalemate.", "Keep the bishop where no check can attack it and the king together."]},
+    {"id": "knight-hold", "name": "Knight against rook: hold the draw", "level": "Hard", "goal": "draw", "color": "black", "fen": "3k4/1n6/4K3/8/8/8/8/7R b - - 0 1", "make": {"K": "3456", "R": "12345678", "k": "78", "n": "5678"},
+     "about": "King and knight must stay together. Alone, the knight gets caught.",
+     "tips": ["Keep the knight next to your king.", "Stay away from the corner: there the knight has too few squares.", "A knight's check often wins the time you need."]},
 ]
 BY_ID = {t["id"]: t for t in TOPICS}
 LONG = {"pawn": 9, "pawn-hold": 11, "pawn-race": 7, "queen-pawn": 9, "rook-pawn": 7, "rook-win": 9}  # half-moves of a well-played line from the start
@@ -181,6 +210,8 @@ def place(topic):
             if not board.is_valid() or board.is_check():
                 continue
             if len(bishops) == 2 and len({(chess.square_file(s) + chess.square_rank(s)) % 2 for s in bishops}) < 2:
+                continue
+            if "fit" in topic and not topic["fit"](board):
                 continue
             if value(board, board.turn) != want or topic["id"] in FEWEST and distance(board) < FEWEST[topic["id"]]:
                 continue

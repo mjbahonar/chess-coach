@@ -15,8 +15,8 @@ const missBadge = () => el("span", { class: "badge miss", title: "Your opponent 
 const HUE = {
   king: ["Checkmate", "Check", "Double check", "Discovered check", "Allowed mate", "Missed mate"],
   loss: ["Left hanging", "Hanging piece", "Lost material", "Unequal trade", "Trapped piece", "Removed defender"],
-  fork: ["Fork", "Threat"], pin: ["Pin", "Skewer"], line: ["Discovered attack", "Sacrifice", "King safety", "Lost initiative"],
-  plan: ["Development", "Piece activity", "Pawn structure", "Centre control"],
+  fork: ["Fork", "Threat", "Strong reply"], pin: ["Pin", "Skewer"], line: ["Discovered attack", "Sacrifice", "King safety", "Lost initiative"],
+  plan: ["Development", "Piece activity", "Pawn structure", "Centre control", "King activity"],
   gain: ["Defence", "Escape", "Wins material", "Promotion", "Passed pawn", "Missed tactic"],
 };
 const hueOf = (t) => Object.keys(HUE).find((k) => HUE[k].includes(t)) || "plain";
@@ -40,15 +40,17 @@ const ICON = {
   pen: "M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500",
   eye: "M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z",
   cup: "M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500a3.500 3.500 0 0 0 4 4.500M16 6h3.500a3.500 3.500 0 0 1-4 4.500M12 14v4M8.500 20h7", even: "M6 9.500h12M6 14.500h12",
+  swords: "M5 4l11 11M19 4L8 15M13.5 17.5l4-4M6.5 13.5l4 4M16.5 16.5L20 20M7.5 16.5L4 20",
   board: "M4 4h16v16H4zM12 4v16M4 12h16", people: "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19a6 6 0 0 1 12 0M15.500 5.300a3 3 0 0 1 0 5.400M17.500 13.800A6 6 0 0 1 21 19",
   chip: "M7 7h10v10H7zM10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500", hand: "M12 3v18M3 12h18M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500", mark: "M6 3h12v18l-6-4-6 4z",
 };
 // Buttons and links with one of these words get its icon.
 const ICON_OF = {
+  swords: ["Middlegame"],
   king: ["Endgames", "Open the endgames"],
   bulb: ["Hint"], undo: ["Take back"], flag: ["Resign", "End the run"], share: ["Share"], copy: ["Copy the result"], past: ["History", "Back to History"], chart: ["Analyse", "Analyse this game", "Save and analyse"], play: ["Play it", "Play it against Stockfish", "Now let me try", "Play on against Stockfish", "Play it anyway", "Continue the game", "Replay"],
-  down: ["Download"], folder: ["Show in folder", "Open", "Use this"], plus: ["Create"], check: ["Finish"], cross: ["Cancel"], next: ["Next", "Continue", "Skip this one"],
-  back: ["Back to the endgames", "Back to the game", "Back to the openings", "Back to all puzzles", "Choose another move"], again: ["Another position", "Next position", "Sync now", "Get newer games", "Try again", "Play again", "Show others", "Due for review", "Rematch"], bin: ["Delete"],
+  down: ["Download"], folder: ["Show in folder", "Open", "Use this"], plus: ["Create"], check: ["Finish", "Today's practice", "Back to today's practice"], cross: ["Cancel"], next: ["Next", "Next question", "To the questions", "Continue", "Skip this one"],
+  back: ["Back to the endgames", "Back to the middlegame", "Previous step", "Back to the game", "Back to the openings", "Back to all puzzles", "Choose another move"], again: ["Another position", "Next position", "Sync now", "Get newer games", "Try again", "Play again", "Show others", "Due for review", "Rematch"], bin: ["Delete"],
   bolt: ["Puzzle modes", "Other modes"], target: ["Show my biggest mistake", "Practise this", "Practise openings", "Practise all its lines", "Practise", "Practise this mistake", "Mixed"], day: ["Puzzle of the day"], trend: ["Your progress"],
   grid: ["Board", "Go through the game", "Browse all puzzles", "Browse puzzles", "Open in the game", "Review", "See these mistakes", "Open on the analysis board"], out: ["Open on Lichess", "Open this position on Lichess"], stop: ["Stop"], eye: ["Show me how", "Learn", "Learn the line", "Show solution", "Show the move"], mark: ["My own mistakes"], pen: ["Try other moves"], file: ["Openings"],
 };
@@ -65,7 +67,7 @@ function el(tag, props = {}, ...kids) {
     else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
     else node[k] = v;
   }
-  node.append(...kids.flat().filter((k) => k !== null && k !== undefined).map((k) => (typeof k === "string" ? tr(k) : k)));
+  node.append(...kids.flat().filter((k) => k !== null && k !== undefined).map((k) => (typeof k === "string" ? signed(tr(k)) : k)));
   if ((tag === "button" || tag === "a") && iconFor[kids[0]]) { node.prepend(icon(iconFor[kids[0]])); node.classList.add("with-icon"); }
   return node;
 }
@@ -393,7 +395,7 @@ $("#l-check").onclick = async (e) => {
 const loadSettings = () => api("/api/settings").then((s) => {
   if (s.lichess) $("#l-source").value = s.lichess;
   if (s.chesscom) $("#c-source").value = s.chesscom;
-  if (s.glide) { $("#s-glide").value = s.glide; $("#s-glide").dataset.chosen = "1"; }
+  if (["0", "220", "450"].includes(s.glide)) { $("#s-glide").value = s.glide; $("#s-glide").dataset.chosen = "1"; }
   if (s.sound) $("#s-sound").value = s.sound;
   drawSound();
   if (s.level) $("#level").value = s.level;
@@ -921,7 +923,17 @@ function drawEval(bar, p, flip) {
 }
 /** Winning chances through a game: light is White's share. list: [{win, cp, mate, cls, name}], the start first.
  *  Click or drag to go to a move. `room`: leave space for at least this many moves. */
+/** Where the middlegame and the endgame begin, by the same rule as the report: up to six pieces besides kings and pawns is an endgame, else the first ten moves are the opening. */
+function phases(fens) {
+  const at = fens.slice(0, -1).map((fen) => { const [men, , , , , number] = fen.split(" "); return (men.match(/[qrbn]/gi) || []).length <= 6 ? 2 : +number <= 10 ? 0 : 1; });
+  const n = at.length, end = at.indexOf(2) < 0 ? n : at.indexOf(2), middle = at.indexOf(1) < 0 ? end : Math.min(at.indexOf(1), end);
+  return [["Opening", 0, middle], ["Middlegame", middle, end], ["Endgame", end, n]].filter(([, a, b]) => b > a);
+}
+const phaseLines = (parts) => parts.slice(1).map(([, x]) => svg("line", { class: "phase", x1: x, x2: x, y1: 0, y2: 100, "vector-effect": "non-scaling-stroke" }));
+/** The names above the chart. One too narrow for its name shows it when pointed at. */
+const phaseNames = (parts, span) => el("div", { class: "phases" }, ...parts.map(([name, a, b]) => { const s = el("span", { title: name }, b - a > span * 0.15 ? name : ""); s.style.width = `${(100 * (b - a)) / span}%`; return s; }));
 function chart(box, list, { at, pick, room = 1 }) {
+  const parts = phases(list.map((p) => p.fen));
   const n = list.length - 1, span = Math.max(n, room), line = list.map((p, i) => `${i} ${100 - p.win}`).join("L");
   const spot = (cls, i) => { const d = el("i", { class: cls }); d.style.left = `${(100 * i) / span}%`; d.style.top = `${100 - list[i].win}%`; return d; };
   const cursor = svg("line", { class: "cursor", y1: 0, y2: 100, "vector-effect": "non-scaling-stroke" });
@@ -930,7 +942,7 @@ function chart(box, list, { at, pick, room = 1 }) {
     svg("svg", { viewBox: `0 0 ${span} 100`, preserveAspectRatio: "none", role: "img", "aria-label": tr("Winning chances through the game") },
       svg("rect", { class: "black", width: n, height: 100 }), svg("path", { class: "white", d: `M0 100L${line}L${n} 100Z` }),
       svg("line", { class: "middle", x1: 0, x2: span, y1: 50, y2: 50, "vector-effect": "non-scaling-stroke" }),
-      svg("path", { class: "edge", d: `M${line}`, "vector-effect": "non-scaling-stroke" }), cursor),
+      svg("path", { class: "edge", d: `M${line}`, "vector-effect": "non-scaling-stroke" }), ...phaseLines(parts), cursor),
     ...list.map((p, i) => (p.cls === "blunder" || p.cls === "mistake" ? spot(`spot ${p.cls}`, i) : null)), tip);
   const toMove = (e) => { const r = plot.getBoundingClientRect(); return Math.max(0, Math.min(n, Math.round(((e.clientX - r.left) / r.width) * span))); };
   plot.onpointerdown = (e) => { if (!e.button) pick(toMove(e)); };
@@ -947,24 +959,24 @@ function chart(box, list, { at, pick, room = 1 }) {
     plot.querySelector(".here")?.remove();
     plot.append(spot("here", i));
   };
-  box.replaceChildren(plot);
+  box.replaceChildren(phaseNames(parts, span), plot);
   box.moveTo(Math.min(at, n));
 }
 const moveName = (p) => `${p.number}${p.color === "white" ? "." : "…"} ${p.san}`;
 function drawGraph() {
   const { plies, start } = game.analysis;
   chart($("#graph"), [start, ...plies.map((p) => ({ ...p, name: moveName(p) }))], { at, pick: (i) => { if (i !== at || line) go(i); } });
-  timeChart($("#times"), plies);
+  timeChart($("#times"), plies, phases([start, ...plies].map((p) => p.fen)));
 }
 /** Seconds spent on each move: White's bars go up, Black's go down, mistakes and blunders in their colour. */
-function timeChart(box, plies) {
+function timeChart(box, plies, parts) {
   const most = Math.max(...plies.map((p) => p.spent || 0));
   box.hidden = !most; box.moveTo = null;
   if (!most) return box.replaceChildren();
   const n = plies.length, tip = el("div", { class: "tip", hidden: true }), here = svg("rect", { class: "now", y: 0, width: 1, height: 100 });
   const plot = el("div", { class: "plot" }, svg("svg", { viewBox: `0 0 ${n} 100`, preserveAspectRatio: "none", role: "img", "aria-label": tr("Time spent on each move") }, here,
     ...plies.map((p, i) => { const h = p.spent ? Math.max(2, (47 * p.spent) / most) : 0, bad = p.cls === "blunder" || p.cls === "mistake"; return svg("rect", { class: `bar ${p.color} ${bad ? p.cls : ""}`, x: i + 0.12, width: 0.76, y: p.color === "white" ? 50 - h : 50, height: h }); }),
-    svg("line", { class: "axis", x1: 0, x2: n, y1: 50, y2: 50, "vector-effect": "non-scaling-stroke" })),
+    svg("line", { class: "axis", x1: 0, x2: n, y1: 50, y2: 50, "vector-effect": "non-scaling-stroke" }), ...phaseLines(parts)),
     el("span", { class: "most", title: "The longest think" }, icon("clock"), stamp(most)), tip);
   const under = (e) => { const r = plot.getBoundingClientRect(); return Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) / r.width) * n))); };
   plot.onpointerdown = (e) => { if (!e.button) go(under(e) + 1); };
@@ -1081,10 +1093,21 @@ function drawCoach(ply) {
       lineBox("What happens next", ply, "reply_line")),
     el("div", { class: "card better" }, el("h3", {}, "Better move"), el("h2", {}, fig(ply.best.san)), el("p", {}, fig(w.better)),
       lineBox("How it continues", ply, "best_line")),
-    el("div", { class: "card remember speaker" }, coachButton(), el("div", {}, el("p", {}, coachName(), " ", w.lesson), el("p", {}, el("b", {}, w.habit)))),
+    el("div", { class: "card remember speaker" }, coachButton(), el("div", {}, el("p", {}, coachName(), " ", w.lesson), el("p", {}, el("b", {}, w.habit)), lessonLink(w.study))),
     ply.motifs.length ? el("div", { class: "card" }, el("h3", {}, "What the played move does"), labels(ply.motifs)) : null,
     saved && mine(ply) ? el("button", { class: "practise", onclick: () => practise(saved.id) }, "Practise this mistake") : null,
     saved ? el("div", { class: "card" }, el("h3", {}, "Your note"), noteBox(saved)) : null);
+}
+
+const lessonNames = {}; // "middle/fork": "Double attack"
+api("/api/ideas").then((r) => Object.assign(lessonNames, r)).catch(() => {});
+/** The lesson that teaches this kind of mistake. */
+const lessonLink = (study) => (lessonNames[study] ? el("button", { class: "with-icon lesson-link", onclick: () => openLesson(study) }, icon("eye"), el("span", {}, tr("Lesson:"), " ", lessonNames[study])) : null);
+function openLesson(study) {
+  const [part, id] = study.split("/");
+  run = { ask: { kind: PARTS[part].kind }, items: [], results: [] };
+  show("puzzles");
+  ideaPage(part, id);
 }
 
 // ---------- mistakes ----------
@@ -1121,7 +1144,7 @@ function entry(m) {
       el("div", { class: "chips" }, badge(m.cls), chip(m.theme), m.idea ? chip(m.idea) : null),
       el("button", { class: "names", onclick: () => openGame(m.game_id, m.ply) }, fig(`${m.number}${m.color === "white" ? "." : "…"} ${m.title}`)),
       el("p", { class: "muted" }, `${m[m.color]} played this · ${m.white} vs ${m.black} ${date(m.date)}`),
-      el("p", {}, fig(m.text)), el("p", {}, fig(m.better)), m.habit ? habitLine(m.habit) : null,
+      el("p", {}, fig(m.text)), el("p", {}, fig(m.better)), m.habit ? habitLine(m.habit) : null, lessonLink(m.study),
       noteBox(m),
       el("button", { class: "practise", onclick: () => practise(m.id) }, "Practise"),
       el("button", { class: "practise", onclick: () => openShare({ fen: m.fen, last: m.uci, flip: m.color === "black", names: { white: m.white, black: m.black }, file: `mistake-${m.white}-${m.black}`,
@@ -1140,9 +1163,7 @@ async function openPractice() {
   try { o = await api("/api/practice"); } catch (e) { $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); return; }
   drawMenu(o);
   if (!run) {
-    if (o.due) await startPractice({ kind: "due" });
-    else if (o.own_new) await startPractice({ kind: "own" });
-    else drawPractice();
+    todayPage();
   }
 }
 function drawMenu(o) {
@@ -1150,12 +1171,14 @@ function drawMenu(o) {
   const same = (ask) => run && run.ask.kind === ask.kind && run.ask.theme === ask.theme;
   const item = (label, n, ask, off) => el("button", { class: same(ask) ? "on" : "", disabled: !!off, onclick: () => startPractice(ask) }, label, el("span", {}, n));
   $("#t-menu").replaceChildren(
+    el("button", { class: run && run.ask.kind === "today" ? "on" : "", onclick: todayPage }, "Today's practice", el("span", {}, o.today ? String(o.today) : "")),
     item("Due for review", String(o.due), { kind: "due" }, !o.due),
     item("My own mistakes", String(o.own_new), { kind: "own" }, !o.own_new),
     el("button", { class: run && run.ask.kind === "daily" ? "on" : "", onclick: () => startPractice({ kind: "daily" }) }, "Puzzle of the day"),
     el("button", { class: run && run.ask.kind === "rush" ? "on" : "", onclick: rushMenu }, "Puzzle modes"),
     el("button", { class: run && run.ask.kind === "progress" ? "on" : "", onclick: progress }, "Your progress"),
     el("button", { class: run && run.ask.kind === "openings" ? "on" : "", onclick: () => openingsPage() }, "Openings", el("span", {}, o.lines ? String(o.lines) : "")),
+    el("button", { class: run && run.ask.kind === "middle" ? "on" : "", onclick: () => middlePage() }, "Middlegame", el("span", {}, o.middle ? String(o.middle) : "")),
     el("button", { class: run && run.ask.kind === "endgames" ? "on" : "", onclick: () => endgamesPage() }, "Endgames", el("span", {}, o.endings ? String(o.endings) : "")),
     el("button", { onclick: () => { past.kind = "puzzles"; show("history"); } }, "History"),
     el("h3", {}, "Lichess puzzles like your mistakes"),
@@ -1163,6 +1186,24 @@ function drawMenu(o) {
     item("Mixed", "", { kind: "theme", theme: "Mixed" }),
     el("button", { class: run && run.ask.kind === "browse" ? "on" : "", onclick: browse }, "Browse all puzzles"),
     el("p", { class: "muted" }, o.file ? "Puzzles come from the file on this computer." : "Puzzles come from Lichess over the internet. To practise offline, download the puzzle file in Settings."));
+}
+/** A short plan for the day: repeats, one lesson, then your own positions with puzzles like them. */
+async function todayPage() {
+  const me = sidePage("today", todayPage);
+  let t;
+  try { t = await api("/api/today"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  const next = t.steps.find((s) => !s.done);
+  const start = (s) => (s.id === "lesson" ? ideaPage(s.part, s.lesson, false, true) : startPractice({ kind: "today", theme: s.id }));
+  const about = { review: (s) => [`Repeat ${s.count} ${s.count === 1 ? "puzzle" : "puzzles"}`, "You missed these before, and today they are due."],
+    lesson: (s) => [el("span", {}, tr("Lesson:"), " ", s.name), t.theme ? "This is where your games lose the most." : "A good place to begin."],
+    practice: (s) => (s.own ? [`${s.own} of your own positions and 5 puzzles`, "First your own mistakes, then puzzles on the same idea."] : ["5 puzzles", "Lichess puzzles at your level."]) };
+  $("#t-side").replaceChildren(el("div", { class: "today" }, el("h2", {}, "Today's practice"),
+    el("p", {}, next ? (t.theme ? `About ${t.minutes} minutes, chosen from your own games.` : `About ${t.minutes} minutes to begin with.`) : "Done for today. Tomorrow there is a new plan."),
+    t.theme && next ? el("div", { class: "chips" }, el("span", { class: "muted" }, "Your weak spot now:"), chip(t.theme)) : null,
+    el("ol", {}, ...t.steps.map((s, i) => { const [title, text] = about[s.id](s); return el("li", { class: s.done ? "done" : s === next ? "next" : "" }, el("i", { ariaHidden: "true" }, s.done ? icon("check") : `${i + 1}`),
+      el("div", {}, el("b", {}, title), el("p", { class: "muted" }, s.done ? "Done" : text)), el("button", { class: s === next ? "primary" : "", onclick: () => start(s) }, s.done ? "Again" : "Start")); })),
+    next ? null : el("div", { class: "actions" }, el("button", { onclick: rushMenu }, "Puzzle modes"), el("button", { onclick: () => show("play") }, "Play a game"))));
 }
 const refreshMenu = () => api("/api/practice").then(drawMenu).catch(() => {});
 function practise(id) { run = { ask: { kind: "mistake", mistake: id }, items: [] }; show("puzzles"); startPractice(run.ask); }
@@ -1178,13 +1219,14 @@ async function startPractice(ask) {
     const items = await api("/api/practice/start", "POST", ask);
     if (run !== mineRun) return; // another session was started meanwhile
     run.items = items;
-    if (items.length) setPuzzle(0); else drawPractice();
+    if (items.length || ask.kind === "today") setPuzzle(0); else drawPractice();
   } catch (e) {
     if (run === mineRun) $("#t-side").replaceChildren(el("div", { class: "card" }, el("p", { class: "error" }, e.message), el("button", { onclick: () => startPractice(ask) }, "Try again")));
   }
 }
 function setPuzzle(i) {
   const item = run.items[i];
+  if (!item && run.ask.kind === "today") api("/api/today/done", "POST", { step: run.ask.theme }).then(refreshMenu).catch((e) => tell(e.message));
   Object.assign(run, { i, step: 0, missed: false, saved: false, solved: false, busy: false, sel: "", marks: {}, promo: null, why: null, line: [],
     note: null, spent: 0, last: item && item.last, fen: item && item.steps[0].fen });
   drawPractice();
@@ -1293,7 +1335,7 @@ function drawPractice() {
   if (run.solved) cards[0].append(el("button", { class: "after", onclick: () => openLab({ start: item.steps[0].fen, flip: !white, back: { label: "Back to the puzzle", go: () => show("puzzles") } }) }, "Try other moves"));
   if (run.why && !run.solved) cards.push(whyCard(run.why));
   if (run.solved && own) cards.push(el("div", { class: `card ${item.cls}` }, el("h3", {}, fig(`Why ${item.played_san} was wrong`)), el("p", {}, fig(item.text)), el("p", {}, fig(item.better)),
-    item.habit ? habitLine(item.habit) : null, el("button", { onclick: () => openGame(item.game_id, item.ply) }, "Open in the game")));
+    item.habit ? habitLine(item.habit) : null, lessonLink(item.study), el("button", { onclick: () => openGame(item.game_id, item.ply) }, "Open in the game")));
   if (run.solved && !own) cards.push(el("div", { class: "card" }, el("h3", {}, "Solution"),
     stepList(item.line),
     el("p", { class: "muted" }, item.themes.map((t) => tr(words(t))).join(RTL ? "، " : ", ")),
@@ -1353,17 +1395,18 @@ function drawShelf(text) {
     }))));
 }
 function practiceEnd() {
+  const today = run && run.ask.kind === "today" ? el("button", { class: "primary", onclick: () => toList("today", todayPage) }, "Back to today's practice") : null;
   if (run && run.ask.kind === "daily" && run.items.length) return el("div", { class: "card" }, el("h2", {}, run.results[0] ? "Solved at the first try" : "This one comes back tomorrow"), el("p", {}, "There is a new puzzle of the day tomorrow."));
   if (run && run.ask.from) return el("div", { class: "card" }, el("h2", {}, run.results[0] ? "Solved at the first try" : "This one comes back tomorrow"),
     el("button", { class: "primary", onclick: () => backOr((p) => p.view === "history", () => show("history")) }, "Back to History"));
   if (run && run.ask.kind === "puzzle") return el("div", { class: "card" }, el("h2", {}, run.results[0] ? "Solved at the first try" : "This one comes back tomorrow"),
     el("button", { class: "primary", onclick: () => { const p = shelf.puzzles.find((x) => x.id === run.ask.id); if (p) p.state = run.results[0] ? "solved" : "missed"; toList("browse", browse); } }, "Back to all puzzles"));
-  if (!run || !run.items.length) return el("p", { class: "empty" }, "Nothing to review right now. Pick a theme on the left.");
-  const right = run.results.filter(Boolean).length, total = run.items.length, again = run.ask.kind === "mistake" ? null : run.ask;
+  if (!run || !run.items.length) return el("div", {}, el("p", { class: "empty" }, today ? "Nothing to review right now." : "Nothing to review right now. Pick a theme on the left."), today);
+  const right = run.results.filter(Boolean).length, total = run.items.length, again = ["mistake", "today"].includes(run.ask.kind) ? null : run.ask;
   return el("div", { class: "card" }, el("h2", {}, `${right} of ${total} right at the first try`),
     run.times ? el("p", { class: "muted timed" }, icon("clock"), `Time: ${stamp(run.times.reduce((a, b) => a + (b || 0), 0) / 1000)}`) : null,
     el("p", {}, right < total ? "The ones you missed come back tomorrow, under Due for review." : "Well done."),
-    again && again.kind !== "due" ? el("button", { class: "primary", onclick: () => startPractice(again) }, "Continue") : null);
+    again && again.kind !== "due" ? el("button", { class: "primary", onclick: () => startPractice(again) }, "Continue") : null, today);
 }
 
 // ---------- timed run ----------
@@ -2612,12 +2655,12 @@ function trendChart(box, games) {
 let books = null; // what the server says about all openings
 async function openingsPage(id) {
   const me = sidePage("openings", () => openingsPage(id), id ? `openings:${id}` : "openings");
-  try { books = await api("/api/openings"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  try { const [all, ideas] = await Promise.all([api("/api/openings"), api("/api/ideas/opening")]); books = { ...all, ideas }; } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
   if (run !== me) return;
   const one = id && books.openings.find((o) => o.id === id);
   if (one) drawOpening(one); else drawOpenings();
 }
-const lineState = (x) => (!x.tries ? "New" : x.due <= localDay() ? "Due today" : x.box ? "Learned line" : "Comes back tomorrow");
+const lineState = (x) => (!x.tries ? "New" : x.due <= localDay() ? "Due today" : x.box ? "You know this" : "Comes back tomorrow");
 function drawOpenings() {
   const { openings, left, due } = books;
   const tile = (o) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: `Open ${o.name}`, onclick: () => { openingsPage(o.id); $("#puzzles .work").scrollTop = 0; } },
@@ -2628,7 +2671,7 @@ function drawOpenings() {
   $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Openings"), courseTabs("courses"),
     el("p", {}, "Learn a few short lines by playing them. Two or three openings are enough to begin with."),
     due.length ? el("button", { class: "primary", onclick: () => startLines(due) }, `Repeat ${due.length} due ${due.length === 1 ? "line" : "lines"}`) : null,
-    ...group("Your openings", yours), ...group("With White", rest.filter((o) => o.color === "white")), ...group("With Black", rest.filter((o) => o.color === "black")),
+    ...ideaShelf("opening", books.ideas), ...group("Your openings", yours), ...group("With White", rest.filter((o) => o.color === "white")), ...group("With Black", rest.filter((o) => o.color === "black")),
     yours.length ? leftBox(left) : null));
 }
 /** Where your games left the lines of the openings you chose. */
@@ -2647,6 +2690,7 @@ function drawOpening(o) {
       el("div", { class: "actions" }, el("button", { class: "primary", onclick: () => startLines(o.lines.map((x) => x.key), o.id) }, "Practise all its lines"),
         o.base && o.base.length ? el("button", { onclick: () => playLine(o.base, o.color) }, "Play it against Stockfish") : null,
         o.own ? null : el("button", { onclick: async () => { await api("/api/openings/choose", "POST", { id: o.id, on: !o.chosen }).catch((e) => tell(e.message)); again(); } }, o.chosen ? "Remove from my openings" : "Add to my openings")))),
+    o.plan && o.plan.length ? el("div", { class: "card" }, el("h3", {}, "After the opening"), el("ul", {}, ...o.plan.map((t) => el("li", {}, fig(t))))) : null,
     el("div", { class: "card" }, el("h3", {}, "Lines"), ...o.lines.map((x) => el("div", { class: "other" }, el("span", {}, el("b", {}, x.name), " ", el("small", { class: x.box ? "won" : "" }, lineState(x))),
       el("div", { class: "actions" }, el("button", { onclick: () => startLines([x.key], o.id) }, x.tries ? "Practise" : "Learn"),
         el("button", { onclick: async () => { try { const d = await api("/api/openings/line", "POST", { key: x.key }); openLab({ moves: d.steps.map((s) => s.uci), at: 0, flip: o.color === "black", back: { label: "Back to the openings", go: () => { openingsPage(o.id); show("puzzles"); } } }); } catch (e) { tell(e.message); } } }, "Open on the analysis board"),
@@ -2807,17 +2851,125 @@ function peopleCard(n) {
     p.moves.length ? el("p", { class: "muted" }, `${p.games} games. Bars: White wins, draws, Black wins.`) : null);
 }
 
+// ---------- lessons for the opening, the middlegame and the endgame ----------
+const PARTS = { opening: { kind: "openings", phase: "Opening", back: "Back to the openings", open: () => openingsPage() }, middle: { kind: "middle", phase: "Middlegame", back: "Back to the middlegame", open: () => middlePage() },
+  ending: { kind: "endgames", phase: "Endgame", back: "Back to the endgames", open: () => endgamesPage() } };
+/** The lessons of one part as tiles, and your own mistakes from that part. */
+function ideaShelf(part, { lessons, own }) {
+  const learned = lessons.filter((x) => x.box).length, due = lessons.filter((x) => x.tries && x.due <= localDay());
+  return [el("div", { class: "card-head" }, el("h3", {}, part === "middle" ? "Lessons" : "Learn the ideas"), el("span", { class: "muted" }, `${learned} of ${lessons.length} lessons learned`)),
+    due.length || own ? el("div", { class: "actions" }, due.length ? el("button", { class: "primary", onclick: () => ideaPage(part, due[0].id, true) }, `Repeat ${due.length} due ${due.length === 1 ? "lesson" : "lessons"}`) : null,
+      own ? el("button", { onclick: () => startPractice({ kind: "part", theme: PARTS[part].phase }) }, `My own mistakes here (${own})`) : null) : null,
+    el("div", { class: "tiles" }, ...lessons.map((x) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: tr("Open {*}").replace("{*}", x.name), title: x.about, onclick: () => ideaPage(part, x.id) },
+      el("div", { class: "mini" }, ...squares(x.fen, { last: x.last, flip: x.color === "black" }))), el("b", { title: x.name }, x.name), el("span", { class: "muted" }, x.level), x.tries ? el("small", { class: x.box ? "won" : "" }, lineState(x)) : null)))];
+}
+async function middlePage() {
+  const me = sidePage("middle", middlePage);
+  let r;
+  try { r = await api("/api/ideas/middle"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Middlegame"), el("p", {}, "First tactics, then plans. Each lesson shows an idea on the board, asks you about it, and comes back after a few days."), ...ideaShelf("middle", r)));
+}
+/** A lesson: steps to look at, then questions to answer on the board. */
+async function ideaPage(part, id, ask, today) {
+  const me = sidePage(PARTS[part].kind, () => ideaPage(part, id, false, today), `idea:${part}:${id}`);
+  let L;
+  try { L = await api("/api/ideas/lesson", "POST", { part, id }); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  Object.assign(me, { drill: "idea", L, part, id, today, missed: 0, marks: {}, sel: "", promo: null, last: "", stop: (d) => ideaGo(me, me.k + d) });
+  $("#t-board").glided = null; $("#puzzles .work").scrollTop = 0;
+  ideaGo(me, ask ? L.steps.length : 0);
+}
+/** Go to a step or a question. A step just after the one before it is played out; others are shown at once. */
+async function ideaGo(me, k) {
+  const { steps, quiz } = me.L, before = me.k, mark = (me.turn = {}), here = () => run === me && me.turn === mark;
+  if (k < 0 || k > steps.length + quiz.length) return;
+  Object.assign(me, { k, busy: false, solved: false, misses: 0, marks: {}, sel: "", promo: null, note: null, arrows: [] });
+  const s = steps[k], q = quiz[k - steps.length];
+  if (!s && !q) {
+    api("/api/ideas/result", "POST", { part: me.part, id: me.id, right: !me.missed }).then(refreshMenu).catch((e) => tell(e.message));
+    return drawIdea(me);
+  }
+  if (q) {
+    if (k === steps.length) me.missed = 0;
+    Object.assign(me, { fen: q.fen, last: q.last });
+    $("#t-board").glided = null;
+    return drawIdea(me);
+  }
+  Object.assign(me, { fen: s.fen, last: s.last });
+  if (s.new) $("#t-board").glided = null;
+  if (before !== undefined && k < before && s.moves.length) Object.assign(me, { fen: s.moves.at(-1).fen, last: s.moves.at(-1).uci });
+  else for (const m of s.moves) {
+    me.busy = true; drawIdea(me);
+    await settled($("#t-board")); await wait(s.new && m === s.moves[0] ? 900 : 450);
+    if (!here()) return;
+    Object.assign(me, { fen: m.fen, last: m.uci });
+  }
+  me.busy = false; me.arrows = s.arrows;
+  drawIdea(me);
+}
+async function ideaMove(me, uci) {
+  const q = me.L.quiz[me.k - me.L.steps.length], fen = q.right[uci] || q.mates[uci], mark = me.turn;
+  me.sel = ""; me.promo = null;
+  if (!fen) {
+    me.missed += 1; me.misses += 1;
+    me.marks = me.misses > 1 ? { [Object.keys(q.right)[0].slice(0, 2)]: "hint" } : { [uci.slice(0, 2)]: "wrong", [uci.slice(2, 4)]: "wrong" };
+    me.note = { bad: true, text: me.misses > 1 ? "Not this one either. The marked piece has the answer." : "Perhaps playable, but the lesson is after something else. Look again." };
+    return drawIdea(me);
+  }
+  Object.assign(me, { fen, last: uci, marks: {}, note: null, busy: true });
+  drawIdea(me);
+  if (uci === Object.keys(q.right)[0]) for (const m of q.then) {
+    await settled($("#t-board")); await wait(500);
+    if (run !== me || me.turn !== mark) return;
+    Object.assign(me, { fen: m.fen, last: m.uci });
+    drawIdea(me);
+  }
+  Object.assign(me, { busy: false, solved: true });
+  drawIdea(me);
+}
+function drawIdea(me) {
+  const { L, k } = me, { steps, quiz } = L, s = steps[k], n = k - steps.length, q = s ? null : quiz[n], total = steps.length + quiz.length, flip = (s || q || quiz.at(-1)).color === "black";
+  const board = $("#t-board"), part = PARTS[me.part];
+  $("#t-left").hidden = false; $("#t-time").hidden = true;
+  drawPlayable(board, me, { flip, white: q ? q.color === "white" : true, legal: q && !me.solved ? q.legal : [], idle: !q || me.solved || me.busy, move: (uci) => ideaMove(me, uci) });
+  const xy = (c) => { const f = c.charCodeAt(0) - 97, r = +c[1] - 1; return flip ? [7.5 - f, r + 0.5] : [f + 0.5, 7.5 - r]; };
+  if (me.arrows.length) board.append(svg("svg", { viewBox: "0 0 8 8", class: "ideas" }, ...me.arrows.map((a) => { const [cx, cy] = xy(a.slice(0, 2)); return a.slice(0, 2) === a.slice(2) ? svg("circle", { cx, cy, r: 0.45, fill: "none", stroke: "var(--best)", "stroke-width": 0.08 }) : arrow([cx, cy], xy(a.slice(2)), "var(--best)", 0.8); })));
+  $("#t-turn").replaceChildren(...(q ? [el("i", { class: `dot ${q.color}` }), el("strong", {}, q.color === "white" ? "White to move" : "Black to move")] : [el("strong", {}, L.name)]));
+  $("#t-dots").replaceChildren(...Array.from({ length: total }, (_, i) => el("i", { class: i < k ? "yes" : i === k ? "now" : "" })));
+  const back = el("button", { onclick: () => toList(part.kind, part.open) }, part.back), done = k >= total;
+  const go = (label, to, off) => el("button", { class: "primary", disabled: off, onclick: () => ideaGo(me, to) }, label);
+  const next = s ? go(k + 1 < steps.length ? "Next" : "To the questions", k + 1, me.busy) : q ? (me.solved ? go(k + 1 < total ? "Next question" : "Finish", k + 1) : null) : null;
+  const prev = k > 0 && !done ? el("button", { onclick: () => ideaGo(me, k - 1) }, "Previous step") : null;
+  const puzzles = L.themes.map((t) => el("button", { onclick: () => startPractice({ kind: "angle", theme: t }) }, words(t).replace(/^./, (c) => c.toUpperCase())));
+  $("#t-side").replaceChildren(el("div", { class: `card ${done ? (me.missed ? "mistake" : "better") : me.solved ? "better" : ""}` },
+    el("p", { class: "muted" }, L.name, " · ", done ? tr("Finished") : s ? tr("Step {*}").replace("{*}", `${k + 1} / ${steps.length}`) : tr("Question {*}").replace("{*}", `${n + 1} / ${quiz.length}`)),
+    s ? el("p", { class: "lead" }, fig(s.text)) : q ? el("p", { class: "lead" }, fig(q.task)) : el("h2", {}, me.missed ? "This lesson comes back tomorrow" : "Lesson learned"),
+    q && me.note ? el("p", { class: "answer bad" }, me.note.text) : null, q && me.solved ? el("p", { class: "answer" }, fig(q.why)) : null,
+    done ? el("p", {}, el("b", {}, "Remember:"), " ", fig(L.remember)) : null,
+    el("div", { class: "actions" }, next, prev,
+      q && !me.solved ? el("button", { disabled: me.busy, onclick: () => { me.missed += 1; const u = Object.keys(q.right)[0]; me.marks = pointTo(u); me.note = null; drawIdea(me); } }, "Show the move") : null,
+      s && k + 1 < steps.length ? el("button", { onclick: () => ideaGo(me, steps.length) }, "Skip to the questions") : null,
+      done && me.today ? el("button", { class: "primary", onclick: () => toList("today", todayPage) }, "Back to today's practice") : null,
+      done ? el("button", { class: me.today ? "" : "primary", onclick: () => ideaGo(me, steps.length) }, "Ask me again") : null, done ? el("button", { onclick: () => ideaGo(me, 0) }, "See the lesson again") : null, back)),
+    k === 0 ? el("div", { class: "card" }, el("h3", {}, "What this is about"), el("p", {}, fig(L.about))) : "",
+    done ? el("div", { class: "card" }, el("h3", {}, "Puzzles on this idea"), el("p", { class: "muted" }, "Lichess puzzles at your level."), el("div", { class: "actions" }, ...puzzles)) : "");
+  if (next && !next.disabled) next.focus({ preventScroll: true });
+}
+
 // ---------- endgames ----------
 async function endgamesPage(id) {
   const me = sidePage("endgames", () => endgamesPage(id), id ? `endgames:${id}` : "endgames");
   let r;
-  try { r = await api("/api/endgames"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  let ideas;
+  try { [r, ideas] = await Promise.all([api("/api/endgames"), api("/api/ideas/ending")]); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
   if (run !== me) return;
   me.all = r;
   const one = r.topics.find((t) => t.id === id);
   if (one) return drawEnding(one, r.ready);
   const due = r.topics.filter((t) => t.tries && t.due <= localDay());
-  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Endgames"), el("p", {}, "Each one has a short lesson, a demonstration and drills. The tables know the exact result of every position, so every move is judged correctly."),
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Endgames"), ...ideaShelf("ending", ideas),
+    el("h3", {}, "Drills"), el("p", {}, "Each one has a short lesson, a demonstration and drills. The tables know the exact result of every position, so every move is judged correctly."),
     r.ready ? null : el("div", { class: "card" }, el("h3", {}, "The drills need the endgame tables"), getFiles("endgames", () => endgamesPage())),
     due.length && r.ready ? el("button", { class: "primary", onclick: () => startEnding(due[0]) }, `Repeat ${due.length} due ${due.length === 1 ? "endgame" : "endgames"}`) : null,
     el("div", { class: "tiles" }, ...r.topics.map((t) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: `Open ${t.name}`, onclick: () => { endgamesPage(t.id); $("#puzzles .work").scrollTop = 0; } }, el("div", { class: "mini" }, ...squares(t.fen, { flip: t.color === "black" }))),
@@ -2930,7 +3082,9 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "?" || e.key === "؟") { e.preventDefault(); return showKeys(); }
   const page = document.querySelectorAll(".rail [data-view]")[+e.key - 1];
   if (/^[1-9]$/.test(e.key) && page) return page.click();
-  if (!$("#puzzles").classList.contains("on") || !run || !run.items || !run.items[run.i]) return;
+  if (!$("#puzzles").classList.contains("on") || !run) return;
+  if (run.drill === "idea" && (e.key === "ArrowLeft" || e.key === "ArrowRight" && run.k < run.L.steps.length && !run.busy)) { e.preventDefault(); return run.stop(e.key === "ArrowLeft" ? -1 : 1); }
+  if (!run.items || !run.items[run.i]) return;
   const key = e.code; // by place, so it works with a Persian keyboard too
   if (run.solved) { if (key === "KeyN") setPuzzle(run.i + 1); } else if (!run.busy && key === "KeyH") hint(); else if (!run.busy && key === "KeyS") showSolution();
 });

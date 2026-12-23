@@ -7,9 +7,11 @@ import chess
 
 from .features import compare
 from .lessons import LESSONS
+from .reasons import SHELTER, shelter, strong_reply, study
 
-VERSION = "6"  # raise this to rewrite the explanations of games already analysed
+VERSION = "7"  # raise this to rewrite the explanations of games already analysed
 
+FAR = 8  # a longer forced mate is no help to a person: say what else changed
 VALUE = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3,
          chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 SLIDERS = (chess.BISHOP, chess.ROOK, chess.QUEEN)
@@ -175,7 +177,7 @@ def tactic(board, line, gain, later=False):
 
     if captured:
         for sq in big:
-            if to in board.attackers(victim, sq):
+            if to in board.attackers(victim, sq) and not (len(line) > 1 and line[1].from_square == sq):
                 return "Removed defender", (f"{san} removes the {name(captured)} that was "
                                             f"defending {at(after, sq)}.")
 
@@ -251,14 +253,9 @@ def observations(before, move):
     out = []
     if before.has_castling_rights(me) and not after.has_castling_rights(me) and not before.is_castling(move):
         out.append(f"{side(me)} gives up the right to castle.")
-    king = before.king(me)
-    if piece == chess.PAWN and king is not None:
-        home = 0 if me else 7
-        near = abs(chess.square_file(move.from_square) - chess.square_file(king)) <= 1
-        if (chess.square_rank(king) == home and near and chess.square_file(king) in (0, 1, 2, 6, 7)
-                and abs(chess.square_rank(move.from_square) - home) <= 2):
-            out.append("It moves a pawn that was sheltering the king.")
-    if piece == chess.QUEEN and before.fullmove_number <= 8:
+    if shelter(before, move):
+        out.append(SHELTER)
+    if piece == chess.QUEEN and before.fullmove_number <= 8 and chess.square_rank(move.to_square) not in ((0, 1) if me else (6, 7)):
         out.append("The queen comes out early, where it can be chased with tempo.")
     if piece in (chess.KNIGHT, chess.BISHOP) and before.fullmove_number <= 10 and not before.is_capture(move):
         home = chess.BB_RANK_1 if me else chess.BB_RANK_8
@@ -280,7 +277,9 @@ def explain(before, move, best_line, reply_line, mate_before, mate_after, win_be
     after = before.copy(stack=False)
     after.push(move)
     san, best_san = before.san(move), before.san(best_line[0])
-    points, idea = [], None
+    points, idea, ending = [], None, ""
+    mate_before, mate_after = (None if m is None or abs(m) > FAR else m for m in (mate_before, mate_after))
+    state, now = standing(win_before), standing(win_after)
 
     played_net = material_swing(before, [move] + reply_line, me)
     best_net = material_swing(before, best_line, me)
@@ -290,7 +289,6 @@ def explain(before, move, best_line, reply_line, mate_before, mate_after, win_be
     elif best_net >= 1 and best_net > played_net:
         better = f"{best_san} was better. " + tactic(before, best_line, best_net)[1]
     else:
-        state = standing(win_before)
         better = (f"{best_san} was better, although {side(me)} is still {state}."
                   if state in ("worse", "losing") else
                   f"{best_san} was better: it keeps {side(me)} {state}." if state != "roughly equal" else
@@ -319,21 +317,29 @@ def explain(before, move, best_line, reply_line, mate_before, mate_after, win_be
         better = f"{best_san} was the move to find."
     else:
         theme = "Positional"
-        title = f"{san} weakens the position"
+        ending = "weakens the position"
         text = "No material is lost in the next few moves, but the other plan was stronger."
-        reasons = compare(before, [move] + reply_line, best_line)
-        if reasons:
-            theme, ending, text = reasons[0]
-            title = f"{san} {ending}"
-            points += [r[2] for r in reasons[1:]]
-        points += observations(before, move)
+        found = compare(before, [move] + reply_line, best_line)
+        if found and found[0][1]:
+            theme, ending, text = found.pop(0)
+        elif reply_line and reply_line[0] != (best_line[1:] or [None])[0] and (strong := strong_reply(after, reply_line[0])):
+            theme, ending, text = strong
+        elif state == now == "winning":
+            ending, text = "makes the win slower", f"{side(me)} is still winning, but the better move gets there faster."
+        elif state == now == "losing":
+            ending, text = "makes the defence harder", f"{side(me)} was already losing, and this makes it easier for {side(not me)}."
+        elif found:
+            text = found.pop(0)[2]
+        title = f"{san} {ending}"
+        points += [r[2] for r in found] + [t for t in observations(before, move) if t not in text]
 
-    if standing(win_before) != standing(win_after):
-        points.append(f"{side(me)} goes from {standing(win_before)} to {standing(win_after)}.")
+    if state != now:
+        points.append(f"{side(me)} goes from {state} to {now}.")
     what, habit = LESSONS[idea or theme]
     if theme == "Missed tactic":
         habit = "On every turn, go through your own checks, captures and threats before you look at quiet moves."
         if idea == "Lost material":  # says nothing more than the theme does
             idea, what = None, "A forced sequence can win material even when no single move takes it at once."
-    return {"theme": theme, "idea": idea, "title": title, "text": text, "points": points, "better": better,
+    return {"theme": theme, "idea": idea, "title": title, "text": text, "points": list(dict.fromkeys(p for p in points if p != text)), "better": better,
+            "study": study(before, theme, idea, ending, ((move, reply_line), (best_line[0], best_line[1:]))),
             "lesson": what, "habit": habit, "chance": [round(win_before), round(win_after)]}

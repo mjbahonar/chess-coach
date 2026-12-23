@@ -23,13 +23,14 @@ It runs in your browser on your own computer, with no account and no subscriptio
 ## What you can do
 
 - **Review your games.** Import from Lichess or chess.com by username, or paste a PGN. Every move is graded from brilliant to blunder, and every mistake comes with a reason and a better line.
+- **Follow today's practice.** One button with about 15 minutes of reviews, a lesson for your weak spot and puzzles on the same idea.
 - **Practise your own mistakes.** The position comes back and you find the better move. What you miss returns after 1, 3, 7, 21 and 60 days.
 - **Solve Lichess puzzles** on the themes you get wrong, or play Storm, Streak and Racer.
 - **Play against Stockfish** at eight levels, with a clock, hints, a warning before a bad move, and comments on your moves.
 - **Play with a friend** at the same screen, with names, a clock and hints for both.
 - **Set up any position** in the board editor, then analyse it or play it.
 - **Try any move** on a free analysis board and see at once what is wrong with it.
-- **Learn openings and endgames.** About 3,800 named opening lines as White or Black, and 13 endgame lessons checked by exact tables.
+- **Learn all three parts of the game.** 29 guided lessons for the opening, middlegame and endgame, about 3,800 named opening lines as White or Black, and 18 endgame drills checked by exact tables.
 - **See the whole picture.** The report card shows accuracy, results, rating, openings and thinking time, and names the one thing to work on first.
 
 | Report card | Practice |

@@ -117,6 +117,12 @@ const GRUMPY_TEXTS = [
 ];
 // Several versions of a sentence are taken at random.
 const GRUMPY_SENTENCES = [
+  ["{s} blocks its own pawn", "$1 parks right in front of its own pawn", "$1 صاف می‌ره جلوی پیادهٔ خودی پارک می‌کنه"],
+  ["{s} brings the queen out too early", ["$1 sends the queen for a walk already", "$1! The queen, already? Really?"], ["$1 از همین الان وزیر رو می‌فرسته پیاده‌روی", "$1! به این زودی وزیر؟ جدی؟"]],
+  ["{s} leaves the king out of play", "$1 lets the king take a nap", "$1 می‌ذاره شاه چرت بزنه"],
+  ["{s} mishandles a passed pawn", "$1 forgets there is a free pawn", "$1 انگار نه انگار پیادهٔ آزاد هست"],
+  ["{s} makes the win slower", "$1 drags the whole thing out", "$1 الکی کشش می‌ده"],
+  ["{s} leaves the centre alone", "$1. The centre? What centre?", "$1. مرکز؟ کدوم مرکز؟"],
   ["{s} loses {a}", ["$1 throws away $2", "$1 flushes $2 down the drain", "$1 burns $2"], ["$1 $2 رو به باد می‌ده", "$1 $2 رو می‌ریزه تو جوب", "$1 $2 رو آتیش می‌زنه"]], ["{s} allows a forced mate", ["$1 begs to be mated", "$1 rolls out the red carpet for mate"], ["$1 التماس می‌کنه که ماتش کنن", "$1 واسه مات فرش قرمز پهن می‌کنه"]], ["{s} misses a forced mate", "$1 walks right past a mate", "$1 مات رو می‌بینه و رد می‌شه"],
   ["{s} misses a chance to win {a}", ["$1 leaves $2 lying on the table", "$1 walks right past $2", "$1 says no thanks to $2"], ["$1 $2 رو روی میز جا می‌ذاره", "$1 از کنار $2 رد می‌شه", "$1 به $2 می‌گه نه مرسی"]], ["{s} weakens the position", ["$1 makes a mess of the position", "$1 makes everything worse", "$1 helps nobody but the opponent"], ["$1 موقعیت رو خراب می‌کنه", "$1 همه‌چی رو به هم می‌ریزه", "$1 فقط به درد حریف می‌خوره"]], ["{s} leaves the king in the centre", "$1 leaves the king out in the cold", "$1 شاه رو وسط سرما ول می‌کنه"],
   ["{s} lets the king come under fire", "$1 throws the king to the wolves", "$1 شاه رو می‌ندازه جلوی گرگ‌ها"], ["{s} lets the attack fade", "$1 puts the attack to sleep", "$1 حمله رو می‌خوابونه"], ["{s} loses time in development", "$1 wastes everybody's time", "$1 فقط وقت تلف می‌کنه"],

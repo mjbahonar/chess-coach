@@ -7,7 +7,7 @@ A short tour of each page. New here? [Install the app](../README.md#install) fir
 - [Try other moves](#try-other-moves)
 - [Practise](#practise)
 - [Play against Stockfish](#play-against-stockfish)
-- [Openings and endgames](#openings-and-endgames)
+- [Opening, middlegame and endgame](#opening-middlegame-and-endgame)
 - [The report card](#the-report-card)
 - [Settings and backup](#settings-and-backup)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -38,6 +38,7 @@ Your coach explains each move: Maestro, the grandmaster, in full, Uncle Grumpy i
 The frame shows how bad the move was: **yellow** for an inaccuracy, **orange** for a mistake, **red** for a blunder. Small labels such as Pin, Fork or Threat say what each move does.
 
 - **Jump to a kind of move:** click a number in the summary, such as your blunders, to go to the first one. Click again for the next. The time used leads to the longest think.
+- **Parts of the game:** two dashed lines on both charts show where the middlegame and the endgame begin. The first ten moves count as the opening; with six or fewer pieces besides kings and pawns it is an endgame.
 - **Time chart:** the bars under the evaluation chart show how long each move took, White above and Black below. Click a bar to go to that move. It appears when the game has clock times.
 
 The arrows under **What happens next** and **How it continues** walk through that line only, and **Back to the game** returns to the move you were looking at. The arrow keys do the same while you are in a line; the buttons under the board always move through the real game.
@@ -60,6 +61,7 @@ You can also open **Board** from the menu and paste a FEN or a PGN. Stockfish st
 
 ![A puzzle from your own game](images/practice.png)
 
+- **Today's practice** is a plan of about 15 minutes: what is due for review, one lesson for the thing that costs you the most, then a few of your own positions and five puzzles on the same idea. Every day brings a new plan.
 - **My own mistakes** shows positions from your games. Any move about as good as the best one counts.
 - **Lichess puzzles like your mistakes** gives puzzles on the same themes, near your level.
 - **Due for review** holds everything you missed. It comes back after 1, 3, 7, 21 and 60 days.
@@ -79,14 +81,19 @@ Pick a level and a side, then click **New game**. You can start from the normal 
 
 Choose **Two players** at the top of the Play page to play with a friend at the same screen. Enter your names if you like. The board can turn to the player to move, and the clock, hints and comments work for both sides. The game is kept in History and can be analysed for both players.
 
-## Openings and endgames
+## Opening, middlegame and endgame
 
-![The opening courses](images/openings.png)
+Most mistakes in Review, Mistakes and Practice have a **Lesson** button. It opens the lesson about that kind of mistake.
 
-Both are inside **Practice**.
+![A middlegame lesson about an outpost for the knight](images/lesson.png)
 
-- **Openings:** 15 short courses to begin with, and "All openings" with about 3,800 named lines. The app shows the moves first, then asks you to play them from memory. It also shows where your own games left the lines you chose.
-- **Endgames:** 13 lessons, from the two-rook mate to rook and pawn. Exact tables judge every move.
+![The opening lessons and courses](images/openings.png)
+
+All three are inside **Practice**. Each has guided lessons: 7 for the opening, 15 for the middlegame and 7 for the endgame. A lesson shows an idea on the board step by step, asks you about it, and comes back after a few days. At the end you can solve Lichess puzzles on the same idea. **My own mistakes here** gives you positions from that part of your own games.
+
+- **Openings:** 15 short courses to begin with, and "All openings" with about 3,800 named lines. The app shows the moves first, then asks you to play them from memory. It also shows where your own games left the lines you chose. Each course says what to aim for after the opening.
+- **Middlegame:** first tactics such as double attacks and pins, then attack on the king, open files, outposts, pawn breaks, weak pawns and making a plan.
+- **Endgames:** the lessons explain the key positions, and 18 drills go from the two-rook mate to holding a draw with a bishop against a rook. Exact tables judge every move.
 
 "All openings" and the endgame drills need a one-time download in Settings.
 
