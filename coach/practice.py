@@ -242,7 +242,11 @@ class Practice:
                 **{name: self.store.all(f"SELECT COUNT(*) n FROM drills WHERE key {how} 'end/%' AND due IS NOT NULL AND due<=?", (today,))[0]["n"] for name, how in (("lines", "NOT LIKE"), ("endings", "LIKE"))}}
 
     def own_item(self, m):
-        ply = self.store.game(m["game_id"])["analysis"]["plies"][m["ply"] - 1]
+        """One of your positions as a puzzle; None when its game was deleted a moment ago."""
+        game = self.store.game(m["game_id"])
+        if not game or not game["analysis"]:
+            return None
+        ply = game["analysis"]["plies"][m["ply"] - 1]
         story(chess.Board(ply["fen"]), ply["reply_line"])
         why = spoiler_free(ply["why"], ply["best"]["san"]) | {"san": m["san"], "cls": m["cls"], "line": ply["reply_line"]}
         return {"why": why, "key": self.key(m), "kind": "own", "last": m["last"] or "", "steps": steps(m["before"], [m["best"]]),
@@ -379,8 +383,8 @@ class Practice:
         if kind == "due":
             mine = {self.key(m): m for m in own}
             due = sorted((r for r in rows.values() if r["due"] and r["due"] <= today), key=lambda r: r["due"])
-            return [self.puzzle_item(r) if r["data"] else self.own_item(mine[r["key"]])
-                    for r in due if r["data"] or r["key"] in mine][:20]
+            found = [self.puzzle_item(r) if r["data"] else self.own_item(mine[r["key"]]) for r in [r for r in due if r["data"] or r["key"] in mine][:20]]
+            return [x for x in found if x]
         if kind == "daily":
             p = daily()
             key = f"lichess:{p['id']}"
@@ -388,12 +392,14 @@ class Practice:
             return [self.puzzle_item(self.rows()[key])]
         if kind == "own":
             fresh = [m for m in own if not rows.get(self.key(m), {}).get("tries")]
-            return [self.own_item(m) for m in fresh[:BATCH]]
+            return [x for x in map(self.own_item, fresh[:BATCH]) if x]
         if kind == "mistake":  # this position, then five puzzles like it
             hit = [m for m in self.store.mistakes() if m["id"] == mistake and m["best"]]
             if not hit:
                 raise ValueError("That mistake no longer exists.")
             items = [self.own_item(hit[0])]
+            if not items[0]:
+                raise ValueError("That mistake no longer exists.")
             if hit[0]["theme"] in ANGLES:
                 try:
                     items += self.puzzles(hit[0]["theme"], 5)

@@ -125,6 +125,14 @@ class Session(unittest.TestCase):
         with self.later(100):
             self.assertEqual(self.p.overview()["due"], 0)
 
+    def test_a_game_deleted_a_moment_ago_is_skipped(self):
+        mid = self.store.mistakes()[0]["id"]
+        self.p.result(self.key, False)
+        with mock.patch.object(self.store, "game", lambda _: None), self.later(2):
+            self.assertEqual(self.p.session("own"), [])
+            self.assertEqual(self.p.session("due"), [])
+            self.assertRaisesRegex(ValueError, "no longer exists", self.p.session, "mistake", mistake=mid)
+
     def test_offline(self):
         with mock.patch.object(downloads, "ask", side_effect=OSError):
             self.assertRaisesRegex(ValueError, "Settings", self.p.session, "theme", "Fork")

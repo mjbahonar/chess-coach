@@ -33,9 +33,18 @@ Analysis starts by itself. You can stop it at any time and continue later.
 3. Click any move in a suggested line to see it on the board.
 4. Add a note, or click **Practise this mistake**.
 
+Your coach explains each move: Maestro, the grandmaster, in full, Uncle Grumpy in few and angry words, Nika like a friend. Click the face to choose another one.
+
 The frame shows how bad the move was: **yellow** for an inaccuracy, **orange** for a mistake, **red** for a blunder. Small labels such as Pin, Fork or Threat say what each move does.
 
-Drag with the right mouse button to draw arrows. **Share** copies or saves the PGN, a picture of the board or the position.
+- **Jump to a kind of move:** click a number in the summary, such as your blunders, to go to the first one. Click again for the next. The time used leads to the longest think.
+- **Time chart:** the bars under the evaluation chart show how long each move took, White above and Black below. Click a bar to go to that move. It appears when the game has clock times.
+
+The arrows under **What happens next** and **How it continues** walk through that line only, and **Back to the game** returns to the move you were looking at. The arrow keys do the same while you are in a line; the buttons under the board always move through the real game.
+
+Drag with the right mouse button to draw arrows; click with it to circle a square. Hold <kbd>Ctrl</kbd> for green, <kbd>Alt</kbd> for blue, or both for yellow. <kbd>Shift</kbd> with the left button draws in yellow too. **Share** copies or saves the PGN, a picture of the board or the position.
+
+**Stockfish's arrows:** the chip button under the board switches them on or off, and 1, 2 or 3 sets how many of the best moves you see. They work in Review and on the analysis board.
 
 ## Try other moves
 
@@ -43,7 +52,9 @@ Drag with the right mouse button to draw arrows. **Share** copies or saves the P
 
 In Review, simply move a piece. If it is not the move from the game, the analysis board opens and Stockfish says what it thinks of it. The **Back** button returns you to the same move of your game.
 
-You can also open **Board** from the menu and paste a FEN or a PGN.
+You can also open **Board** from the menu and paste a FEN or a PGN. Stockfish starts at once, without a move from you, and **Whose move is it?** switches the side to move.
+
+**Edit this position** opens the board editor: drag pieces on and off the board, choose whose move it is, and then analyse the position or play it. It tells you why a position is not possible.
 
 ## Practise
 
@@ -64,6 +75,10 @@ Pick a level and a side, then click **New game**. You can start from the normal 
 
 **Play from here** in Review starts a game from the position on the board. When the game is over, **Analyse this game** shows the result right there.
 
+### Two players
+
+Choose **Two players** at the top of the Play page to play with a friend at the same screen. Enter your names if you like. The board can turn to the player to move, and the clock, hints and comments work for both sides. The game is kept in History and can be analysed for both players.
+
 ## Openings and endgames
 
 ![The opening courses](images/openings.png)
@@ -83,7 +98,7 @@ Filter by game length, side, opponent and period. **Work on this first** names t
 
 ## Settings and backup
 
-**Settings** has the language, dark theme, analysis depth, downloads and the database.
+**Settings** has the language, your coach, dark theme, analysis depth, downloads and the database.
 
 Everything you do is stored in `data/chess.db`. Copy that file to back it up. You can also create or open another database in Settings.
 

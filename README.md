@@ -26,6 +26,8 @@ It runs in your browser on your own computer, with no account and no subscriptio
 - **Practise your own mistakes.** The position comes back and you find the better move. What you miss returns after 1, 3, 7, 21 and 60 days.
 - **Solve Lichess puzzles** on the themes you get wrong, or play Storm, Streak and Racer.
 - **Play against Stockfish** at eight levels, with a clock, hints, a warning before a bad move, and comments on your moves.
+- **Play with a friend** at the same screen, with names, a clock and hints for both.
+- **Set up any position** in the board editor, then analyse it or play it.
 - **Try any move** on a free analysis board and see at once what is wrong with it.
 - **Learn openings and endgames.** About 3,800 named opening lines as White or Black, and 13 endgame lessons checked by exact tables.
 - **See the whole picture.** The report card shows accuracy, results, rating, openings and thinking time, and names the one thing to work on first.
@@ -36,13 +38,23 @@ It runs in your browser on your own computer, with no account and no subscriptio
 | **Play Stockfish** | **Analysis board** |
 | ![A game against Stockfish with an evaluation bar and a chart](docs/images/play.png) | ![Trying a different move, with an explanation and the three best moves](docs/images/board.png) |
 
+### Pick your coach
+
+| <img src="static/coaches/exact.svg" width="96" alt="Maestro"> | <img src="static/coaches/easy.svg" width="96" alt="Uncle Grumpy"> | <img src="static/coaches/teen.svg" width="96" alt="Nika"> |
+|:---:|:---:|:---:|
+| **Maestro** | **Uncle Grumpy** | **Nika** |
+| A grandmaster: complete and precise, in chess terms | Short and simple, and out of patience | Friendly and chatty |
+| "A serious error. The reason is concrete." | "Were you asleep at the board?" | "Okay, that one hurt. Let's fix it together." |
+
+The facts are the same with all three. Only the way of saying them changes.
+
 There is a light and a dark theme, and the whole app is available in English and Persian (right to left).
 
 ## Install
 
 You need Windows and [Python](https://www.python.org/downloads/). Version 3.14 is best. The app also runs on 3.11 to 3.13, but there it cannot download the puzzle file and the opening collection.
 
-1. [Download the ZIP](https://github.com/mjbahonar/chess-coach/archive/refs/heads/main.zip) and unpack it, or clone the repository:
+1. [Download the ZIP](https://github.com/mjbahonar/chess-coach/releases/latest/download/chess-coach.zip) and unpack it, or clone the repository:
    ```
    git clone https://github.com/mjbahonar/chess-coach.git
    ```

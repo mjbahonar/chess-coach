@@ -26,6 +26,23 @@ class Rules(unittest.TestCase):
         self.assertRaises(ValueError, play.setup, "", ["e2e5"])
         self.assertRaises(ValueError, play.setup, "8/8/8/8/8/8/8/8 w - - 0 1", [])
 
+    def test_impossible_positions_say_why(self):
+        for fen, why in {"8/8/8/8/8/8/8/4K3 w - - 0 1": "Black needs a king.", "4k3/8/8/8/8/8/8/8 w - - 0 1": "White needs a king.",
+                         "4k3/8/8/8/8/8/8/3KK3 w - - 0 1": "only one king", "P3k3/8/8/8/8/8/8/4K3 w - - 0 1": "first or the last rank",
+                         "4k3/8/8/8/8/8/8/4RK2 w - - 0 1": "not to move is in check", "4k3/8/8/8/8/8/8/4K3 w K - 0 1": "Castling needs",
+                         "4k3/8/8/8/8/P7/PPPPPPPP/4K3 w - - 0 1": "at most 8 pawns"}.items():
+            with self.assertRaisesRegex(ValueError, why):
+                play.setup(fen, [])
+
+    def test_two_players(self):
+        names = play.read_names({"white": "  Sara   K ", "black": ""})
+        self.assertEqual(names, {"white": "Sara K", "black": "Black"})
+        board = play.setup("", ["e2e4", "e7e5", "g1f3"])
+        self.assertEqual(play.ended_by_players(board, 1), {"result": "1-0", "text": "Black resigned"})
+        self.assertEqual(play.ended_by_players(board, 2)["result"], "1/2-1/2")
+        head = play.pgn(board, "white", play.PAIR, "Me", "1-0", None, names).headers
+        self.assertEqual((head["White"], head["Black"], head["Event"]), ("Sara K", "Black", "Game for two"))
+
     def test_pgn_from_a_position(self):
         fen = "4k3/8/8/8/8/8/4P3/4K3 b - - 0 30"
         g = play.pgn(play.setup(fen, ["e8d7", "e2e4"]), "white", "Casual", "Me", "*")

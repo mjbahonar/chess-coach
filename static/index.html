@@ -63,13 +63,16 @@
     <p id="r-sub" class="muted"></p>
     <div id="r-summary"></div>
     <div id="r-moves" class="moves"></div>
-    <div class="actions">
-      <button id="r-try" data-icon="pen">Try other moves</button>
-      <button id="r-play" data-icon="play">Play from here</button>
-      <a id="r-chesscom" data-icon="out" class="btn" target="_blank" rel="noopener noreferrer">Game on chess.com</a>
-      <a id="r-lichess" data-icon="out" class="btn" target="_blank" rel="noopener noreferrer">Game on Lichess</a>
-      <a id="r-pgn" data-icon="down" class="btn">Save annotated PGN</a>
-      <select id="r-side" aria-label="You played"><option value="white">I played White</option><option value="black">I played Black</option><option value="both">Review both sides</option></select>
+    <div class="r-foot">
+      <div class="tools">
+        <button id="r-try" data-icon="pen">Try other moves</button>
+        <button id="r-play" data-icon="play">Play from here</button>
+        <a id="r-pgn" data-icon="down" class="btn">Save annotated PGN</a>
+        <a id="r-chesscom" data-icon="out" class="btn" target="_blank" rel="noopener noreferrer">Game on chess.com</a>
+        <a id="r-lichess" data-icon="out" class="btn" target="_blank" rel="noopener noreferrer">Game on Lichess</a>
+      </div>
+      <div class="side-row"><span id="r-side-name">You played</span><div id="r-side" class="segments" role="group" aria-labelledby="r-side-name">
+        <button data-side="white"><i class="dot white"></i><span>White</span></button><button data-side="black"><i class="dot black"></i><span>Black</span></button><button data-side="both" title="Review both sides"><span>Both</span></button></div></div>
     </div>
   </aside>
   <main class="work review-work">
@@ -94,6 +97,7 @@
         <button data-go="mistake" data-icon="next" class="primary" title="Next mistake (Down)">Next mistake</button>
       </div>
       <div id="graph" class="graph"></div>
+      <div id="times" class="graph times" hidden></div>
     </div>
     <div id="coach" class="coach" aria-live="polite"></div>
   </main>
@@ -103,12 +107,15 @@
   <aside class="panel">
     <h1>Analysis board</h1>
     <button id="x-back" data-icon="back" hidden><span></span></button>
+    <h3 id="x-turn-name">Whose move is it?</h3>
+    <div id="x-turn" class="segments" role="group" aria-labelledby="x-turn-name"><button data-turn="w"><i class="dot white"></i><span>White</span></button><button data-turn="b"><i class="dot black"></i><span>Black</span></button></div>
     <div id="x-moves" class="moves"></div>
     <div id="x-other"></div>
     <div class="actions">
       <button id="x-drop" data-icon="undo">Remove this move</button>
       <button id="x-play" data-icon="play">Play from here</button>
       <button id="x-new" data-icon="plus">New board</button>
+      <button id="x-edit" data-icon="board">Edit this position</button>
     </div>
     <form id="x-line">
       <h3>Keep as an opening line</h3>
@@ -144,6 +151,42 @@
   </main>
 </section>
 
+<section id="editor" class="view">
+  <aside class="panel">
+    <h1>Set up a position</h1>
+    <p class="muted">Drag pieces onto the board, or choose one and click squares. Drag a piece off the board, or right-click it, to remove it.</p>
+    <div class="actions">
+      <button id="e-first" data-icon="again">Starting position</button>
+      <button id="e-clear" data-icon="bin">Empty board</button>
+    </div>
+    <h3 id="e-turn-name">Whose move is it?</h3>
+    <div id="e-turn" class="segments" role="group" aria-labelledby="e-turn-name"><button data-turn="w"><i class="dot white"></i><span>White</span></button><button data-turn="b"><i class="dot black"></i><span>Black</span></button></div>
+    <h3>Castling still allowed</h3>
+    <div id="e-castle">
+      <div><i class="dot white"></i><label class="check"><input type="checkbox" value="K"> O-O</label><label class="check"><input type="checkbox" value="Q"> O-O-O</label></div>
+      <div><i class="dot black"></i><label class="check"><input type="checkbox" value="k"> O-O</label><label class="check"><input type="checkbox" value="q"> O-O-O</label></div>
+    </div>
+    <label for="e-fen">Position as text (FEN)</label>
+    <input id="e-fen" autocomplete="off" spellcheck="false" dir="ltr">
+    <p id="e-says" class="verdict" role="status"></p>
+    <button id="e-analyse" data-icon="grid" class="primary wide">Analyse this position</button>
+    <button id="e-play" data-icon="play" class="wide">Play it against Stockfish</button>
+    <button id="e-pair" data-icon="people" class="wide">Play it with two players</button>
+  </aside>
+  <main class="work review-work">
+    <div class="board-col solo">
+      <div id="e-top" class="tray"></div>
+      <div id="e-board" class="board play"></div>
+      <div id="e-bottom" class="tray"></div>
+      <div class="controls">
+        <button id="e-undo" title="Undo (Ctrl+Z)" aria-label="Undo" data-icon="undo"></button>
+        <button id="e-flip" title="Flip board (F)" aria-label="Flip board"><svg viewBox="0 0 24 24"><path d="M8 4v15M4.5 15.5L8 19l3.5-3.5M16 20V5M12.500 8.500L16 5l3.500 3.500"/></svg></button>
+        <button id="e-share" title="Share" aria-label="Share" data-icon="share"></button>
+      </div>
+    </div>
+  </main>
+</section>
+
 <section id="mistakes" class="view">
   <aside class="panel">
     <h1>Mistakes</h1>
@@ -175,21 +218,33 @@
 <section id="play" class="view">
   <aside class="panel">
     <button id="g-back" class="back" data-icon="back" hidden><span></span></button>
-    <h1>Play Stockfish</h1>
-    <label for="g-level">Level</label>
-    <select id="g-level"></select>
-    <label for="g-color">Your side</label>
-    <select id="g-color"><option value="white">White</option><option value="black">Black</option><option value="random">Random</option></select>
+    <h1>Play</h1>
+    <div id="g-who" class="segments" role="group" aria-label="Opponent"><button data-who="machine" data-icon="chip"><span>Stockfish</span></button><button data-who="pair" data-icon="people"><span>Two players</span></button></div>
+    <div id="g-alone">
+      <label for="g-level">Level</label>
+      <select id="g-level"></select>
+      <label for="g-color">Your side</label>
+      <select id="g-color"><option value="white">White</option><option value="black">Black</option><option value="random">Random</option></select>
+    </div>
+    <div id="g-pair" hidden>
+      <label for="g-white">Player with White</label>
+      <input id="g-white" maxlength="40" autocomplete="off" placeholder="White" dir="auto">
+      <label for="g-black">Player with Black</label>
+      <input id="g-black" maxlength="40" autocomplete="off" placeholder="Black" dir="auto">
+    </div>
     <label for="g-start">Start from</label>
     <select id="g-start"></select>
     <input id="g-fen" aria-label="Position (FEN)" placeholder="Paste a position (FEN)" autocomplete="off" spellcheck="false" hidden>
+    <button id="g-setup" data-icon="board" class="wide">Set up a position</button>
     <label for="g-clock">Clock</label>
     <select id="g-clock"><option value="">No limit, just count the time</option><option value="60+0">1 min</option><option value="180+2">3 min + 2 sec</option><option value="300+3">5 min + 3 sec</option><option value="600+0">10 min</option><option value="900+10">15 min + 10 sec</option><option value="1800+0">30 min</option></select>
+    <label class="check" id="g-turn-row" hidden><input type="checkbox" id="g-turn"> Turn the board after each move</label>
     <label class="check"><input type="checkbox" id="g-warn"> Warn me before a bad move</label>
     <label class="check"><input type="checkbox" id="g-eval"> Show who is ahead</label>
     <label class="check"><input type="checkbox" id="g-talk"> Comment on my moves</label>
     <button id="g-new" data-icon="plus" class="primary wide">New game</button>
-    <p class="muted">Beginner and Casual make mistakes on purpose. The numbers are Stockfish's own rating setting.</p>
+    <p id="g-about-pair" class="muted" hidden>Two people take turns at this board. Hints and comments work for both sides.</p>
+    <p id="g-about" class="muted">Beginner and Casual make mistakes on purpose. The numbers are Stockfish's own rating setting.</p>
   </aside>
   <main class="work review-work">
     <div class="board-col solo" id="g-left">
@@ -232,6 +287,8 @@
     <h1>Settings</h1>
     <h3>Language</h3>
     <div class="languages"><button data-lang="fa"><img src="/flags/fa.svg" alt="">فارسی</button><button data-lang="en"><img src="/flags/en.svg" alt="">English</button></div>
+    <h3>Your coach</h3>
+    <div id="s-coach" class="coaches"></div>
     <label for="s-theme">Appearance</label>
     <select id="s-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
     <label for="level">Analysis depth</label>
@@ -240,8 +297,6 @@
     <select id="s-glide"><option value="220">Smooth</option><option value="450">Smooth and slow</option><option value="0">No animation</option></select>
     <label for="s-sound">Sounds</label>
     <select id="s-sound"><option value="1">On</option><option value="0">Off</option></select>
-    <label for="s-tone">Explanations</label>
-    <select id="s-tone"><option value="easy">Simple</option><option value="exact">Detailed</option></select>
     <label for="s-band">Rating of the players in "What people play here"</label>
     <select id="s-band"><option value="">All ratings</option><option value="0">Under 1000</option><option value="1">1000 to 1400</option><option value="2">1400 to 1800</option><option value="3">1800 to 2200</option><option value="4">Over 2200</option></select>
     <button id="s-keys" class="wide">Keyboard shortcuts</button>
@@ -262,6 +317,8 @@
 <dialog id="keys"></dialog>
 <div id="toast" role="status"></div>
 <script src="/easy.js"></script>
+<script src="/teen.js"></script>
+<script src="/coaches.js"></script>
 <script src="/fa.js"></script>
 <script src="/app.js"></script>
 </body>

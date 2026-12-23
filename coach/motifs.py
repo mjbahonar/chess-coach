@@ -182,6 +182,9 @@ def story(board, line, steps=5):
         move = chess.Move.from_uci(step["uci"])
         found = motifs(b, move, "best", last_capture == move.to_square)
         told = [m["text"] for m in found if m["tag"] != "Sacrifice"]
+        gain = next((m["text"] for m in found if m["tag"] in ("Wins material", "Trade", "Recapture")), None)
+        if gain and b.is_capture(move) and found[0]["tag"] == "Check":  # what is taken matters more than the check
+            told = [f"{gain} {told[0]}"]
         step["text"] = told[0] if told else purpose(b, move)
         last_capture = move.to_square if b.is_capture(move) else None
         b.push(move)

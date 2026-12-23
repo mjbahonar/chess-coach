@@ -47,6 +47,13 @@ class History(unittest.TestCase):
         self.keep("e2e4 e7e5", resigned=True)
         self.assertEqual({g["key"]: g["result"] for g in history.games(self.store)}["game-one"], "0-1")
 
+    def test_a_game_for_two_is_kept_with_its_names(self):
+        board, names = play.setup("", ["e2e4"]), {"white": "Sara", "black": "Ali"}
+        over = {"over": play.ended_by_players(board, 2)}
+        history.keep_game(self.store, "game-pair", board, "", play.state(board) | over, {"color": "white", "level": play.PAIR, "names": names, "resigned": 2}, 0)
+        g = history.games(self.store)[0]
+        self.assertEqual((g["names"], g["result"], g["reason"], g["resigned"]), (names, "1/2-1/2", "Draw agreed", 2))
+
     def test_the_link_to_the_analysis_lasts_until_the_game_changes(self):
         self.keep("e2e4")
         self.store.add_game(eng.read_games("1. e4 *")[0], "white", "quick")

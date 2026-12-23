@@ -26,6 +26,7 @@ from coach.store import Store, check
 ROOT = Path(__file__).resolve().parent
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/fa.js": ("fa.js", "text/javascript"), "/easy.js": ("easy.js", "text/javascript"),
+          "/teen.js": ("teen.js", "text/javascript"), "/coaches.js": ("coaches.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"), "/logo.svg": ("logo.svg", "image/svg+xml")}
 # Read once at start, so page and server always belong to the same version.
 PAGES = {url: (ROOT / "static" / file).read_bytes() for url, (file, _) in STATIC.items()}
@@ -33,7 +34,7 @@ BUILD = hashlib.sha256(b"".join(PAGES.values()) + b"".join(
     p.read_bytes() for p in [ROOT / "app.py", *sorted((ROOT / "coach").glob("*.py"))])).hexdigest()[:12]
 MAX_BODY = 10 * 1024 * 1024
 MAX_GAMES = 200
-SETTINGS = {"theme", "lichess", "chesscom", "level", "count", "lang", "glide", "sound", "g_warn", "g_ahead", "g_clock", "g_talk", "tone", "band", "later"}
+SETTINGS = {"theme", "hints", "lichess", "chesscom", "level", "count", "lang", "glide", "sound", "g_warn", "g_ahead", "g_clock", "g_talk", "g_turn", "g_who", "g_white", "g_black", "tone", "band", "later"}
 
 
 class Stopped(Exception):
@@ -259,8 +260,10 @@ class Handler(BaseHTTPRequestHandler):
     def play(self, body):
         """Continue the game against Stockfish: check the moves, let it answer, or file the finished game."""
         color, level = body.get("color"), str(body.get("level"))
-        if color not in ("white", "black") or level not in play.LEVELS:
+        if color not in ("white", "black") or level not in (*play.LEVELS, play.PAIR):
             raise ValueError("Choose a side and a level.")
+        pair = level == play.PAIR
+        names = play.read_names(body.get("names")) if pair else None
         start = str(body.get("start") or "")
         board = play.setup(start, body.get("moves"))
         times = play.read_times(body.get("times"), len(board.move_stack))
@@ -269,27 +272,30 @@ class Handler(BaseHTTPRequestHandler):
         flag = body.get("flag") if body.get("flag") in ("white", "black") and not state["over"] else None
         if flag:
             state |= {"over": play.out_of_time(board, flag), "legal": []}
+        resigned = 0 if state["over"] else 2 if body.get("resigned") == 2 and pair else int(bool(body.get("resigned")))
+        if pair and resigned:
+            state |= {"over": play.ended_by_players(board, resigned), "legal": []}
+        body |= {"color": color, "level": level, "resigned": resigned, "names": names}
         if body.get("save"):
             if not board.move_stack:
                 raise ValueError("Play a move first.")
-            resigned = "0-1" if color == "white" else "1-0"
-            result = state["over"]["result"] if state["over"] else resigned if body.get("resigned") else "*"
+            result = state["over"]["result"] if state["over"] else ("0-1" if color == "white" else "1-0") if resigned else "*"
             player = self.store.settings().get("lichess") or self.store.settings().get("chesscom") or "You"
-            game_id, _ = self.store.add_game(play.pgn(board, color, level, player, result, times), color, "normal")
-            history.keep_game(self.store, body.get("key"), board, start, state, body | {"color": color, "level": level}, base)
+            game_id, _ = self.store.add_game(play.pgn(board, color, level, player, result, times, names), "both" if pair else color, "normal")
+            history.keep_game(self.store, body.get("key"), board, start, state, body, base)
             self.store.run("UPDATE matches SET game_id=? WHERE key=?", (game_id, str(body.get("key"))))
             self.worker.wake.set()
             return self.send({"id": game_id})
-        if body.get("think") and not state["over"] and state["turn"] != color:
+        if body.get("think") and not pair and not state["over"] and state["turn"] != color:
             try:
                 board.push(play.reply(board, level))
             except RuntimeError as exc:
                 raise ValueError(str(exc)) from None
             state = play.state(board)
-        history.keep_game(self.store, body.get("key"), board, start, state, body | {"color": color, "level": level}, base)
+        history.keep_game(self.store, body.get("key"), board, start, state, body, base)
         self.store.set_setting("play", json.dumps({"key": str(body.get("key") or "")[:40], "start": start, "moves": state["moves"], "level": level, "color": color,
                                                    "clock": clock, "flag": flag, "times": times or [], "base": base if isinstance(base, int) else 0,
-                                                   "resigned": bool(body.get("resigned"))}))
+                                                   "resigned": resigned, "names": names}))
         return self.send(state)
 
     def route(self, method, path, body):
@@ -302,13 +308,13 @@ class Handler(BaseHTTPRequestHandler):
                     html = '<html lang="fa" dir="rtl"' if saved.get("lang") == "fa" else '<html lang="en"'
                     if saved.get("theme") in ("light", "dark"):
                         html += f' data-theme="{saved["theme"]}"'
-                    html += f' data-tone="{"exact" if saved.get("tone") == "exact" else "easy"}"'
+                    html += f' data-tone="{saved["tone"] if saved.get("tone") in ("exact", "teen") else "easy"}"'
                     data = data.replace(b'<html lang="en">', f"{html}>".encode())
                 return self.send(data, ctype)
             if m := re.fullmatch(r"/staunty/([wb])([PNBRQK])\.svg", path):
                 return self.send((ROOT / "static" / "pieces" / f"{m[1]}{m[2]}.svg").read_bytes(), "image/svg+xml",
                                  extra=[("Cache-Control", "max-age=604800")])
-            if m := re.fullmatch(r"/(fonts/Vazirmatn-(?:Regular|Medium|SemiBold)\.ttf|flags/(?:fa|en)\.svg)", path):
+            if m := re.fullmatch(r"/(fonts/Vazirmatn-(?:Regular|Medium|SemiBold)\.ttf|flags/(?:fa|en)\.svg|coaches/(?:exact|easy|teen)\.svg)", path):
                 return self.send((ROOT / "static" / m[1]).read_bytes(), "font/ttf" if path.endswith("ttf") else "image/svg+xml",
                                  extra=[("Cache-Control", "max-age=604800")])
             if path == "/api/status":
@@ -548,6 +554,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
+    request_queue_size = 64  # a page asks for many small pictures at once; the usual 5 can turn some away
     allow_reuse_address = False
     daemon_threads = True
 

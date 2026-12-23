@@ -11,33 +11,34 @@ def now():
 
 
 def keep_game(store, key, board, start, state, body, base):
-    """Save this game against Stockfish, from your first move on. `key` is the page's own name for the game."""
+    """Save this game against Stockfish or between two people, from your first move on. `key` is the page's own name for the game."""
     if not re.fullmatch(r"[\w-]{6,40}", str(key or "")):
         return
     you = body["color"] == "white"
     base = base if type(base) is int and 0 <= base <= len(board.move_stack) else 0
-    if not any((i % 2 == 0) == (board.root().turn == you) for i in range(base, len(board.move_stack))):
+    names = body.get("names")  # only two people at one board have names
+    if not any(names or (i % 2 == 0) == (board.root().turn == you) for i in range(base, len(board.move_stack))):
         return
-    over, resigned = state["over"], bool(body.get("resigned")) and not state["over"]
+    over, resigned = state["over"], int(body.get("resigned") or 0)
     result = over["result"] if over else ("0-1" if you else "1-0") if resigned else "*"
     flag = body.get("flag") if body.get("flag") in ("white", "black") else None
     moves, times, clock = json.dumps(state["moves"]), json.dumps(body.get("times") or []), json.dumps(body.get("clock"))
     with store.lock:
         old = store.all("SELECT moves, result FROM matches WHERE key=?", (key,))
         if old and (old[0]["moves"], old[0]["result"]) == (moves, result):  # only looked at again
-            store.run("UPDATE matches SET times=?, clock=?, level=? WHERE key=?", (times, clock, body["level"], key))
+            store.run("UPDATE matches SET times=?, clock=?, level=?, names=? WHERE key=?", (times, clock, body["level"], json.dumps(names), key))
             return
         store.run("INSERT OR IGNORE INTO matches(key, start, color, base, created) VALUES(?,?,?,?,?)", (key, start, body["color"], base, now()))
-        store.run("UPDATE matches SET moves=?, times=?, clock=?, level=?, flag=?, resigned=?, result=?, reason=?, fen=?, updated=?, "
+        store.run("UPDATE matches SET moves=?, times=?, clock=?, level=?, flag=?, resigned=?, result=?, reason=?, fen=?, updated=?, names=?, "
                   "game_id=NULL WHERE key=?",
-                  (moves, times, clock, body["level"], flag, int(resigned), result, over["text"] if over else "You resigned." if resigned else "",
-                   board.fen(), now(), key))
+                  (moves, times, clock, body["level"], flag, resigned, result, over["text"] if over else "You resigned." if resigned else "",
+                   board.fen(), now(), json.dumps(names), key))
 
 
 def games(store):
     rows = store.all("SELECT * FROM matches WHERE moves IS NOT NULL ORDER BY updated DESC, id DESC")
     for r in rows:
-        for k in ("moves", "times", "clock"):
+        for k in ("moves", "times", "clock", "names"):
             r[k] = json.loads(r[k]) if r[k] else None
     return rows
 

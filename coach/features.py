@@ -90,7 +90,7 @@ def compare(before, played, best):
     if eased >= 1 and y["raiders"] >= 2:
         add(1.3 * eased, "Lost initiative", "lets the attack fade",
             f"In the better line {count(y['raiders'], 'piece')} of {who} would aim at {other}'s king. "
-            f"Here it is only {x['raiders']}.")
+            + (f"Here it is only {x['raiders']}." if x["raiders"] else "Here there is none."))
     if before.fullmove_number <= 14:
         behind = (a["waiting"] - b["waiting"]) + (y["waiting"] - x["waiting"])
         if behind >= 1:

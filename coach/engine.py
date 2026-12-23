@@ -186,7 +186,7 @@ def best_lines(board, count=3):
                 if item.get("pv") and "score" in item and (item.get("multipv", 1) not in found or not (item.get("lowerbound") or item.get("upperbound"))):
                     found[item.get("multipv", 1)] = item
     out = []
-    for _, item in sorted(found.items()):
+    for item in sorted(found.values(), key=lambda x: x["score"].relative, reverse=True):  # the last complete answers can be from different depths
         score = item["score"].white()
         mate = score.mate()
         cp = (1000 if mate > 0 else -1000) if mate is not None else score.score()

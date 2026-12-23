@@ -16,6 +16,7 @@ from .motifs import label, motifs
 # so the two easiest levels pick a weaker move on purpose ("spread" = how freely, in winning chances).
 LEVELS = {"Beginner": {"spread": 14}, "Casual": {"spread": 5}, "1320": {"elo": 1320}, "1500": {"elo": 1500},
           "1700": {"elo": 1700}, "2000": {"elo": 2000}, "2400": {"elo": 2400}, "Full strength": {}}
+PAIR = "Two players"  # the "level" of a game between two people at one board
 ENDS = {chess.Termination.CHECKMATE: "Checkmate", chess.Termination.STALEMATE: "Stalemate",
         chess.Termination.INSUFFICIENT_MATERIAL: "Draw: not enough pieces to win",
         chess.Termination.THREEFOLD_REPETITION: "Draw: the position came up three times",
@@ -125,13 +126,40 @@ def hint(board):
     return {"uci": move.uci(), "san": board.san(move)}
 
 
+def impossible(board):
+    """Why this position cannot be played, in words."""
+    kings, pawns, pieces = ([chess.popcount(kind & board.occupied_co[c]) for c in (chess.WHITE, chess.BLACK)] for kind in (board.kings, board.pawns, board.occupied))
+    for wrong, text in ((not kings[0], "White needs a king."), (not kings[1], "Black needs a king."), (max(kings) > 1, "Each side can have only one king."),
+                        (board.pawns & chess.BB_BACKRANKS, "Pawns cannot stand on the first or the last rank."),
+                        (max(pawns) > 8, "A side can have at most 8 pawns."), (max(pieces) > 16, "A side can have at most 16 pieces."),
+                        (board.was_into_check(), "The side that is not to move is in check. Change whose move it is."),
+                        (board.castling_rights != board.clean_castling_rights(), "Castling needs the king and the rook on their first squares."),
+                        (len(board.checkers()) > 2, "The king is in check from too many pieces at once.")):
+        if wrong:
+            return text
+    return "That position is not possible."
+
+
+def ended_by_players(board, resigned):
+    """A game between two people that they ended themselves: 1 the side to move resigned, 2 they agreed on a draw."""
+    if resigned == 2:
+        return {"result": "1/2-1/2", "text": "Draw agreed"}
+    return {"result": "0-1" if board.turn else "1-0", "text": f"{'White' if board.turn else 'Black'} resigned"}
+
+
+def read_names(names):
+    """The names of two people at one board; without a name, the colour."""
+    names = names if isinstance(names, dict) else {}
+    return {c: " ".join(str(names.get(c) or "").split())[:40] or c.capitalize() for c in ("white", "black")}
+
+
 def setup(start, moves):
     try:
         board = chess.Board(start or chess.STARTING_FEN)
     except ValueError:
         raise ValueError("That position is not possible.") from None
     if not board.is_valid():
-        raise ValueError("That position is not possible.")
+        raise ValueError(impossible(board))
     if not isinstance(moves, list) or len(moves) > MAX_PLIES:
         raise ValueError("That game cannot be played.")
     for uci in moves:
@@ -195,12 +223,14 @@ def reply(board, level):
         return engine.play(board, chess.engine.Limit(time=0.5)).move
 
 
-def pgn(board, color, level, player, result, times=None):
+def pgn(board, color, level, player, result, times=None, names=None):
     game = chess.pgn.Game.from_board(board)
     white = color == "white"
     machine = f"Stockfish ({level})"
     game.headers.update({"Event": "Game against Stockfish", "Site": "Chess Coach", "Date": date.today().strftime("%Y.%m.%d"),
                          "White": player if white else machine, "Black": machine if white else player, "Result": result})
+    if names:
+        game.headers.update({"Event": "Game for two", "White": names["white"], "Black": names["black"]})
     for node, spent in zip(game.mainline(), times or []):
         node.set_emt(spent)
     return chess.pgn.read_game(io.StringIO(str(game)))

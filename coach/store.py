@@ -66,7 +66,7 @@ class Store:
             self.db.execute("PRAGMA foreign_keys = ON")
             self.db.executescript(SCHEMA)
             for table, column, kind in (("answers", "seconds", "REAL"), ("answers", "at", "TEXT"), ("answers", "mode", "TEXT"),
-                                        ("games", "star", "INTEGER NOT NULL DEFAULT 0")):  # newer than some databases
+                                        ("games", "star", "INTEGER NOT NULL DEFAULT 0"), ("matches", "names", "TEXT")):  # newer than some databases
                 if column not in [r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")]:
                     self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
             self.db.execute("UPDATE games SET status='waiting' WHERE status='running'")

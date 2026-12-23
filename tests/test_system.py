@@ -76,6 +76,35 @@ class Tidy(Temp):
 
 
 class Requests(Temp):
+    def test_every_coach_is_served(self):
+        import http.client
+        H = app.Handler
+        with mock.patch.object(eng, "find_engine", lambda: None):
+            H.open_database(self.home / "a.db")
+            server = app.Server(("127.0.0.1", 0), H)
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+
+            def get(path):
+                c = http.client.HTTPConnection("127.0.0.1", server.server_address[1], timeout=10)
+                c.request("GET", path)
+                r = c.getresponse()
+                body = r.read().decode("utf8")
+                c.close()
+                return r.status, body
+            try:
+                self.assertIn('data-tone="easy"', get("/")[1])
+                for saved, used in {"exact": "exact", "easy": "easy", "teen": "teen", '"><script>': "easy"}.items():
+                    H.store.set_setting("tone", saved)
+                    self.assertIn(f'data-tone="{used}">', get("/")[1])
+                    self.assertEqual(get(f"/coaches/{used}.svg")[0], 200)
+                self.assertEqual(get("/coaches/nobody.svg")[0], 404)
+            finally:
+                server.shutdown()
+                server.server_close()
+                H.worker.close()
+                H.store.close()
+                H.store = H.worker = None
+
     def test_bad_input_gets_an_answer(self):
         import http.client
         H = app.Handler

@@ -101,7 +101,7 @@ const FA = {
   "This is not a position (FEN) or a game (PGN).": "این نه پوزیشن (FEN) است و نه بازی (PGN).",
   "Board": "تخته", "Analysis board": "تختهٔ تحلیل", "Remove this move": "حذف این حرکت", "New board": "تختهٔ تازه", "Keep as an opening line": "نگه داشتن به‌عنوان گشایش", "Name of the opening": "نام گشایش", "You play": "طرف تو",
   "Save the line": "ذخیرهٔ این ادامه", "Open a position or a game": "باز کردن پوزیشن یا بازی", "FEN or PGN": "FEN یا PGN", "Paste a position (FEN) or a game (PGN)": "پوزیشن (FEN) یا بازی (PGN) را اینجا بچسبان",
-  "Try other moves": "حرکت‌های دیگر را امتحان کن", "Try any move": "هر حرکتی را امتحان کن",
+  "Try other moves": "امتحان حرکت‌های دیگر", "Try any move": "هر حرکتی را امتحان کن",
   "Move the pieces of both sides. Stockfish tells you what it thinks of each move, and why.": "مهره‌های هر دو طرف را خودت حرکت بده. Stockfish می‌گوید هر حرکت خوب بود یا نه، و چرا.",
   "Stockfish is looking at this move…": "Stockfish دارد این حرکت را بررسی می‌کند…", "Best moves here": "بهترین حرکت‌ها در این پوزیشن", "Click a move to play the line up to there.": "روی هر حرکت کلیک کن تا ادامه تا همان‌جا بازی شود.",
   "Other moves tried here": "حرکت‌های دیگری که اینجا امتحان کردی", "Evaluation": "ارزیابی", "Back to the puzzle": "برگشت به پازل", "Back to the openings": "برگشت به گشایش‌ها",
@@ -143,7 +143,8 @@ const FA = {
   "Paste a PGN or a Lichess game link, or drop a .pgn file": "PGN یا لینک بازی Lichess را بچسبان، یا فایل pgn را اینجا رها کن", "Choose a file": "انتخاب فایل",
   "You played": "طرف تو", "Detect my name": "خودت نام مرا پیدا کن", "White": "سفید", "Black": "سیاه", "Neither, review both sides": "هیچ‌کدام، هر دو طرف را مرور کن",
   "Analyse": "تحلیل کن", "Your games": "بازی‌های تو", "Play from here": "ادامهٔ بازی از اینجا", "Game on Lichess": "بازی در Lichess", "Save annotated PGN": "ذخیرهٔ PGN با توضیح",
-  "I played White": "من سفید بودم", "I played Black": "من سیاه بودم", "Review both sides": "مرور هر دو طرف", "Start": "شروع", "End": "پایان",
+  "Review both sides": "مرور هر دو طرف", "Previous move of this line": "حرکت قبلی این ادامه", "Next move of this line": "حرکت بعدی این ادامه",
+  "No more mistakes after this move": "بعد از این حرکت اشتباهی نیست", "No mistakes before this move": "قبل از این حرکت اشتباهی نیست", "In a suggested line: move by move": "داخل یک ادامه: حرکت به حرکت", "Leave the suggested line": "بیرون آمدن از ادامه", "Start": "شروع", "End": "پایان",
   "Previous (Left)": "قبلی (کلید چپ)", "Previous move": "حرکت قبلی", "Next (Right)": "بعدی (کلید راست)", "Next move": "حرکت بعدی", "Flip board (F)": "چرخاندن تخته (F)", "Flip board": "چرخاندن تخته",
   "Next mistake": "اشتباه بعدی", "Next mistake (Down)": "اشتباه بعدی (کلید پایین)", "Severity": "شدت", "All": "همه", "Show learned ones": "یادگرفته‌ها را هم نشان بده", "By cause": "بر اساس علت",
   "Appearance": "ظاهر", "Light": "روشن", "Dark": "تیره", "Language": "زبان", "Analysis depth": "عمق تحلیل", "Piece movement": "حرکت مهره‌ها", "Sounds": "صداها", "On": "روشن", "Off": "خاموش", "Sounds on": "صدا روشن شد", "Sounds off": "صدا خاموش شد",
@@ -172,7 +173,7 @@ const FA = {
   "Draw on the board (or drag with the right mouse button)": "کشیدن روی تخته (یا کشیدن با دکمهٔ راست موس)", "Draw on the board": "کشیدن روی تخته", "Red": "قرمز", "Green": "سبز", "Blue": "آبی", "Yellow": "زرد", "Erase drawings": "پاک کردن فلش‌ها",
   "Drag to draw an arrow, click a square to circle it": "برای فلش بکش، برای دایره روی خانه کلیک کن", "No limit, just count the time": "بدون محدودیت، فقط شمردن زمان", "1 min": "۱ دقیقه", "30 min": "۳۰ دقیقه", "Time used": "زمان مصرف‌شده", "Time left": "زمان مانده", "Time in the real game: until this move / whole game": "زمان واقعی بازی: تا این حرکت / کل بازی", "Time on this puzzle": "زمان این پازل",
   "Comment on my moves": "حرکت‌هایم را تفسیر کن", "Stockfish is looking at your move…": "Stockfish دارد حرکتت را بررسی می‌کند…", "Your move could not be looked at.": "حرکتت بررسی نشد.", "Stockfish's answer": "جواب Stockfish",
-  "Explanations": "لحن توضیح‌ها", "Simple": "ساده", "Detailed": "کامل‌تر", "Seconds per solved puzzle": "ثانیه برای هر پازل حل‌شده",
+  "Your coach": "مربی تو", "Change coach": "عوض کردن مربی", "Seconds per solved puzzle": "ثانیه برای هر پازل حل‌شده",
   // review
   "Accuracy": "دقت", "Best moves": "بهترین حرکت‌ها", "Inaccuracies": "بی‌دقتی‌ها", "Blunders": "بلاندرها", "Inaccuracy": "بی‌دقتی", "Mistake": "اشتباه", "Blunder": "بلاندر", "Best move": "بهترین حرکت", "Good move": "حرکت خوب",
   "Open a game from the Games tab to review it.": "برای مرور، یک بازی را از بخش «بازی‌ها» باز کن.", "No mistakes found": "اشتباهی پیدا نشد",
@@ -201,6 +202,11 @@ const FA = {
   "Play Stockfish": "بازی با Stockfish", "Your side": "طرف تو", "Random": "تصادفی", "New game": "بازی جدید", "Start from": "شروع از", "Normal position": "چیدمان معمولی", "My own position": "پوزیشن دلخواه", "Openings": "گشایش‌ها", "Endgames to win": "آخربازی‌های بردنی",
   "Position (FEN)": "پوزیشن (FEN)", "Paste a position (FEN)": "پوزیشن (FEN) را بچسبان", "Clock": "ساعت", "3 min + 2 sec": "۳ دقیقه + ۲ ثانیه", "5 min + 3 sec": "۵ دقیقه + ۳ ثانیه", "10 min": "۱۰ دقیقه", "15 min + 10 sec": "۱۵ دقیقه + ۱۰ ثانیه",
   "Warn me before a bad move": "قبل از حرکت بد خبرم کن", "Show who is ahead": "نشان بده کدام طرف جلوتر است", "Beginner and Casual make mistakes on purpose.": "سطح‌های مبتدی و آسان عمداً اشتباه می‌کنند.", "The numbers are Stockfish's own rating setting.": "عددها ریتینگی است که خود Stockfish تنظیم می‌کند.",
+  "Go to the first one. Click again for the next.": "برو به اولین مورد. برای بعدی دوباره کلیک کن.", "Go to the longest think": "برو به طولانی‌ترین فکر", "Time spent on each move": "زمان هر حرکت", "{*} sec": "{*} ثانیه", "The longest think": "طولانی‌ترین فکر", "Better:": "بهتر بود:", "Show it on the board": "روی تخته نشان بده",
+  "Arrows for Stockfish's best moves": "فلش بهترین حرکت‌های Stockfish", "How many arrows": "تعداد فلش‌ها", "Only the best move": "فقط بهترین حرکت", "The best 2 moves": "دو حرکت برتر", "The best 3 moves": "سه حرکت برتر",
+  "Stockfish is looking at this position…": "Stockfish دارد این پوزیشن را بررسی می‌کند…", "You can also move the pieces of both sides, and Stockfish tells you what it thinks of each move.": "می‌توانی مهره‌های هر دو طرف را هم حرکت بدهی تا Stockfish دربارهٔ هر حرکت نظر بدهد.",
+  "Yellow, with the left button": "زرد، با دکمهٔ چپ", "Drag to draw an arrow, click a square to circle it. Ctrl, Alt or both together change the colour.": "برای فلش بکش، برای دایره روی خانه کلیک کن. Ctrl و Alt، یا هر دو با هم، رنگ را عوض می‌کنند.",
+  "{*} won": "{*} برد", "{*} to move": "نوبت {*} است", "Does {*} resign?": "{*} تسلیم می‌شود؟", "Two players": "دو نفر", "Opponent": "حریف", "Player with White": "بازیکن سفید", "Player with Black": "بازیکن سیاه", "Set up a position": "چیدن مهره‌ها", "Edit this position": "تغییر این پوزیشن", "Turn the board after each move": "بعد از هر حرکت تخته بچرخد", "Two people take turns at this board. Hints and comments work for both sides.": "دو نفر پشت همین تخته نوبتی بازی می‌کنند. راهنمایی و تفسیر برای هر دو طرف کار می‌کند.", "Choose your opponent, then start a new game.": "حریف را انتخاب کن و بازی جدید را شروع کن.", "Agree on a draw": "توافق بر تساوی", "Do both players agree on a draw?": "هر دو بازیکن با تساوی موافق‌اند؟", "Draw agreed": "تساوی با توافق", "White resigned": "سفید تسلیم شد", "Black resigned": "سیاه تسلیم شد", "White won": "سفید برد", "Black won": "سیاه برد", "White to move": "نوبت سفید است", "Black to move": "نوبت سیاه است", "vs": "مقابل", "Drag pieces onto the board, or choose one and click squares. Drag a piece off the board, or right-click it, to remove it.": "مهره‌ها را روی تخته بکش، یا یکی را انتخاب کن و روی خانه‌ها کلیک کن. برای برداشتن مهره، آن را بیرون تخته بکش یا رویش راست‌کلیک کن.", "Starting position": "چیدمان شروع", "Empty board": "تختهٔ خالی", "Whose move is it?": "نوبت کیست؟", "Castling still allowed": "قلعه هنوز مجاز است", "Position as text (FEN)": "متن پوزیشن (FEN)", "Analyse this position": "این پوزیشن را تحلیل کن", "Play it with two players": "بازی دونفره از اینجا", "Undo (Ctrl+Z)": "یک قدم عقب (Ctrl+Z)", "Undo": "یک قدم عقب", "Move pieces": "جابه‌جا کردن مهره‌ها", "Remove pieces": "برداشتن مهره‌ها", "Checking the position…": "در حال بررسی پوزیشن…", "This position can be played.": "این پوزیشن قابل بازی است.", "This is not a position (FEN)": "این متن یک پوزیشن (FEN) نیست", "Back to the editor": "برگشت به چیدن مهره‌ها", "White needs a king.": "سفید شاه ندارد.", "Black needs a king.": "سیاه شاه ندارد.", "Each side can have only one king.": "هر طرف فقط یک شاه می‌تواند داشته باشد.", "Pawns cannot stand on the first or the last rank.": "پیاده نمی‌تواند روی ردیف اول یا آخر باشد.", "A side can have at most 8 pawns.": "هر طرف حداکثر ۸ پیاده می‌تواند داشته باشد.", "A side can have at most 16 pieces.": "هر طرف حداکثر ۱۶ مهره می‌تواند داشته باشد.", "The side that is not to move is in check. Change whose move it is.": "طرفی که نوبتش نیست کیش است. نوبت را عوض کن.", "Castling needs the king and the rook on their first squares.": "برای قلعه، شاه و رخ باید سر جای اولشان باشند.", "The king is in check from too many pieces at once.": "شاه هم‌زمان از مهره‌های زیادی کیش شده است.", "Drawing with the right mouse button": "کشیدن با دکمهٔ راست موس", "Here there is none.": "اینجا هیچ مهره‌ای این کار را نمی‌کند.", "White king": "شاه سفید", "White queen": "وزیر سفید", "White rook": "رخ سفید", "White bishop": "فیل سفید", "White knight": "اسب سفید", "White pawn": "پیاده سفید", "Black king": "شاه سیاه", "Black queen": "وزیر سیاه", "Black rook": "رخ سیاه", "Black bishop": "فیل سیاه", "Black knight": "اسب سیاه", "Black pawn": "پیاده سیاه",
   "Beginner": "مبتدی", "Casual": "آسان", "Full strength": "قدرت کامل", "Italian Game": "ایتالیایی", "Ruy Lopez": "اسپانیایی (روی لوپز)", "Scotch Game": "اسکاتلندی", "Sicilian Defence": "دفاع سیسیلی", "French Defence": "دفاع فرانسوی", "Caro-Kann Defence": "دفاع کاروکان",
   "Scandinavian Defence": "دفاع اسکاندیناوی", "Queen's Gambit": "گامبی وزیر", "London System": "سیستم لندن", "King's Indian Defence": "دفاع هندی شاه", "English Opening": "انگلیسی",
   "Queen against king": "وزیر در برابر شاه", "Rook against king": "رخ در برابر شاه", "Two bishops against king": "دو فیل در برابر شاه", "Pawn against king": "پیاده در برابر شاه", "Rook and pawn (Lucena)": "رخ و پیاده (لوسنا)",
@@ -392,7 +398,12 @@ const KINDS = {
   w: ["opening|middlegame|endgame", (t) => FA[t[0].toUpperCase() + t.slice(1)]],
   t: ["winning|better|roughly equal|worse|losing", (t) => FA_STATE[t]], e: ["[+-]?\\d+\\.\\d|[+-]?M\\d+|#", ltr], x: [".+?", (t) => t], "*": [".+", (t) => tr(t)],
 };
-const EASY = document.documentElement.dataset.tone !== "exact"; // explanations in everyday words, see easy.js
+const COACH = Object.hasOwn(COACHES, document.documentElement.dataset.tone) ? document.documentElement.dataset.tone : "easy"; // who explains, see coaches.js
+const EASY = COACH !== "exact";
+const oneOf = (list) => (Array.isArray(list) ? list[Math.floor(Math.random() * list.length)] : list);
+// Later texts replace earlier ones; of the sentences the first match counts.
+const VOICE_TEXTS = { exact: [], teen: [...EASY_TEXTS, ...TEEN_TEXTS], easy: [...EASY_TEXTS.map(([from, en, fa]) => [from, en, spoken(fa)]), ...GRUMPY_TEXTS] }[COACH];
+const VOICE_SENTENCES = { exact: [], teen: [...TEEN_SENTENCES, ...EASY_SENTENCES], easy: [...GRUMPY_SENTENCES, ...EASY_SENTENCES.map(([from, en, fa]) => [from, en, spoken(fa)])] }[COACH];
 const compile = ([from, to]) => {
   const kinds = [];
   const source = from.split(/(\{.\}|\[.+?\])/).map((part) => {
@@ -402,15 +413,15 @@ const compile = ([from, to]) => {
   }).join("");
   return [new RegExp(`^${source}$`), kinds, to];
 };
-const RULES = [...(EASY ? EASY_SENTENCES.map(([from, , fa]) => [from, fa]) : []), ...FA_SENTENCES].map(compile);
-if (EASY) for (const [text, , fa] of EASY_TEXTS) FA[text] = fa;
-const PLAIN = new Map(EASY ? EASY_TEXTS : []), PLAIN_RULES = EASY && !RTL ? EASY_SENTENCES.map(compile) : [];
+const RULES = [...VOICE_SENTENCES.map(([from, , fa]) => [from, fa]), ...FA_SENTENCES].map(compile);
+for (const [text, , fa] of VOICE_TEXTS) FA[text] = fa;
+const PLAIN = new Map(VOICE_TEXTS), PLAIN_RULES = RTL ? [] : VOICE_SENTENCES.map(compile);
 /** Everyday English. Anything without an everyday version stays as it is. */
 function plainly(text) {
   if (PLAIN.has(text)) return PLAIN.get(text);
   let m;
   for (const [rule, kinds, to] of PLAIN_RULES) if ((m = rule.exec(text))) {
-    const out = to.replace(/\$(\d)/g, (_, i) => (kinds[i - 1] === KINDS.p || kinds[i - 1] === KINDS.P ? m[i][0].toLowerCase() + m[i].slice(1) : m[i]));
+    const out = oneOf(to).replace(/\$(\d)/g, (_, i) => (kinds[i - 1] === KINDS.p || kinds[i - 1] === KINDS.P ? m[i][0].toLowerCase() + m[i].slice(1) : m[i]));
     return out.startsWith("the ") ? "T" + out.slice(1) : out;
   }
   if ((m = /^After (\S+) (\S+), (.+)$/.exec(text))) return `After ${m[1]} ${m[2]}, ${plainly(m[3])}`;
@@ -433,7 +444,7 @@ function persian(text) {
   let m = /^(\?\?|\?!|\?) (.+)$/.exec(text); // a badge
   if (m && FA[m[2]]) return `${FA[m[2]]} ${ltr(m[1])}`;
   for (const [rule, kinds, to] of RULES) if ((m = rule.exec(text)))
-    return to.replace(/\$(\d)(~?)/g, (_, i, link) => { const t = String(kinds[i - 1][1] ? kinds[i - 1][1](m[i]) : m[i]); return link ? bound(t) : t; });
+    return oneOf(to).replace(/\$(\d)(~?)/g, (_, i, link) => { const t = String(kinds[i - 1][1] ? kinds[i - 1][1](m[i]) : m[i]); return link ? bound(t) : t; });
   if ((m = /^(\d+(?:\.|…) )(.+)$/.exec(text)) && !new RegExp(`^${SAN}$`).test(m[2])) { // "18… c5 loses a pawn": the number stays with its move
     const move = new RegExp(`^${SAN}`).exec(m[2]), rest = tr(m[2]);
     return move ? rest.replace(move[0], () => m[1] + move[0]) : m[1] + rest;
