@@ -2,7 +2,7 @@
 
 <p align="center"><img src="static/logo.svg" width="84" alt="لوگوی Chess Coach"></p>
 
-# Chess Coach: تحلیل رایگان و آفلاین بازی شطرنج
+# تحلیل رایگان و آفلاین بازی شطرنج با Chess Coach
 
 [English](README.md)
 
