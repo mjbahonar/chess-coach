@@ -5,16 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Coach</title>
 <link rel="icon" href="/logo.svg" type="image/svg+xml">
+<script>{ const d = document.documentElement.dataset; d.theme ||= matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; } // before anything is drawn</script>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <nav class="rail" aria-label="Main">
-  <img src="/logo.svg" alt="Chess Coach" width="44" height="44">
+  <button id="home" title="First page" aria-label="First page"><img src="/logo.svg" alt="" width="44" height="44"></button>
   <button id="back" disabled><svg viewBox="0 0 24 24" class="turn"><path d="M20 12H4M10 6l-6 6 6 6"/></svg>Back</button>
   <button data-view="games"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Games</button>
   <button data-view="review"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM12 4v16M4 12h16"/></svg>Review</button>
   <button data-view="lab"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19zM14 6.500l3.500 3.500M13 20h7"/></svg>Board</button>
   <button data-view="mistakes"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Mistakes</button>
+  <button data-view="learn"><svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 3.500 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Learning</button>
   <button data-view="puzzles"><svg viewBox="0 0 24 24"><path d="M9 4.500a2 2 0 0 1 4 0V7h5v4.500h-1.500a2 2 0 0 0 0 4H18V20H5v-4.500h1.500a2 2 0 0 0 0-4H5V7h4z"/></svg>Practice</button>
   <button data-view="play"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 2.200 5H16v2h-2l1 6h2v4H7v-4h2l1-6H8V8h1.800A3 3 0 0 1 12 3z"/></svg>Play</button>
   <button data-view="history"><svg viewBox="0 0 24 24"><path d="M4.500 9.500a8 8 0 1 1-.4 4M4 4.500v5h5M12 8v4.500l3 2"/></svg>History</button>
@@ -38,9 +40,10 @@
     <button id="l-check" class="wide">How many are there?</button>
     <div id="quick-info" class="muted" role="status"></div>
     <p id="quick-msg" class="msg" role="status"></p>
+    <button data-others data-icon="people" class="wide">Another player's games</button>
     <form id="import">
-      <h3>From PGN</h3>
-      <textarea id="pgn" rows="5" spellcheck="false" aria-label="PGN" placeholder="Paste a PGN or a Lichess game link, or drop a .pgn file"></textarea>
+      <h3>From a link or PGN</h3>
+      <textarea id="pgn" rows="5" spellcheck="false" aria-label="PGN" placeholder="Paste a PGN or a game link from Lichess or chess.com, or drop a .pgn file"></textarea>
       <label class="file" data-icon="file">Choose a file<input type="file" id="file" accept=".pgn,.txt"></label>
       <label for="side">You played</label>
       <select id="side"><option value="auto">Detect my name</option><option value="white">White</option><option value="black">Black</option><option value="both">Neither, review both sides</option></select>
@@ -50,7 +53,7 @@
   </div>
   <main class="work"><h2>Your games</h2><div id="g-bar" class="bar" hidden>
       <input id="g-find" placeholder="Find a player" aria-label="Find a player" autocomplete="off" spellcheck="false">
-      <select id="g-pick" aria-label="Result"><option value="">All</option><option value="star">With a star</option><option value="won">You won</option><option value="lost">You lost</option><option value="draw">Draw</option></select>
+      <select id="g-pick" aria-label="Result"><option value="">All</option><option value="star">With a star</option><option value="guest">Other players' games</option><option value="won">You won</option><option value="lost">You lost</option><option value="draw">Draw</option></select>
       <span id="g-count" class="muted"></span>
       <button id="g-report" data-icon="trend">Report</button>
     </div>
@@ -98,6 +101,7 @@
       </div>
       <div id="graph" class="graph"></div>
       <div id="times" class="graph times" hidden></div>
+      <section id="r-known" class="known" aria-label="What this game was" hidden></section>
     </div>
     <div id="coach" class="coach" aria-live="polite"></div>
   </main>
@@ -126,8 +130,9 @@
     </form>
     <form id="x-open">
       <h3>Open a position or a game</h3>
-      <textarea id="x-text" rows="3" spellcheck="false" aria-label="FEN or PGN" placeholder="Paste a position (FEN) or a game (PGN)"></textarea>
-      <button data-icon="folder">Open</button>
+      <textarea id="x-text" rows="3" spellcheck="false" aria-label="Link, FEN or PGN" placeholder="Paste a game link from Lichess or chess.com, a PGN or a position (FEN)"></textarea>
+      <button class="primary" data-icon="folder">Open</button>
+      <button type="button" data-others data-icon="people" class="wide">Another player's games</button>
       <p id="x-msg" class="msg" role="status"></p>
     </form>
   </aside>
@@ -201,7 +206,7 @@
 
 <section id="puzzles" class="view">
   <aside class="panel">
-    <h1>Practice</h1>
+    <h1 id="t-title">Practice</h1>
     <p id="t-level" class="muted"></p>
     <div id="t-menu" class="menu"></div>
   </aside>
@@ -209,7 +214,7 @@
     <div class="board-col solo" id="t-left">
       <div class="player"><span id="t-turn"></span><span id="t-dots" class="dots"></span><span class="time" id="t-time" title="Time on this puzzle"></span></div>
       <div id="t-board" class="board play"></div>
-      <div class="controls"><button data-share="puzzles" title="Share" aria-label="Share" data-icon="share"></button></div>
+      <div class="controls"><div id="t-walk" class="walk-bar" role="group" aria-label="Moves" dir="ltr" hidden><button title="One step back (←)" aria-label="One step back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><span></span><button title="One step forward (→)" aria-label="One step forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div><button data-share="puzzles" title="Share" aria-label="Share" data-icon="share"></button></div>
     </div>
     <div id="t-side" class="coach" aria-live="polite"></div>
   </main>
@@ -237,7 +242,7 @@
     <input id="g-fen" aria-label="Position (FEN)" placeholder="Paste a position (FEN)" autocomplete="off" spellcheck="false" hidden>
     <button id="g-setup" data-icon="board" class="wide">Set up a position</button>
     <label for="g-clock">Clock</label>
-    <select id="g-clock"><option value="">No limit, just count the time</option><option value="60+0">1 min</option><option value="180+2">3 min + 2 sec</option><option value="300+3">5 min + 3 sec</option><option value="600+0">10 min</option><option value="900+10">15 min + 10 sec</option><option value="1800+0">30 min</option></select>
+    <select id="g-clock"><option value="">No limit, the clock counts up</option><option value="60+0">1 min</option><option value="180+2">3 min + 2 sec</option><option value="300+3">5 min + 3 sec</option><option value="600+0">10 min</option><option value="900+10">15 min + 10 sec</option><option value="1800+0">30 min</option></select>
     <label class="check" id="g-turn-row" hidden><input type="checkbox" id="g-turn"> Turn the board after each move</label>
     <label class="check"><input type="checkbox" id="g-warn"> Warn me before a bad move</label>
     <label class="check"><input type="checkbox" id="g-eval"> Show who is ahead</label>
@@ -289,8 +294,15 @@
     <div class="languages"><button data-lang="fa"><img src="/flags/fa.svg" alt="">فارسی</button><button data-lang="en"><img src="/flags/en.svg" alt="">English</button></div>
     <h3>Your coach</h3>
     <div id="s-coach" class="coaches"></div>
-    <label for="s-theme">Appearance</label>
-    <select id="s-theme"><option value="light">Light</option><option value="dark">Dark</option></select>
+    <h3 id="s-mode-name">Light or dark</h3>
+    <div id="s-mode" class="segments lights" role="group" aria-labelledby="s-mode-name"></div>
+    <h3 id="s-colour-name">Theme colours</h3>
+    <div id="s-colour" class="looks" role="group" aria-labelledby="s-colour-name"></div>
+    <h3 id="s-board-name">Board</h3>
+    <div id="s-board" class="looks" role="group" aria-labelledby="s-board-name"></div>
+    <h3 id="s-pieces-name">Pieces</h3>
+    <div id="s-pieces" class="looks" role="group" aria-labelledby="s-pieces-name"></div>
+    <h3>How it works</h3>
     <label for="level">Analysis depth</label>
     <select id="level"><option value="quick">Quick</option><option value="normal" selected>Normal</option><option value="deep">Deep (about 4 times slower)</option></select>
     <label for="s-glide">Piece movement</label>
@@ -300,6 +312,7 @@
     <label for="s-band">Rating of the players in "What people play here"</label>
     <select id="s-band"><option value="">All ratings</option><option value="0">Under 1000</option><option value="1">1000 to 1400</option><option value="2">1400 to 1800</option><option value="3">1800 to 2200</option><option value="4">Over 2200</option></select>
     <button id="s-keys" class="wide">Keyboard shortcuts</button>
+    <div id="s-links" hidden></div>
     <form id="lichess">
       <h3>Your games online</h3>
       <label for="l-source">Lichess username</label>
@@ -310,16 +323,37 @@
       <p id="lichess-msg" class="msg" role="status"></p>
     </form>
   </div>
-  <main class="work"><h2>Files on this computer</h2><p id="s-msg" class="msg error" role="alert"></p><div id="s-files"></div></main>
+  <main class="work"><div class="title-row"><h2>Files on this computer</h2><button id="s-setup" class="small" data-icon="down">Set everything up</button></div><p id="s-msg" class="msg error" role="alert"></p><div id="s-files"></div></main>
 </section>
 </div>
 <dialog id="share"></dialog>
 <dialog id="keys"></dialog>
+<dialog id="setup" aria-labelledby="u-title">
+  <div class="card-head"><h2 id="u-title">Set up Chess Coach</h2><div class="languages"><button data-lang="fa"><img src="/flags/fa.svg" alt="">فارسی</button><button data-lang="en"><img src="/flags/en.svg" alt="">English</button></div></div>
+  <p class="muted">Download what you need once, or show where you already have it. After that the app works without internet. You can change all of this later in Settings.</p>
+  <div id="u-files"></div>
+  <div id="u-links" hidden></div>
+  <p id="u-msg" class="msg error" role="alert"></p>
+  <div class="actions"><button id="u-go" class="primary" hidden>Download</button><button id="u-close">Not now</button></div>
+</dialog>
+<dialog id="others" aria-labelledby="o-title">
+  <div class="card-head"><h2 id="o-title">Another player's games</h2><button id="o-close" title="Close" aria-label="Close" data-icon="cross"></button></div>
+  <p class="muted">Look through the latest games of anyone and pick one. Their games stay out of your report and practice.</p>
+  <form id="o-form">
+    <div id="o-site" class="segments" role="group" aria-label="Site"><button type="button" data-site="lichess"><span>Lichess</span></button><button type="button" data-site="chesscom"><span>chess.com</span></button></div>
+    <input id="o-name" aria-label="Username" placeholder="Username" autocomplete="off" spellcheck="false" required maxlength="200">
+    <button class="primary">Find</button>
+  </form>
+  <p id="o-msg" class="msg" role="status"></p>
+  <div id="o-list" class="tiles"></div>
+  <button id="o-more" class="wide" hidden>Show more</button>
+</dialog>
 <div id="toast" role="status"></div>
 <script src="/easy.js"></script>
 <script src="/teen.js"></script>
 <script src="/coaches.js"></script>
 <script src="/fa.js"></script>
+<script src="/teacher.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

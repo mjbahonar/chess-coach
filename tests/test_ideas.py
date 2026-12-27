@@ -9,7 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chess
 
 from coach import endgames, ideas, openings
-from coach.ideas_book import LESSONS, PLANS
+from coach.ideas import LESSONS
+from coach.ideas_book import PLANS
 from coach.practice import BROWSE, Practice, named
 from coach.store import Store
 from test_system import Temp
@@ -32,7 +33,8 @@ class Ideas(Temp):
                     self.assertTrue(all(len(a) == 4 and a[:2] in chess.SQUARE_NAMES and a[2:] in chess.SQUARE_NAMES for a in s["arrows"]), (x["id"], s["arrows"]))
                 for q in d["quiz"]:
                     self.assertLessEqual(set(q["right"]), set(q["legal"]))
-                texts = [d["name"], d["about"], d["remember"], *(s["text"] for s in d["steps"]), *(q[k] for q in d["quiz"] for k in ("task", "why"))]
+                self.assertGreaterEqual(len(d["quiz"]), 2, x["id"])
+                texts = [d["hello"], d["slip"], d["next"]["name"], d["name"], d["about"], d["remember"], *(s["text"] for s in d["steps"]), *(q[k] for q in d["quiz"] for k in ("task", "why"))]
                 for t in texts:
                     self.assertEqual(any("\u0600" <= c <= "\u06ff" for c in t), lang == "fa", t)
 
@@ -46,7 +48,7 @@ class Ideas(Temp):
         ideas.result(self.store, "opening", "centre", False)
         self.store.run("UPDATE drills SET due='2020-01-01'")
         o = Practice(self.store).overview()
-        self.assertEqual((o["lines"], o["middle"], o["endings"]), (1, 1, 0))
+        self.assertEqual(o["learned"], 2)
         self.assertEqual(openings.due(self.store), [])  # lessons are not opening lines
         self.assertEqual([x["id"] for x in ideas.overview(self.store, "middle") if x["tries"]], ["fork"])
         self.assertEqual(endgames.due(self.store), 0)

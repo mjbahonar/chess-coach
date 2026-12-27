@@ -171,20 +171,23 @@ def setup(start, moves):
 
 
 def read_position(text):
-    """A pasted FEN or PGN as {start, moves}."""
-    text = text.strip()
+    """A pasted FEN or PGN as {start, moves}, and for a PGN with names also {game}: who played, and its text."""
+    text, about = text.strip(), {}
     if re.fullmatch(r"[pnbrqkPNBRQK1-8/]+( [wb]( \S+){0,4})?", text):
         parts = text.split(" ")
         board = setup(" ".join(parts + ["w", "-", "-", "0", "1"][len(parts) - 1:]), [])
     else:
         try:
-            board = eng.read_games(text)[0].end().board()
+            game = eng.read_games(text)[0]
+            board, h = game.end().board(), game.headers
+            if {h.get("White", "?"), h.get("Black", "?")} - {"?", ""}:
+                about = {"game": {"white": h.get("White", "?"), "black": h.get("Black", "?"), "result": h.get("Result", "*"), "date": h.get("Date", ""), "pgn": str(game)}}
         except ValueError:
             raise ValueError("This is not a position (FEN) or a game (PGN).") from None
         if len(board.move_stack) > MAX_PLIES:
             raise ValueError("That game cannot be played.")
     start = board.root().fen()
-    return {"start": "" if start == chess.STARTING_FEN else start, "moves": [m.uci() for m in board.move_stack]}
+    return {"start": "" if start == chess.STARTING_FEN else start, "moves": [m.uci() for m in board.move_stack]} | about
 
 
 def state(board):

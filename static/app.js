@@ -42,17 +42,18 @@ const ICON = {
   cup: "M8 4h8v6a4 4 0 0 1-8 0zM8 6H4.500a3.500 3.500 0 0 0 4 4.500M16 6h3.500a3.500 3.500 0 0 1-4 4.500M12 14v4M8.500 20h7", even: "M6 9.500h12M6 14.500h12",
   swords: "M5 4l11 11M19 4L8 15M13.5 17.5l4-4M6.5 13.5l4 4M16.5 16.5L20 20M7.5 16.5L4 20",
   board: "M4 4h16v16H4zM12 4v16M4 12h16", people: "M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19a6 6 0 0 1 12 0M15.500 5.300a3 3 0 0 1 0 5.400M17.500 13.800A6 6 0 0 1 21 19",
+  sun: "M12 8a4 4 0 100 8 4 4 0 000-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400", moon: "M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z", screen: "M3.500 5h17v11h-17zM9 20h6M12 16v4",
   chip: "M7 7h10v10H7zM10 3.500V7M14 3.500V7M10 17v3.500M14 17v3.500M3.500 10H7M3.500 14H7M17 10h3.500M17 14h3.500", hand: "M12 3v18M3 12h18M9.500 5.500L12 3l2.500 2.500M9.500 18.500L12 21l2.500-2.500M5.500 9.500L3 12l2.500 2.500M18.500 9.500L21 12l-2.500 2.500", mark: "M6 3h12v18l-6-4-6 4z",
 };
 // Buttons and links with one of these words get its icon.
 const ICON_OF = {
   swords: ["Middlegame"],
   king: ["Endgames", "Open the endgames"],
-  bulb: ["Hint"], undo: ["Take back"], flag: ["Resign", "End the run"], share: ["Share"], copy: ["Copy the result"], past: ["History", "Back to History"], chart: ["Analyse", "Analyse this game", "Save and analyse"], play: ["Play it", "Play it against Stockfish", "Now let me try", "Play on against Stockfish", "Play it anyway", "Continue the game", "Replay"],
-  down: ["Download"], folder: ["Show in folder", "Open", "Use this"], plus: ["Create"], check: ["Finish", "Today's practice", "Back to today's practice"], cross: ["Cancel"], next: ["Next", "Next question", "To the questions", "Continue", "Skip this one"],
-  back: ["Back to the endgames", "Back to the middlegame", "Previous step", "Back to the game", "Back to the openings", "Back to all puzzles", "Choose another move"], again: ["Another position", "Next position", "Sync now", "Get newer games", "Try again", "Play again", "Show others", "Due for review", "Rematch"], bin: ["Delete"],
-  bolt: ["Puzzle modes", "Other modes"], target: ["Show my biggest mistake", "Practise this", "Practise openings", "Practise all its lines", "Practise", "Practise this mistake", "Mixed"], day: ["Puzzle of the day"], trend: ["Your progress"],
-  grid: ["Board", "Go through the game", "Browse all puzzles", "Browse puzzles", "Open in the game", "Review", "See these mistakes", "Open on the analysis board"], out: ["Open on Lichess", "Open this position on Lichess"], stop: ["Stop"], eye: ["Show me how", "Learn", "Learn the line", "Show solution", "Show the move"], mark: ["My own mistakes"], pen: ["Try other moves"], file: ["Openings"],
+  bulb: ["Hint", "What you learned", "Go to Learning"], undo: ["Take back"], flag: ["Resign", "End the run"], share: ["Share"], copy: ["Copy the result"], past: ["History", "Back to History"], chart: ["Analyse", "Analyse this game", "Save and analyse"], play: ["Play it", "Play it against Stockfish", "Now let me try", "Play on against Stockfish", "Play it anyway", "Continue the game", "Replay"],
+  down: ["Download"], folder: ["Show in folder", "Open", "Use this"], plus: ["Create", "Add to the Start menu", "Add to the desktop"], check: ["Finish", "Today's practice", "Back to today's practice"], cross: ["Cancel", "Remove from the Start menu", "Remove from the desktop"], next: ["Next", "Next lesson", "Next trap", "Next question", "To the questions", "Continue", "Skip this one"],
+  back: ["Back to the endgames", "Back to the middlegame", "Previous step", "Back to the game", "Back to the openings", "Back to the traps", "Back to the trap", "Back to what you learned", "Back to all puzzles", "Choose another move"], again: ["Another position", "Next position", "Sync now", "Get newer games", "Try again", "Play again", "Show others", "Due for review", "Rematch"], bin: ["Delete"],
+  bolt: ["Puzzle modes", "Other modes", "Traps", "All traps to avoid"], target: ["Show my biggest mistake", "Practise this", "Practise openings", "Practise all its lines", "Practise", "Practise this mistake", "Mixed"], day: ["Puzzle of the day"], trend: ["Your progress"],
+  grid: ["Overview", "Board", "Go through the game", "Browse all puzzles", "Browse puzzles", "Open in the game", "Review", "See these mistakes", "Open on the analysis board"], out: ["Open on Lichess", "Open this position on Lichess"], stop: ["Stop"], eye: ["Look it up", "Show me how", "Learn", "Learn the line", "Show solution", "Show the move"], mark: ["My own mistakes", "Practise my mistakes"], pen: ["Try other moves"], file: ["Openings"],
 };
 const iconFor = Object.fromEntries(Object.entries(ICON_OF).flatMap(([name, words]) => words.map((w) => [w, name])));
 const icon = (name) => svg("svg", { viewBox: "0 0 24 24", class: `icon${["next", "back", "out"].includes(name) ? " turn" : ""}`, "aria-hidden": "true" }, svg("path", { d: ICON[name] }));
@@ -125,7 +126,7 @@ const trail = []; // by position in the history; after a reload the older ones a
 let spot = 0, visiting = false;
 const OPEN = { review: () => game, play: () => match, lab: () => lab, puzzles: () => run };
 const shown = () => document.querySelector(".view.on")?.id;
-const scrollers = (view) => [$(`#${view}`), ...document.querySelectorAll(`#${view} > .work, #${view} > .panel`)];
+const scrollers = (view) => [$(`#${view}`), ...document.querySelectorAll(`#${view} > .work, #${view} > .panel, #${view} > .work > .board-col, #${view} > .work > .coach`)];
 /** Call before a page changes. What is open once the current step is done becomes the new place. */
 function visit() {
   if (visiting) return;
@@ -145,13 +146,13 @@ function notePlace() {
 }
 function keepPlace(add) {
   const { view, of } = trail[spot];
-  history[add ? "pushState" : "replaceState"]({ at: spot, view, game: view === "review" && of ? of.id : null, ply: view === "review" ? at : 0 }, "");
+  history[add ? "pushState" : "replaceState"]({ at: spot, view, learn: view === "puzzles" && areaOf(of) === "learn", game: view === "review" && of ? of.id : null, ply: view === "review" ? at : 0 }, "");
 }
 let noting;
 /** The move you are at, for after a reload. Not on every step: browsers limit how often this may be written. */
 const noteMove = () => { clearTimeout(noting); noting = setTimeout(() => { if (trail[spot] && trail[spot].view === shown()) keepPlace(false); }, 300); };
 const BACK = { games: "Back to the games", review: "Back to the game", lab: "Back to the board", editor: "Back to the editor", mistakes: "Back to the mistakes", puzzles: "Back to Practice", play: "Back to Play", history: "Back to History", report: "Back to the report card", settings: "Back to Settings" };
-const backName = (p) => (p.view === "puzzles" && p.of && p.of.items.length ? "Back to the puzzle" : BACK[p.view]);
+const backName = (p) => (p.view !== "puzzles" || !p.of ? BACK[p.view] : p.of.items.length ? "Back to the puzzle" : areaOf(p.of) === "learn" ? "Back to Learning" : BACK.puzzles);
 function drawBack() {
   const before = trail[spot - 1], from = before && ["review", "lab", "puzzles", "editor"].includes(before.view);
   $("#back").disabled = !spot;
@@ -165,7 +166,8 @@ const backOr = (test, open) => (trail[spot - 1] && test(trail[spot - 1]) ? histo
 const toList = (tag, open) => backOr((p) => p.view === "puzzles" && !!p.of && p.of.tag === tag, open);
 /** Something was deleted: no place may bring it back. */
 const forget = (test) => trail.forEach((p) => { if (p.of && test(p.of, p.view)) p.of = null; });
-function reopen({ view, game: id, ply }) {
+function reopen({ view, game: id, ply, learn }) {
+  if (learn) return openArea("learn");
   if (view === "review" && id) return openGame(id, ply).then(() => { if (shown() !== "review") show("games"); });
   show($(`#${view}.view`) ? view : "games");
 }
@@ -178,7 +180,7 @@ addEventListener("popstate", (e) => {
   const p = trail[spot], of = p && p.of;
   if (!p) { trail[spot] = { view: e.state.view, of: null, fresh: true }; return reopen(e.state); }
   p.fresh = true;
-  if (of && p.view === "review" && game !== of) { game = of; ({ at, flipped, line } = of.now); buildReview(); }
+  if (of && p.view === "review" && game !== of) { game = of; ({ at, flipped, line } = of.now); buildReview(); if (!of.known) bringKnown(of.id); }
   if (of && p.view === "play" && match !== of) {
     match = of; of.since = Date.now();
     showChoice(of);
@@ -186,7 +188,7 @@ addEventListener("popstate", (e) => {
   }
   if (of && p.view === "lab" && lab !== of) { lab = of; $("#x-board").glided = null; }
   if (of && p.view === "puzzles" && run !== of) {
-    if (of.items.length) { clearInterval(rushTimer); run = of; drawPractice(); } else if (of.again) of.again(); else startPractice(of.ask);
+    if (of.items.length) { clearInterval(rushTimer); run = of; wakeUp(of); drawPractice(); } else if (of.again) { coming = of.chain; of.again(); } else startPractice(of.ask);
   }
   show(p.view);
   scrollBack(p);
@@ -212,7 +214,7 @@ function show(view) {
   if (view === "games") loadGames();
   if (view === "mistakes") loadMistakes();
   if (view === "review") draw();
-  if (view === "settings") loadSystem();
+  if (view === "settings") { loadSystem(); drawLinks($("#s-links")); }
   if (view === "puzzles") openPractice();
   if (view === "play") openPlay();
   if (view === "history") loadHistory();
@@ -220,15 +222,42 @@ function show(view) {
   if (view === "lab") { drawLab(); if (lab) labThink(lab); }
   if (view === "editor") drawEditor();
 }
-document.querySelectorAll(".rail [data-view]").forEach((b) => (b.onclick = () => show(b.dataset.view)));
+document.querySelectorAll(".rail [data-view]").forEach((b) => (b.onclick = () => ({ learn: () => openArea("learn"), puzzles: () => openArea("practice") }[b.dataset.view] || (() => show(b.dataset.view)))()));
+$("#home").onclick = () => { show("games"); scrollers("games").forEach((n) => { n.scrollTop = 0; }); };
 const root = document.documentElement;
-root.dataset.theme ||= (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 const saveSetting = (body) => api("/api/settings", "POST", body).catch(() => {});
-$("#s-theme").value = root.dataset.theme;
-$("#s-theme").onchange = (e) => {
-  root.dataset.theme = e.target.value;
-  saveSetting({ theme: e.target.value });
+/** How the program looks: light or dark, its colours, the board and the pieces. The choices are attributes of <html>, which the style sheet reads. */
+const LOOKS = {
+  mode: [["system", "System", "screen"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]],
+  colour: [["sage", "Sage"], ["blue", "Blue"], ["sand", "Sand"]],
+  board: [["theme", "Like the theme"], ["sage", "Sage"], ["blue", "Blue"], ["wood", "Wood"], ["grey", "Grey"]],
+  pieces: [["staunty", "Staunty"], ["classic", "Classic"], ["modern", "Modern"]],
 };
+const darkSystem = matchMedia("(prefers-color-scheme: dark)");
+const pieceSrc = (set, name) => `/pieces/${set}/${name}.svg`;
+function applyLooks(chosen = {}) {
+  const now = root.dataset;
+  Object.assign(now, chosen);
+  now.theme = now.mode === "system" ? (darkSystem.matches ? "dark" : "light") : now.mode;
+  document.querySelectorAll('img[src^="/pieces/"]').forEach((i) => { if (!i.closest(".looks")) i.setAttribute("src", i.getAttribute("src").replace(/^\/pieces\/\w+/, `/pieces/${now.pieces}`)); });
+  drawLooks();
+}
+function drawLooks() {
+  const now = root.dataset, choose = (key, value) => { applyLooks({ [key]: value }); saveSetting({ [key]: value }); $(`#s-${key} [data-value="${value}"]`).focus(); };
+  const button = (key, value, ...inside) => {
+    const b = el("button", { type: "button", class: now[key] === value ? "on" : "", onclick: () => choose(key, value) }, ...inside);
+    b.dataset.value = value; b.ariaPressed = String(now[key] === value); return b;
+  };
+  const board = (name, set) => { // two by two squares in the colours of that board
+    const s = el("span", { class: "swatch" }, ...["wK", "bN", "bK", "wN"].map((p, i) => el("i", { class: i === 1 || i === 2 ? "dark" : "" }, set ? el("img", { src: pieceSrc(set, p), alt: "" }) : null)));
+    s.dataset.board = name === "theme" ? now.colour : name; return s;
+  };
+  $("#s-mode").replaceChildren(...LOOKS.mode.map(([v, name, sign]) => button("mode", v, icon(sign), el("span", {}, name))));
+  $("#s-colour").replaceChildren(...LOOKS.colour.map(([v, name]) => { const s = el("span", { class: "scheme" }, el("i"), el("i"), el("i")); s.dataset.colour = v; return button("colour", v, s, el("span", {}, name)); }));
+  $("#s-board").replaceChildren(...LOOKS.board.map(([v, name]) => button("board", v, board(v), el("span", {}, name))));
+  $("#s-pieces").replaceChildren(...LOOKS.pieces.map(([v, name]) => button("pieces", v, board(now.board, v), el("span", {}, name))));
+}
+darkSystem.addEventListener("change", () => applyLooks());
 
 document.querySelectorAll("[data-lang]").forEach((b) => {
   b.classList.toggle("on", b.dataset.lang === (RTL ? "fa" : "en"));
@@ -248,6 +277,7 @@ async function loadGames() {
   }
   allGames = games;
   if (match && match.id) drawResult(match);
+  if (game && game.plain) freshAnalysis();
   const running = games.find((g) => g.status === "running"), waiting = games.filter((g) => g.status === "waiting").length;
   $("#working").hidden = !running && !waiting;
   $("#working-text").textContent = tr(running
@@ -266,7 +296,7 @@ let allGames = [];
 const outcome = (side, result) => (result === "1/2-1/2" ? "draw" : !["1-0", "0-1"].includes(result) ? "open" : side === "both" ? "" : (result === "1-0") === (side === "white") ? "won" : "lost");
 function drawGames() {
   const box = $("#game-list"), text = $("#g-find").value.trim().toLowerCase(), pick = $("#g-pick").value;
-  const games = allGames.filter((g) => (!text || `${g.white} ${g.black} ${g.event} ${date(g.date)}`.toLowerCase().includes(text)) && (!pick || (pick === "star" ? g.star : outcome(g.side, g.result) === pick)));
+  const games = allGames.filter((g) => (!text || `${g.white} ${g.black} ${g.event} ${date(g.date)}`.toLowerCase().includes(text)) && (!pick || (pick === "star" ? g.star : pick === "guest" ? g.guest && g.side === "both" : outcome(g.side, g.result) === pick)));
   $("#g-bar").hidden = !allGames.length;
   $("#g-count").textContent = tr(games.length === allGames.length ? `${games.length} ${games.length === 1 ? "game" : "games"}` : `${games.length} of ${allGames.length}`);
   if (allGames.length && !games.length) box.replaceChildren(el("p", { class: "empty" }, "No game matches these filters."));
@@ -295,12 +325,12 @@ function gameCard(g) {
     g.result === (color === "white" ? "1-0" : "0-1") ? el("small", { class: "won" }, "won") : null);
   const analyse = (label) => el("button", { onclick: () => act(`/api/games/${g.id}`, "POST", { level: $("#level").value }) }, label);
   const stop = () => el("button", { onclick: () => act(`/api/games/${g.id}`, "POST", { stop: true }) }, "Stop");
-  const picture = done
-    ? el("button", { class: "open", ariaLabel: `Review ${g.white} vs ${g.black}`, onclick: () => openGame(g.id) },
-      el("div", { class: "mini" }, ...squares(g.fen, { last: g.uci, flip })))
-    : el("div", { class: "mini blank" }, ...({
-      running: () => ["Analysing", stop()], waiting: () => ["Waiting", stop()], stopped: () => ["Stopped", analyse("Analyse")],
-    }[g.status] || (() => [el("span", { class: "error" }, g.error || "Analysis failed"), analyse("Try again")]))());
+  // A game can be opened without an analysis too; the row under the names says how far that is.
+  const picture = el("button", { class: "open", ariaLabel: `${done ? "Review" : "Look at"} ${g.white} vs ${g.black}`, onclick: () => openGame(g.id) },
+    el("div", { class: "mini" }, ...squares(g.fen, { last: g.uci, flip })));
+  const state = done ? null : el("div", { class: "state" }, ...({
+    running: () => [el("span", {}, "Analysing"), stop()], waiting: () => [el("span", {}, "Waiting"), stop()], stopped: () => [el("span", {}, "Not analysed"), analyse("Analyse")],
+  }[g.status] || (() => [el("span", { class: "error" }, g.error || "Analysis failed"), analyse("Try again")]))());
   const sides = g.side === "both" ? ["white", "black"] : [g.side];
   const counts = (s) => {
     const x = g.summary[s];
@@ -308,11 +338,11 @@ function gameCard(g) {
       ...Object.keys(MARK).filter((c) => x[c]).map((c) => el("span", { class: `badge ${c}`, title: `${x[c]} ${plural(c, x[c])}` }, `${MARK[c]} ${x[c]}`)));
   };
   return el("article", { class: "tile" }, picture, who(flip ? "black" : "white"), who(flip ? "white" : "black"),
-    ...(done ? sides.map(counts) : []),
+    ...(done ? sides.map(counts) : [state]),
     el("div", { class: "foot muted" }, el("span", {}, date(g.date)),
       el("button", { class: `small star${g.star ? " on" : ""}`, title: g.star ? "Remove the star" : "Star this game", ariaLabel: g.star ? "Remove the star" : "Star this game",
         onclick: () => act(`/api/games/${g.id}`, "POST", { star: !g.star }) }, icon("star")),
-      done ? el("button", { class: "small", title: "Share", ariaLabel: "Share", onclick: () => shareGame(g.id) }, icon("share")) : null,
+      el("button", { class: "small", title: "Share", ariaLabel: "Share", onclick: () => shareGame(g.id) }, icon("share")),
       el("button", { class: "small remove", ariaLabel: `Delete ${g.white} vs ${g.black}`, title: "Delete", onclick: () => {
         if (!askFirst(`Delete ${g.white} vs ${g.black}, with its saved mistakes and notes?`)) return;
         if (game && game.id === g.id) game = null;
@@ -326,14 +356,8 @@ const date = (d) => (d && !d.startsWith("?") ? d.replaceAll(".", "-").replaceAll
 $("#import").onsubmit = async (e) => {
   e.preventDefault();
   const msg = $("#import-msg"), text = $("#pgn").value.trim();
-  if (/^\S*lichess\.org\/\S+$/.test(text)) { // a link instead of a PGN
-    if (await fetchLichess(text, msg, e.submitter)) $("#pgn").value = "";
-    return;
-  }
-  if (/^\S*chess\.com\/\S+$/.test(text)) {
-    msg.className = "msg error"; msg.textContent = tr("chess.com does not share single games by link. Enter your chess.com username in Settings, or paste the PGN.");
-    return;
-  }
+  if (isLink(text)) { msg.className = "msg"; msg.textContent = tr("Getting the game…"); }
+  e.submitter && (e.submitter.disabled = true);
   try {
     const r = await api("/api/import", "POST", { pgn: $("#pgn").value, side: $("#side").value, level: $("#level").value });
     msg.className = "msg";
@@ -341,10 +365,10 @@ $("#import").onsubmit = async (e) => {
     $("#pgn").value = "";
     loadGames();
   } catch (err) { msg.className = "msg error"; msg.textContent = tr(err.message); }
+  e.submitter && (e.submitter.disabled = false);
 };
-async function fetchLichess(source, msg, button) {
-  return getOnline([["lichess", "Lichess", source]], msg, button);
-}
+/** Text that is a link to a game, not the game itself: the server has to fetch it first. */
+const isLink = (text) => text.length < 1000 && !text.includes("[") && /(lichess\.org|chess\.com)\//.test(text);
 /** Get games from each site: [[address, name, username or link]]. One site failing does not stop the other. */
 async function getOnline(sites, msg, button) {
   msg.className = "msg"; msg.textContent = tr(`Getting games from ${sites.map((x) => x[1]).join(" and ")}…`);
@@ -401,11 +425,11 @@ const loadSettings = () => api("/api/settings").then((s) => {
   if (s.level) $("#level").value = s.level;
   if (s.count && $(`#l-count option[value="${CSS.escape(s.count)}"]`)) $("#l-count").value = s.count;
   $("#l-now").checked = s.later !== "1"; $("#s-band").value = s.band || "";
-  $("#g-warn").checked = s.g_warn === "1"; $("#g-eval").checked = s.g_ahead !== "0"; $("#g-clock").value = s.g_clock || ""; $("#g-talk").checked = s.g_talk === "1";
+  $("#g-warn").checked = s.g_warn === "1"; $("#g-eval").checked = s.g_ahead !== "0"; $("#g-clock").value = s.g_clock ?? "600+0"; $("#g-clock").dataset.chosen = s.g_clock || ""; $("#g-talk").checked = s.g_talk === "1";
   $("#g-turn").checked = s.g_turn !== "0"; $("#g-white").value = s.g_white || ""; $("#g-black").value = s.g_black || "";
   if (!match) chooseWho(s.g_who === "pair");
   if (s.hints) setHints(Math.max(-3, Math.min(3, Math.round(+s.hints) || 1)));
-  if (s.theme) $("#s-theme").value = root.dataset.theme = s.theme;
+  applyLooks(s.looks);
 }).catch(() => {});
 loadSettings();
 const readFile = async (f) => {
@@ -428,11 +452,11 @@ async function openGame(id, ply = 0) {
   try { found = await api(`/api/games/${id}`); } catch (e) { tell(e.message); return; }
   if (trail[spot] !== from) return; // you have gone to another page meanwhile
   game = found;
-  if (!game.analysis) return show("games");
   flipped = game.side === "black"; line = null; at = ply;
   buildReview();
   show("review");
   bringTimes(id);
+  bringKnown(id);
 }
 
 /** Lichess games saved without clock times get them now: one request for all of them, once per visit. */
@@ -471,7 +495,9 @@ function buildReview() {
     return el("tr", { title: about }, el("td", { class: show && k !== "miss" ? k : "" }, el("i", { class: `mark ${k}`, ariaHidden: "true" }, mark), label), ...n.map((x, i) => el("td", { class: x ? "" : "none" }, x ? el("button", { class: "count", title: "Go to the first one. Click again for the next.", ariaLabel: `${tr(label)}, ${game[["white", "black"][i]]}: ${x}`, onclick: () => jumpTo((p) => p.color === ["white", "black"][i] && has(p)) }, String(x)) : "0"))); };
   const row = (label, k, unit = "", cls = "") => el("tr", {}, el("td", { class: cls }, el("i", { class: `mark ${k}`, ariaHidden: "true" }, sign[k]), label),
     ...[w, b].map((s) => el("td", {}, s[k] === null ? "–" : s[k] + unit)));
-  $("#r-summary").replaceChildren(el("table", {}, ...[el("tr", {}, el("th"), el("th", { title: game.white }, game.white), el("th", { title: game.black }, game.black)),
+  $("#review").classList.toggle("plain", game.plain);
+  $("#r-pgn").lastChild.textContent = tr(game.plain ? "Save PGN" : "Save annotated PGN");
+  if (game.plain) $("#r-summary").replaceChildren(); else $("#r-summary").replaceChildren(el("table", {}, ...[el("tr", {}, el("th"), el("th", { title: game.white }, game.white), el("th", { title: game.black }, game.black)),
     row("Accuracy", "accuracy", "%"), ...RANKS.filter(([k]) => MARK[k] || plies.some((p) => rankOf(p) === k)).map(([k, label, mark, about]) => tally(k, label, mark, about, (p) => rankOf(p) === k)),
     tally("miss", "Missed chances", sign.miss, "The opponent slipped, and the answer did not use it. These are also counted as mistakes or blunders.", (p) => p.miss),
     plies.some((p) => p.spent !== null) ? el("tr", {}, el("td", {}, el("i", { class: "mark time-mark" }, icon("clock")), "Time used"),
@@ -481,11 +507,12 @@ function buildReview() {
     if (p.color === "white" || i === 0) cells.push(el("span", {}, `${p.number}.`));
     if (i === 0 && p.color === "black") cells.push(el("span", {}, "…"));
     const main = p.motifs.find((m) => !["Check", "Defence", "Escape"].includes(m.tag) && !["plain", "plan"].includes(hueOf(m.tag)));
-    cells.push(el("button", { class: p.why ? `${p.cls} marked` : PRAISE[p.rank] ? `${p.rank} marked` : "", title: [LABEL[rankOf(p)], ...p.motifs.map((m) => m.tag)].map(tr).join(RTL ? "، " : ", "), onclick: () => go(p.ply) },
+    cells.push(el("button", { class: p.why ? `${p.cls} marked` : PRAISE[p.rank] ? `${p.rank} marked` : "", title: [LABEL[rankOf(p)], ...p.motifs.map((m) => m.tag)].filter(Boolean).map(tr).join(RTL ? "، " : ", "), onclick: () => go(p.ply) },
       el("span", { class: "san" }, fig(p.san), MARK[p.cls] || PRAISE[p.rank] || ""), main ? el("i", { class: `pip tag-${hueOf(main.tag)}` }) : null));
   });
   $("#r-moves").replaceChildren(...cells);
   drawGraph();
+  if (game.known) drawKnown(); else $("#r-known").hidden = true; // never what belongs to another game
 }
 
 function go(ply) {
@@ -500,7 +527,7 @@ function jumpMistake(dir) {
   const list = game.analysis.plies.filter((p) => p.why && mine(p));
   const hit = dir > 0 ? list.find((p) => p.ply > at) : list.findLast((p) => p.ply < at);
   if (hit) go(hit.ply);
-  else toast(!list.length ? "No mistakes found" : dir > 0 ? "No more mistakes after this move" : "No mistakes before this move");
+  else toast(game.plain ? "Analyse the game to find the mistakes." : !list.length ? "No mistakes found" : dir > 0 ? "No more mistakes after this move" : "No mistakes before this move");
 }
 /** To the first move of a kind; when you are at one already, to the next of them, and after the last to the first again. */
 function jumpTo(test) {
@@ -573,13 +600,13 @@ function draw() {
   const ply = at ? plies[at - 1] : null;
   const pos = ply || start;
   const shown = line ? ply[line.key][line.i] : null;
-  const arrows = !line && ply && ply.why ? [[ply.best.uci, "#2f6b56"]] : [];
+  const arrows = !line && ply && ply.why ? [[ply.best.uci, "var(--point)"]] : [];
   const marks = {};
   if (ply && !line) for (const m of ply.motifs) if (hueOf(m.tag) !== "plain") for (const sq of m.squares) marks[sq] ||= `ring tag-${hueOf(m.tag)}`;
   drawBoard(shown ? shown.fen : pos.fen, shown ? shown.uci : ply ? ply.uci : "", { arrows, marks, cls: !line && ply && ply.why ? ply.cls : "", legal: line ? [] : pos.legal });
   drawPlayers(shown ? shown.fen : pos.fen);
   if (game.lichess) $("#r-lichess").href = `https://lichess.org/${game.lichess}${flipped ? "/black" : ""}#${at}`;
-  drawEval($("#evalbar"), line && line.key === "best_line" ? plies[at - 2] || start : pos, flipped); // the better move keeps the evaluation from before the mistake
+  if (!game.plain) drawEval($("#evalbar"), line && line.key === "best_line" ? plies[at - 2] || start : pos, flipped); // the better move keeps the evaluation from before the mistake
   document.querySelectorAll("#r-moves button").forEach((b, i) => {
     b.classList.toggle("on", i === at - 1);
     if (i === at - 1) { // scroll only the list, not the page
@@ -587,9 +614,12 @@ function draw() {
       if (top < box.scrollTop || top > box.scrollTop + box.clientHeight - 32) box.scrollTop = top - box.clientHeight / 2;
     }
   });
-  $("#graph").moveTo?.(at); $("#times").moveTo?.(at);
+  if (!game.plain) $("#graph").moveTo?.(at);
+  $("#times").moveTo?.(at);
   const focus = document.activeElement?.dataset?.walk;
   drawCoach(ply);
+  const place = `${game.id}/${at}`;
+  if (coach.dataset.place !== place) { coach.dataset.place = place; coach.scrollTop = 0; } // another move: its text from the top
   if (focus) document.querySelector(`[data-walk="${focus}"]:not(:disabled)`)?.focus({ preventScroll: true });
 }
 
@@ -605,7 +635,7 @@ function squares(fen, { last = "", flip = false, marks = {}, coords = false } = 
     cell.dataset.sq = sq;
     if (piece !== " ") {
       const color = piece === piece.toUpperCase() ? "w" : "b";
-      cell.append(el("img", { src: `/staunty/${color}${piece.toUpperCase()}.svg`, alt: coords ? `${piece} ${sq}` : "", draggable: false }));
+      cell.append(el("img", { src: `/pieces/${root.dataset.pieces}/${color}${piece.toUpperCase()}.svg`, alt: coords ? `${piece} ${sq}` : "", draggable: false }));
     }
     if (coords && x === 0) cell.append(el("i", { class: "r" }, String(r + 1)));
     if (coords && y === 7) cell.append(el("i", { class: "f" }, "abcdefgh"[f]));
@@ -703,7 +733,7 @@ function glide(board, fen, flip) {
   for (const { from, to, taken } of g.list) {
     const cell = board.querySelector(`[data-sq="${to}"]`), img = cell.querySelector("img"), side = flip ? -1 : 1;
     const dx = (from.charCodeAt(0) - to.charCodeAt(0)) * side, dy = (to[1] - from[1]) * side;
-    const ghost = taken ? el("img", { class: "taken", src: `/staunty/${taken < "a" ? "w" : "b"}${taken.toUpperCase()}.svg`, alt: "", draggable: false }) : null;
+    const ghost = taken ? el("img", { class: "taken", src: `/pieces/${root.dataset.pieces}/${taken < "a" ? "w" : "b"}${taken.toUpperCase()}.svg`, alt: "", draggable: false }) : null;
     if (ghost) img.before(ghost);
     cell.style.zIndex = 3;
     const run = img.animate([{ transform: `translate(${dx * 100}%, ${dy * 100}%)` }, { transform: "none" }], { duration: g.time, easing: "cubic-bezier(.3, 0, .2, 1)" });
@@ -741,13 +771,17 @@ function drawBoard(fen, last, { arrows = [], marks = {}, cls = "", legal = [] } 
 function arrow([x1, y1], [x2, y2], color, size = 1) {
   const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len;
   const bx = x2 - ux * 0.38 * size, by = y2 - uy * 0.38 * size, w = 0.22 * size;
+  // A pale edge around it, so that it stands out on the darker boards too.
   return svg("g", { style: `stroke:${color};fill:${color};opacity:.9` },
+    svg("path", { style: "stroke:var(--halo);fill:var(--halo)", "stroke-width": 0.1, "stroke-linejoin": "round", d: `M${x2} ${y2}L${bx - uy * w} ${by + ux * w}L${bx + uy * w} ${by - ux * w}Z` }),
+    svg("line", { style: "stroke:var(--halo)", x1, y1, x2: bx, y2: by, "stroke-width": 0.14 * size + 0.09, "stroke-linecap": "round" }),
     svg("line", { x1, y1, x2: bx, y2: by, "stroke-width": 0.14 * size, "stroke-linecap": "round" }),
     svg("path", { stroke: "none", d: `M${x2} ${y2}L${bx - uy * w} ${by + ux * w}L${bx + uy * w} ${by - ux * w}Z` }));
 }
 // Your own arrows and circles. They belong to a position: going back to it shows them again.
 const INKS = [["Red", "#c0392f"], ["Green", "#2e8b57"], ["Blue", "#2f6fb0"], ["Yellow", "#d09a1c"]];
 let inkColor = INKS[0][1];
+const FIREFOX = /Firefox/.test(navigator.userAgent);
 const INK_KEYS = ["", "Ctrl", "Alt", "Ctrl Alt"]; // the key for each colour. Shift with the right button always opens the menu of Firefox, so it draws with the left button
 /** The colour to draw with: a key held down picks another one. If that is the chosen colour already, the key gives red. */
 function inkFor(e) {
@@ -768,9 +802,10 @@ function drawInk(board, fen, flip, draft) {
 }
 /** Drag with the right button to draw an arrow, click with it for a circle. The pen button does the same for the left button and for touch. */
 function makeDrawable(board) {
-  let draft = null, pen = false, ended = 0;
+  let draft = null, pen = false, ended = 0, held = false; // held: Shift was down with the right button, so the arrow stays yellow when Shift is let go
   board.inks = new Map();
   const under = (e) => { const c = document.elementFromPoint(e.clientX, e.clientY)?.closest(".sq"); return c && board.contains(c) ? c.dataset.sq : ""; };
+  const inkAt = (e) => { if (draft && e.shiftKey) held = true; return held ? INKS[3][1] : inkFor(e); };
   const redraw = () => board.inkAt && drawInk(board, board.inkAt.fen, board.inkAt.flip, draft);
   const stop = (e) => { e.preventDefault(); e.stopPropagation(); };
   const erase = () => { if (board.inkAt) board.inks.delete(board.inkAt.fen); redraw(); };
@@ -781,6 +816,7 @@ function makeDrawable(board) {
     const sq = under(e);
     stop(e);
     if (!sq) return;
+    held = e.button === 2 && e.shiftKey;
     draft = [sq, sq, inkFor(e)];
     draft.fen = board.inkAt?.fen;
     board.setPointerCapture(e.pointerId);
@@ -789,26 +825,28 @@ function makeDrawable(board) {
   board.addEventListener("pointermove", (e) => {
     if (!draft) return;
     stop(e);
-    const sq = under(e) || draft[1], color = inkFor(e);
+    const sq = under(e) || draft[1], color = inkAt(e);
     if (sq !== draft[1] || color !== draft[2]) { draft[1] = sq; draft[2] = color; redraw(); }
   }, true);
   for (const kind of ["keydown", "keyup"]) document.addEventListener(kind, (e) => { // a key pressed or let go while drawing changes the colour at once
     if (!draft || !["Control", "Shift", "Alt"].includes(e.key)) return;
     e.preventDefault();
-    if (draft[2] !== inkFor(e)) { draft[2] = inkFor(e); redraw(); }
+    const color = inkAt(e); if (draft[2] !== color) { draft[2] = color; redraw(); }
   });
   board.addEventListener("pointerup", (e) => {
     if (!draft) return;
     stop(e);
     const [from, to, color] = draft, outside = !under(e), { fen } = draft;
     draft = null; ended = performance.now();
+    if (held && e.shiftKey && FIREFOX) toast("Firefox opens its own menu with Shift. Let Shift go before the mouse button, or draw with Shift and the left button.");
+    held = false;
     if (!outside && board.inkAt?.fen === fen) { // the position did not change while drawing
       const list = board.inks.get(fen) || [], old = list.find((d) => d[0] === from && d[1] === to);
       board.inks.set(fen, [...list.filter((d) => d !== old), ...(old && old[2] === color ? [] : [[from, to, color]])]); // the same once more takes it away
     }
     redraw();
   }, true);
-  board.addEventListener("pointercancel", () => { draft = null; redraw(); });
+  board.addEventListener("pointercancel", () => { draft = null; held = false; redraw(); });
   // the pen, its colours and an eraser
   const colors = el("div", { class: "group inks", hidden: true }, ...INKS.map(([name, color], i) => {
     const b = el("button", { title: tr(name) + (INK_KEYS[i] ? ` (${INK_KEYS[i]})` : ""), ariaLabel: name, onclick: () => { inkColor = color; document.querySelectorAll(".inks button").forEach((x) => x.classList.toggle("on", x.title === b.title)); } }, el("i"));
@@ -925,6 +963,7 @@ function drawEval(bar, p, flip) {
  *  Click or drag to go to a move. `room`: leave space for at least this many moves. */
 /** Where the middlegame and the endgame begin, by the same rule as the report: up to six pieces besides kings and pawns is an endgame, else the first ten moves are the opening. */
 function phases(fens) {
+  if (!fens.every(Boolean)) return []; // a game that was begun with an older version
   const at = fens.slice(0, -1).map((fen) => { const [men, , , , , number] = fen.split(" "); return (men.match(/[qrbn]/gi) || []).length <= 6 ? 2 : +number <= 10 ? 0 : 1; });
   const n = at.length, end = at.indexOf(2) < 0 ? n : at.indexOf(2), middle = at.indexOf(1) < 0 ? end : Math.min(at.indexOf(1), end);
   return [["Opening", 0, middle], ["Middlegame", middle, end], ["Endgame", end, n]].filter(([, a, b]) => b > a);
@@ -965,7 +1004,8 @@ function chart(box, list, { at, pick, room = 1 }) {
 const moveName = (p) => `${p.number}${p.color === "white" ? "." : "…"} ${p.san}`;
 function drawGraph() {
   const { plies, start } = game.analysis;
-  chart($("#graph"), [start, ...plies.map((p) => ({ ...p, name: moveName(p) }))], { at, pick: (i) => { if (i !== at || line) go(i); } });
+  $("#graph").hidden = game.plain;
+  if (!game.plain) chart($("#graph"), [start, ...plies.map((p) => ({ ...p, name: moveName(p) }))], { at, pick: (i) => { if (i !== at || line) go(i); } });
   timeChart($("#times"), plies, phases([start, ...plies].map((p) => p.fen)));
 }
 /** Seconds spent on each move: White's bars go up, Black's go down, mistakes and blunders in their colour. */
@@ -1012,7 +1052,7 @@ function taken(fen, start, color) {
   }
   lost.p = Math.max(0, lost.p - promoted);
   const pictures = [..."pnbrq"].filter((k) => lost[k]).map((k) => el("span", {}, ...Array.from({ length: lost[k] }, () =>
-    el("img", { src: `/staunty/${color === "white" ? "b" : "w"}${k.toUpperCase()}.svg`, alt: "" }))));
+    el("img", { src: `/pieces/${root.dataset.pieces}/${color === "white" ? "b" : "w"}${k.toUpperCase()}.svg`, alt: "" }))));
   return pictures.length || ahead > 0 ? el("span", { class: "taken-row", title: "Pieces taken" }, ...pictures, ahead > 0 ? el("b", {}, `+${ahead}`) : null) : null;
 }
 
@@ -1073,6 +1113,12 @@ function rankLine(p) {
 function drawCoach(ply) {
   const box = $("#coach");
   const put = (...kids) => box.replaceChildren(...kids.filter(Boolean), positionLink());
+  if (game.plain) {
+    const job = el("div", { class: "card", id: "r-job" });
+    put(ply ? el("div", { class: "card" }, el("p", { class: "muted" }, `${game[ply.color]} played`), el("h2", {}, fig(`${ply.number}${ply.color === "white" ? "." : "…"} ${ply.san}`)), labels(ply.motifs), thought(ply))
+      : el("div", {}, el("h2", {}, "Just the game"), el("p", { class: "muted" }, "Step through the game with the arrow keys. Analyse it to see the mistakes and why they were wrong.")), job);
+    return drawJob();
+  }
   if (!ply) {
     const n = game.analysis.plies.filter((p) => p.why && mine(p)).length;
     return put(el("h2", {}, n ? `${n} ${n === 1 ? "moment" : "moments"} to look at` : "No mistakes found"),
@@ -1081,7 +1127,7 @@ function drawCoach(ply) {
   const player = game[ply.color], number = `${ply.number}${ply.color === "white" ? "." : "…"}`;
   if (!ply.why) return put(el("div", { class: `card ranked ${rankOf(ply)}` }, mine(ply) ? praise(ply, rankOf(ply)) : null, el("p", { class: "muted" }, `${player} played`), el("h2", {}, fig(`${number} ${ply.san}`)),
     rankLine(ply),
-    labels(ply.motifs), el("p", { class: "muted" }, `Evaluation ${evalText(ply)}`), thought(ply)));
+    labels(ply.motifs), el("p", { class: "muted" }, `Evaluation ${evalText(ply)}`), thought(ply)), knownHere(ply));
   const w = ply.why, prev = at > 1 ? game.analysis.plies[at - 2] : game.analysis.start, saved = game.mistakes[ply.ply];
   put(
     el("div", { class: `card ${ply.cls}` }, mine(ply) ? speaker(ply, w.theme, ply.cls) : speaker(ply, "theirs"),
@@ -1095,10 +1141,73 @@ function drawCoach(ply) {
       lineBox("How it continues", ply, "best_line")),
     el("div", { class: "card remember speaker" }, coachButton(), el("div", {}, el("p", {}, coachName(), " ", w.lesson), el("p", {}, el("b", {}, w.habit)), lessonLink(w.study))),
     ply.motifs.length ? el("div", { class: "card" }, el("h3", {}, "What the played move does"), labels(ply.motifs)) : null,
-    saved && mine(ply) ? el("button", { class: "practise", onclick: () => practise(saved.id) }, "Practise this mistake") : null,
+    knownHere(ply, w.study),
+    saved && mine(ply) && !(game.guest && game.side === "both") ? el("button", { class: "practise", onclick: () => practise(saved.id) }, "Practise this mistake") : null,
     saved ? el("div", { class: "card" }, el("h3", {}, "Your note"), noteBox(saved)) : null);
 }
 
+/** In a game without an analysis: the button that starts it, or how far it is. */
+function drawJob() {
+  const box = $("#r-job"), g = game && allGames.find((x) => x.id === game.id);
+  if (!box) return;
+  const post = (body) => act(`/api/games/${game.id}`, "POST", body);
+  if (g && ["running", "waiting"].includes(g.status)) return box.replaceChildren(el("div", { class: "job" }, el("progress", { max: 100, value: g.progress || 0 }), el("span", {}, g.status === "running" ? "Analysing" : "Waiting"), el("button", { onclick: () => post({ stop: true }) }, "Stop")));
+  box.replaceChildren(...[el("h3", {}, "This game is not analysed yet"), g && g.status === "error" ? el("p", { class: "error" }, g.error || "Analysis failed") : null,
+    el("p", {}, "Stockfish looks at every move. You can go on looking at the game meanwhile."), el("button", { class: "primary", onclick: () => post({ level: $("#level").value }) }, "Analyse this game")].filter(Boolean));
+}
+/** The analysis of the game that is open has finished: show it, at the same move. */
+async function freshAnalysis() {
+  const old = game;
+  if (allGames.find((g) => g.id === old.id)?.status !== "done") return shown() === "review" && drawJob();
+  let r;
+  try { r = await api(`/api/games/${old.id}`); } catch { return; } // tried again with the next look at the list
+  if (game !== old || r.plain) return;
+  trail.forEach((p) => { if (p.of === old) p.of = r; });
+  r.now = old.now;
+  game = r;
+  buildReview();
+  if (shown() === "review") draw();
+  bringKnown(r.id);
+}
+
+/** What the game was: its opening, the kind of middlegame and endgame, traps and ideas from the lessons. */
+async function bringKnown(id) {
+  const now = game;
+  let r;
+  try { r = await api("/api/found/game", "POST", { id }); } catch { return; } // the review works without it
+  now.known = r;
+  if (game !== now) return;
+  drawKnown();
+  drawCoach(at ? game.analysis.plies[at - 1] : null);
+}
+const toLearning = (kind, open) => { run = { ask: { kind }, items: [], results: [] }; show("puzzles"); open(); };
+const trapLine = (t) => `${t.color === "white" ? "White" : "Black"} ${t.fell ? "fell into it" : "avoided it"}`;
+const ideaLine = (x) => (x.text ? `${x.color === "white" ? "White" : "Black"} ${x.text}` : "On the board in this game");
+function drawKnown() {
+  const { phases: parts, traps: met, ideas } = game.known, icons = { Opening: "file", Middlegame: "swords", Endgame: "king" };
+  const jump = (plies) => () => { const list = plies.slice(); jumpTo((p) => list.includes(p.ply)); };
+  $("#r-known").hidden = !parts.length && !met.length && !ideas.length;
+  $("#r-known").replaceChildren(el("h3", {}, "What this game was"),
+    el("div", { class: "known-parts" }, ...parts.map((p) => el("div", { class: "known-part" }, el("small", {}, icon(icons[p.phase]), p.phase),
+      el("button", { class: "known-name", title: "Go to this moment", disabled: !p.ply, onclick: jump([p.ply]) }, p.name),
+      p.about ? el("p", {}, p.about) : null,
+      p.family ? el("button", { class: "with-icon lesson-link", onclick: () => toLearning("openings", () => libraryPage(p.family)) }, icon("eye"), el("span", {}, "Learn this opening")) : lessonLink(p.study)))),
+    met.length || ideas.length ? el("ul", { class: "known-list" },
+      ...met.map((t) => el("li", { class: "trap" }, el("button", { title: "Go to this moment", onclick: jump([t.ply]) }, icon("bolt"), el("b", {}, t.name), el("span", {}, trapLine(t))),
+        el("button", { class: "small", onclick: () => toLearning("traps", () => trapPage(t.id)) }, "See this trap"))),
+      ...ideas.filter((x) => lessonNames[x.study]).map((x) => el("li", {}, el("button", { title: "Go to this moment", onclick: jump(x.plies) }, x.color ? el("i", { class: `dot ${x.color}` }) : icon("eye"), el("b", {}, lessonNames[x.study]), el("span", {}, ideaLine(x)), x.plies.length > 1 ? el("small", {}, `${x.plies.length} times`) : null),
+        el("button", { class: "small", onclick: () => openLesson(x.study) }, "Lesson")))) : null);
+}
+/** The same, for the move on the board. */
+function knownHere(ply, said) {
+  if (!ply || !game.known) return null;
+  const { phases: parts, traps: met, ideas } = game.known;
+  const rows = [
+    ...parts.filter((p) => p.ply === ply.ply).map((p) => el("p", {}, el("span", { class: "muted" }, p.phase), " ", el("b", {}, p.name))),
+    ...met.filter((t) => t.ply === ply.ply).map((t) => el("p", {}, el("b", {}, t.name), " ", el("span", {}, trapLine(t)))),
+    ...ideas.filter((x) => x.study !== said && x.plies.includes(ply.ply) && lessonNames[x.study]).map((x) => el("p", {}, lessonLink(x.study)))];
+  return rows.length ? el("div", { class: "card here" }, el("h3", {}, "Seen here"), ...rows) : null;
+}
 const lessonNames = {}; // "middle/fork": "Double attack"
 api("/api/ideas").then((r) => Object.assign(lessonNames, r)).catch(() => {});
 /** The lesson that teaches this kind of mistake. */
@@ -1159,12 +1268,13 @@ const words = (t) => t.replace(/([A-Z0-9]+)/g, " $1").toLowerCase().trim();
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 async function openPractice() {
-  let o;
-  try { o = await api("/api/practice"); } catch (e) { $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); return; }
-  drawMenu(o);
-  if (!run) {
-    todayPage();
-  }
+  if (!run) return todayPage(); // its page draws the menu too
+  try { await fillMenu(); } catch (e) { $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+}
+async function fillMenu() {
+  markArea();
+  const area = areaOf(run), o = await api(area === "learn" ? "/api/learn" : "/api/practice");
+  if (areaOf(run) === area) (area === "learn" ? drawLearnMenu : drawMenu)(o);
 }
 function drawMenu(o) {
   $("#t-level").textContent = tr(`Your level: ${o.level}${o.tried ? `. ${o.solved} of ${o.tried} solved.` : ""}`);
@@ -1173,29 +1283,31 @@ function drawMenu(o) {
   $("#t-menu").replaceChildren(
     el("button", { class: run && run.ask.kind === "today" ? "on" : "", onclick: todayPage }, "Today's practice", el("span", {}, o.today ? String(o.today) : "")),
     item("Due for review", String(o.due), { kind: "due" }, !o.due),
+    el("h3", {}, "From your games and lessons"),
+    el("button", { class: run && (run.chain || run.ask.kind === "learned") ? "on" : "", onclick: learnedPage }, "What you learned", el("span", {}, o.learned ? String(o.learned) : "")),
     item("My own mistakes", String(o.own_new), { kind: "own" }, !o.own_new),
+    el("h3", {}, "Puzzles"),
     el("button", { class: run && run.ask.kind === "daily" ? "on" : "", onclick: () => startPractice({ kind: "daily" }) }, "Puzzle of the day"),
     el("button", { class: run && run.ask.kind === "rush" ? "on" : "", onclick: rushMenu }, "Puzzle modes"),
-    el("button", { class: run && run.ask.kind === "progress" ? "on" : "", onclick: progress }, "Your progress"),
-    el("button", { class: run && run.ask.kind === "openings" ? "on" : "", onclick: () => openingsPage() }, "Openings", el("span", {}, o.lines ? String(o.lines) : "")),
-    el("button", { class: run && run.ask.kind === "middle" ? "on" : "", onclick: () => middlePage() }, "Middlegame", el("span", {}, o.middle ? String(o.middle) : "")),
-    el("button", { class: run && run.ask.kind === "endgames" ? "on" : "", onclick: () => endgamesPage() }, "Endgames", el("span", {}, o.endings ? String(o.endings) : "")),
-    el("button", { onclick: () => { past.kind = "puzzles"; show("history"); } }, "History"),
-    el("h3", {}, "Lichess puzzles like your mistakes"),
-    ...o.topics.map(([t, n]) => item(chip(t), String(n), { kind: "theme", theme: t })),
     item("Mixed", "", { kind: "theme", theme: "Mixed" }),
     el("button", { class: run && run.ask.kind === "browse" ? "on" : "", onclick: browse }, "Browse all puzzles"),
+    o.topics.length ? el("h3", {}, "Lichess puzzles like your mistakes") : "",
+    ...o.topics.map(([t, n]) => item(chip(t), String(n), { kind: "theme", theme: t })),
+    el("h3", {}, "Looking back"),
+    el("button", { class: run && run.ask.kind === "progress" ? "on" : "", onclick: progress }, "Your progress"),
+    el("button", { onclick: () => { past.kind = "puzzles"; show("history"); } }, "History"),
     el("p", { class: "muted" }, o.file ? "Puzzles come from the file on this computer." : "Puzzles come from Lichess over the internet. To practise offline, download the puzzle file in Settings."));
 }
 /** A short plan for the day: repeats, one lesson, then your own positions with puzzles like them. */
 async function todayPage() {
   const me = sidePage("today", todayPage);
-  let t;
-  try { t = await api("/api/today"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  let t, o;
+  try { [t, o] = await Promise.all([api("/api/today"), api("/api/practice")]); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
   if (run !== me) return;
   const next = t.steps.find((s) => !s.done);
-  const start = (s) => (s.id === "lesson" ? ideaPage(s.part, s.lesson, false, true) : startPractice({ kind: "today", theme: s.id }));
+  const start = (s) => (s.id === "learned" ? playQueue(s.keys.map((key) => ({ key }))) : s.id === "lesson" ? ideaPage(s.part, s.lesson, false, true) : startPractice({ kind: "today", theme: s.id }));
   const about = { review: (s) => [`Repeat ${s.count} ${s.count === 1 ? "puzzle" : "puzzles"}`, "You missed these before, and today they are due."],
+    learned: (s) => [`Repeat ${s.count} ${s.count === 1 ? "thing" : "things"} you learned`, "Lessons, lines or traps whose day has come."],
     lesson: (s) => [el("span", {}, tr("Lesson:"), " ", s.name), t.theme ? "This is where your games lose the most." : "A good place to begin."],
     practice: (s) => (s.own ? [`${s.own} of your own positions and 5 puzzles`, "First your own mistakes, then puzzles on the same idea."] : ["5 puzzles", "Lichess puzzles at your level."]) };
   $("#t-side").replaceChildren(el("div", { class: "today" }, el("h2", {}, "Today's practice"),
@@ -1203,9 +1315,15 @@ async function todayPage() {
     t.theme && next ? el("div", { class: "chips" }, el("span", { class: "muted" }, "Your weak spot now:"), chip(t.theme)) : null,
     el("ol", {}, ...t.steps.map((s, i) => { const [title, text] = about[s.id](s); return el("li", { class: s.done ? "done" : s === next ? "next" : "" }, el("i", { ariaHidden: "true" }, s.done ? icon("check") : `${i + 1}`),
       el("div", {}, el("b", {}, title), el("p", { class: "muted" }, s.done ? "Done" : text)), el("button", { class: s === next ? "primary" : "", onclick: () => start(s) }, s.done ? "Again" : "Start")); })),
-    next ? null : el("div", { class: "actions" }, el("button", { onclick: rushMenu }, "Puzzle modes"), el("button", { onclick: () => show("play") }, "Play a game"))));
+    next ? null : el("div", { class: "actions" }, el("button", { onclick: () => show("play") }, "Play a game")),
+    el("h2", {}, "Or choose yourself"), el("div", { class: "zones" }, ...[
+      ["bulb", "What you learned", "Lessons, lines, traps and endgames, from memory.", o.learned ? `${o.learned} due` : "", learnedPage],
+      ["mark", "My own mistakes", "The positions where you went wrong. Find the better move.", o.own_new ? `${o.own_new} new` : "", () => startPractice({ kind: "own" }), !o.own_new],
+      ["target", "Puzzles", "Lichess puzzles at your level, on every theme.", tr(`Rating ${o.level}`), () => startPractice({ kind: "theme", theme: "Mixed" })],
+      ["bolt", "Puzzle modes", "Storm, Streak, Racer and more, against the clock.", "", rushMenu],
+    ].map(([pic, name, text, n, go, off]) => el("button", { class: "zone", disabled: !!off, onclick: go }, el("b", { class: "titled" }, icon(pic), tr(name)), el("span", { class: "muted" }, text), n ? el("small", {}, n) : null)))));
 }
-const refreshMenu = () => api("/api/practice").then(drawMenu).catch(() => {});
+const refreshMenu = () => fillMenu().catch(() => {});
 function practise(id) { run = { ask: { kind: "mistake", mistake: id }, items: [] }; show("puzzles"); startPractice(run.ask); }
 
 async function startPractice(ask) {
@@ -1230,6 +1348,12 @@ function setPuzzle(i) {
   Object.assign(run, { i, step: 0, missed: false, saved: false, solved: false, busy: false, sel: "", marks: {}, promo: null, why: null, line: [],
     note: null, spent: 0, last: item && item.last, fen: item && item.steps[0].fen });
   drawPractice();
+}
+/** Back at a puzzle that was left in the middle of an answer: that move can be played again. */
+function wakeUp(r) {
+  const s = r.items[r.i] && r.items[r.i].steps[r.step];
+  if (!s || !r.busy) return;
+  Object.assign(r, { busy: false, sel: "", promo: null, marks: {}, note: null, fen: s.fen, last: r.step ? r.items[r.i].steps[r.step - 1].reply : r.items[r.i].last });
 }
 /** The first answer counts; later tries on the same puzzle are only for learning. */
 function saveAnswer(right) {
@@ -1300,6 +1424,7 @@ async function answer(uci) {
   solved(`Right: ${r.san} is good too. Stockfish's first choice is ${s.san}.`);
 }
 function hint() {
+  if (!run.items[run.i]) return; // another page is opening
   const s = run.items[run.i].steps[run.step];
   run.missed = true; saveAnswer(false);
   run.marks = { [s.answer.slice(0, 2)]: "sel" };
@@ -1308,6 +1433,7 @@ function hint() {
 }
 async function showSolution() {
   const now = run, i = run.i;
+  if (!run.items[i]) return;
   run.missed = true; saveAnswer(false);
   while (run === now && run.i === i && !run.solved) { await advance(true); await settled($("#t-board")); await wait(500); }
 }
@@ -1319,7 +1445,7 @@ function drawPractice() {
   const white = item.steps[0].fen.split(" ")[1] === "w", s = item.steps[run.step];
   drawPlayable($("#t-board"), run, { flip: !white, white, legal: s.legal, idle: run.busy || run.solved, move: answer });
   $("#t-turn").replaceChildren(el("i", { class: `dot ${white ? "white" : "black"}` }), el("strong", {}, `You play ${white ? "White" : "Black"}`));
-  $("#t-time").hidden = false; $("#t-time").textContent = stamp(run.spent / 1000);
+  $("#t-walk").hidden = true; $("#t-time").hidden = false; $("#t-time").textContent = stamp(run.spent / 1000);
   $("#t-dots").replaceChildren(...run.items.map((_, i) => el("i", { class: `${run.results[i] === undefined ? "" : run.results[i] ? "yes" : "no"}${i === run.i ? " now" : ""}` })));
 
   const own = item.kind === "own", name = own ? item[item.color] : "";
@@ -1412,20 +1538,22 @@ function practiceEnd() {
 // ---------- timed run ----------
 // lives: misses that end the run. combo: right moves in a row earn a bonus. skip: puzzles you may pass.
 const RUNS = {
-  storm: { name: "Storm", about: "3 minutes. Right moves in a row give extra time, a miss costs 10 seconds.", icon: "bolt", seconds: 180, combo: true },
-  streak: { name: "Streak", about: "No clock. The first miss ends it. You may skip one puzzle.", icon: "trend", lives: 1, skip: 1 },
-  racer: { name: "Racer", about: "90 seconds against three cars. Right moves drive you forward, in a row even faster.", icon: "flag", seconds: 90, combo: true, skip: 1 },
-  3: { name: "3 minutes", about: "Three misses end it.", icon: "clock", seconds: 180, lives: 3 },
-  5: { name: "5 minutes", about: "Three misses end it.", icon: "clock", seconds: 300, lives: 3 },
-  mates: { name: "Checkmates", about: "3 minutes, only checkmates. Three misses end it.", icon: "target", seconds: 180, lives: 3 },
-  calm: { name: "No clock", about: "Take your time. Three misses end it.", icon: "even", lives: 3 },
+  storm: { name: "Storm", about: "Right moves in a row give extra time. A miss costs 10 seconds.", icon: "bolt", seconds: 180, combo: true },
+  3: { name: "3 minutes", about: "A quick round for a short break.", icon: "clock", seconds: 180, lives: 3 },
+  5: { name: "5 minutes", about: "A little more time to look before you move.", icon: "clock", seconds: 300, lives: 3 },
+  mates: { name: "Checkmates", about: "Every puzzle ends in checkmate.", icon: "target", seconds: 180, lives: 3 },
+  racer: { name: "Racer", about: "A race against three cars. Right moves in a row drive you faster.", icon: "flag", seconds: 90, combo: true, skip: 1 },
+  streak: { name: "Streak", about: "How far do you get without a miss?", icon: "trend", lives: 1, skip: 1 },
+  calm: { name: "No clock", about: "Think as long as you like.", icon: "even", lives: 3 },
 };
+const RUN_GROUPS = [["Against the clock", "Fast and fun. Good for seeing patterns quickly.", ["storm", "racer", "mates", "3", "5"]], ["Without a clock", "Best for thinking properly.", ["streak", "calm"]]];
 const COMBO = [5, 12, 20, 30], BONUS = [3, 5, 7, 10]; // after this many right moves in a row; later every 10
 /** A side page of Practice: no board, no puzzle in progress. */
 function sidePage(kind, again, tag = kind) {
   visit();
   clearInterval(rushTimer);
-  run = { ask: { kind }, items: [], results: [], again, tag };
+  run = { ask: { kind }, items: [], results: [], again, tag, chain: coming };
+  coming = null;
   $("#t-left").hidden = true;
   refreshMenu();
   return run;
@@ -1436,11 +1564,11 @@ async function rushMenu() {
   let best = {};
   try { best = await api("/api/settings"); } catch { /* scores are only for show */ }
   if (run !== here) return;
-  $("#t-side").replaceChildren(el("div", { class: "card" }, el("h2", {}, "Puzzle modes"),
-    el("p", {}, "Solve as many puzzles as you can. They start easy and get harder."),
-    el("div", { class: "modes" }, ...["storm", "streak", "racer", "3", "5", "mates", "calm"].map((mode) => el("button", { onclick: () => startRush(mode) },
-      el("b", { class: "titled" }, icon(RUNS[mode].icon), tr(RUNS[mode].name)), el("span", {}, RUNS[mode].about),
-      el("small", {}, +best[`rush_best_${mode}`] ? `Best: ${best[`rush_best_${mode}`]}` : "Not played yet"))))));
+  const facts = ({ seconds, lives, skip }) => [seconds ? (seconds % 60 ? `${seconds} seconds` : `${seconds / 60} minutes`) : null, lives === 1 ? "One miss ends it" : lives ? `${lives} misses end it` : null, skip ? "One skip" : null].filter(Boolean);
+  const tile = (mode) => { const m = RUNS[mode], top = +best[`rush_best_${mode}`]; return el("button", { onclick: () => startRush(mode) }, el("span", { class: "sign" }, icon(m.icon)), el("b", {}, m.name),
+    el("span", { class: "facts" }, ...facts(m).filter((f) => f !== m.name).map((f) => el("span", {}, f))), el("span", { class: "about" }, m.about), el("span", { class: "best" }, ...(top ? ["Best score", el("strong", {}, String(top))] : ["Not played yet"])), el("span", { class: "go" }, "Start")); };
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Puzzle modes"), el("p", {}, "Solve as many puzzles as you can. They start easy and get harder. What you miss comes back tomorrow."),
+    ...RUN_GROUPS.flatMap(([name, about, modes]) => [el("h3", {}, name), about ? el("p", { class: "muted" }, about) : null, el("div", { class: "kinds" }, ...modes.map(tile))])));
 }
 async function startRush(mode) {
   const me = sidePage("rush", rushMenu, "run"), rules = RUNS[mode];
@@ -1495,6 +1623,7 @@ function nextRush(me) {
   drawRush(me);
 }
 function drawRush(me) {
+  $("#t-walk").hidden = true;
   const p = me.list[me.n], white = p.steps[0].fen.split(" ")[1] === "w";
   $("#t-left").hidden = false;
   drawPlayable($("#t-board"), me, { flip: !white, white, legal: p.steps[me.step].legal, idle: me.busy, move: (uci) => rushMove(me, uci) });
@@ -1594,7 +1723,7 @@ function drawPlayable(board, st, { flip, white, legal, idle, move }) {
   if (st.promo) board.append(promoBox(st, white, move));
 }
 const promoBox = (st, white, move) => el("div", { class: "promo" }, ...st.promo.map((m) => el("button", { ariaLabel: { q: "Queen", r: "Rook", b: "Bishop", n: "Knight" }[m[4]],
-  onclick: () => { st.promo = null; move(m); } }, el("img", { src: `/staunty/${white ? "w" : "b"}${m[4].toUpperCase()}.svg`, alt: "" }))));
+  onclick: () => { st.promo = null; move(m); } }, el("img", { src: `/pieces/${root.dataset.pieces}/${white ? "w" : "b"}${m[4].toUpperCase()}.svg`, alt: "" }))));
 /** Moves by clicking two squares or by dragging. */
 function makePlayable(board) {
   let drag = null;
@@ -1673,7 +1802,10 @@ async function openPlay() {
       el("option", { value: "fen" }, "My own position"));
     $("#g-level").replaceChildren(...levels.map((l) => el("option", { value: l }, l)));
     $("#g-level").value = "Casual";
-    if (saved && !match) { showChoice(saved); await beginMatch(saved); }
+    if (saved && !match) {
+      showChoice(saved); await beginMatch(saved);
+      if (match && match.fen && !match.clock && !match.over && !match.resigned && !match.id && $("#g-clock").dataset.chosen) { setClock(match); drawMatch(); } // the list says "10 min", so the clock does too
+    }
     else $("#g-side").replaceChildren(el("p", { class: "empty" }, "Choose your opponent, then start a new game."));
   } catch (e) { $("#g-side").replaceChildren(el("p", { class: "error" }, e.message)); }
 }
@@ -1695,7 +1827,17 @@ $("#g-new").onclick = () => {
     level: pairing ? PAIR : $("#g-level").value, color: pairing ? "white" : color === "random" ? (Math.random() < 0.5 ? "white" : "black") : color });
 };
 $("#g-start").onchange = (e) => { $("#g-fen").hidden = e.target.value !== "fen"; };
-$("#g-clock").onchange = (e) => saveSetting({ g_clock: e.target.value });
+$("#g-clock").onchange = (e) => {
+  saveSetting({ g_clock: e.target.value });
+  if (!match || !match.fen || match.over || match.resigned || match.id) return;
+  setClock(match); drawMatch();
+  api("/api/play", "POST", record(match)).catch(() => {}); // keep it for the next start
+};
+/** Give the game on the board the chosen clock: the time of each side less what it has used already. */
+function setClock(m) {
+  const clock = newClock(), rest = (color) => Math.max(60, clock[color] - (used(m, color) - (m.turn === color ? passed(m) : 0)));
+  m.clock = clock && { white: rest("white"), black: rest("black"), inc: clock.inc };
+}
 $("#g-talk").onchange = (e) => { saveSetting({ g_talk: e.target.checked ? "1" : "0" }); if (match && match.fen) drawComment(match); };
 $("#g-warn").onchange = (e) => saveSetting({ g_warn: e.target.checked ? "1" : "0" });
 $("#g-eval").onchange = (e) => { saveSetting({ g_ahead: e.target.checked ? "1" : "0" }); if (match && match.fen) { drawAhead(match); follow(match); } };
@@ -1911,7 +2053,7 @@ function drawEditor() {
   board.replaceChildren(...squares(fen, { flip: m.flip, coords: true }));
   board.classList.toggle("paint", m.tool !== "hand");
   const pick = (tool, label, face) => { const b = el("button", { class: m.tool === tool ? "on" : "", title: label, ariaLabel: tr(label) }, face); b.dataset.tool = tool; b.ariaPressed = String(m.tool === tool); return b; };
-  const tray = (white) => [..."kqrbnp"].map((p) => pick(white ? p.toUpperCase() : p, `${white ? "White" : "Black"} ${{ k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" }[p]}`, el("img", { src: `/staunty/${white ? "w" : "b"}${p.toUpperCase()}.svg`, alt: "", draggable: false })));
+  const tray = (white) => [..."kqrbnp"].map((p) => pick(white ? p.toUpperCase() : p, `${white ? "White" : "Black"} ${{ k: "king", q: "queen", r: "rook", b: "bishop", n: "knight", p: "pawn" }[p]}`, el("img", { src: `/pieces/${root.dataset.pieces}/${white ? "w" : "b"}${p.toUpperCase()}.svg`, alt: "", draggable: false })));
   $("#e-top").replaceChildren(...tray(m.flip), pick("hand", "Move pieces", icon("hand")));
   $("#e-bottom").replaceChildren(...tray(!m.flip), pick("bin", "Remove pieces", icon("bin")));
   document.querySelectorAll("#e-turn button").forEach((b) => { const on = b.dataset.turn === m.turn; b.classList.toggle("on", on); b.ariaPressed = String(on); });
@@ -1960,7 +2102,7 @@ function drawVerdict() {
     if ("paint" in drag) { const sq = under(e); if (sq && sq !== drag.last) { drag.last = sq; if ((making.at[sq] || "") !== drag.paint) put(sq, drag.paint); } return; }
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
-      drag.ghost = el("img", { class: "ghost", src: `/staunty/${drag.piece < "a" ? "w" : "b"}${drag.piece.toUpperCase()}.svg`, alt: "" });
+      drag.ghost = el("img", { class: "ghost", src: `/pieces/${root.dataset.pieces}/${drag.piece < "a" ? "w" : "b"}${drag.piece.toUpperCase()}.svg`, alt: "" });
       drag.ghost.style.width = `${board.clientWidth / 8}px`;
       page.append(drag.ghost);
       if (drag.from) board.querySelector(`[data-sq="${drag.from}"] img`)?.classList.add("lifted");
@@ -2017,7 +2159,7 @@ function saveFile(name, blob) {
 }
 /** A piece as a picture. The files give no size of their own, and browsers then guess one and squeeze the piece. */
 async function pieceImage(p) {
-  const text = await (await fetch(`/staunty/${p < "a" ? "w" : "b"}${p.toUpperCase()}.svg`)).text();
+  const text = await (await fetch(`/pieces/${root.dataset.pieces}/${p < "a" ? "w" : "b"}${p.toUpperCase()}.svg`)).text();
   return loadImage(`data:image/svg+xml,${encodeURIComponent(text.replace("<svg ", '<svg width="200" height="200" '))}`);
 }
 const loadImage = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -2042,7 +2184,7 @@ async function boardPicture(board, names) {
   for (const s of board.querySelectorAll(":scope > svg")) { // arrows
     const copy = s.cloneNode(true);
     copy.setAttribute("xmlns", "http://www.w3.org/2000/svg"); copy.setAttribute("width", side); copy.setAttribute("height", side);
-    c.drawImage(await loadImage(`data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`), pad, top, side, side);
+    c.drawImage(await loadImage(`data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(copy).replace(/var\((--[a-z]+)\)/g, (_, n) => color(n) || "transparent"))}`), pad, top, side, side);
   }
   c.strokeStyle = color("--frame"); c.lineWidth = 4; c.strokeRect(pad - 2, top - 2, side + 4, side + 4);
   if (names) {
@@ -2066,12 +2208,12 @@ function gameToShare(g) {
   const id = /lichess\.org\/(?:game\/)?([A-Za-z0-9]{8})/.exec(g.info.Site);
   const link = id ? `https://lichess.org/${id[1]}` : /^https:\/\/www\.chess\.com\/game\/[\w/-]+$/.test(g.info.Link) ? g.info.Link : "";
   const share = (c) => (g.analysis.summary[c].accuracy === null ? "" : ` (${g.analysis.summary[c].accuracy}%)`);
-  return { pgn: g.pgn, notes: `/api/games/${g.id}/pgn`, names: { white: g.white, black: g.black }, link, linkName: "Copy link to the game", file: `${g.white}-${g.black}`,
+  return { pgn: g.pgn, notes: g.plain ? "" : `/api/games/${g.id}/pgn`, names: { white: g.white, black: g.black }, link, linkName: "Copy link to the game", file: `${g.white}-${g.black}`,
     about: [`${g.white}${share("white")} vs ${g.black}${share("black")}, ${g.result}`, [date(g.date), g.info.Opening].filter(Boolean).join(", "), link].filter(Boolean).join("\n") };
 }
 async function shareGame(id) {
   try {
-    const g = await api(`/api/games/${id}`), end = g.analysis.plies.at(-1);
+    const g = await api(`/api/games/${id}`), end = g.analysis.plies.at(-1) || g.analysis.start;
     openShare({ ...gameToShare(g), fen: end.fen, last: end.uci, flip: g.side === "black" });
   } catch (e) { tell(e.message); }
 }
@@ -2272,7 +2414,7 @@ async function loadHistory() {
 function drawPastGames(all, played) {
   const linked = new Set(played.map((p) => p.game_id));
   const rows = [...played.map((p) => ({ day: p.updated.slice(0, 10), time: p.updated.slice(11, 16), side: duo(p) ? "both" : p.color, result: p.result, machine: !duo(p), p, g: all.find((g) => g.id === p.game_id) })),
-    ...all.filter((g) => !linked.has(g.id)).map((g) => ({ day: date(g.date), time: "", side: g.side, result: g.result, machine: g.event === "Game against Stockfish", g }))]
+    ...all.filter((g) => !linked.has(g.id) && !(g.guest && g.side === "both")).map((g) => ({ day: date(g.date), time: "", side: g.side, result: g.result, machine: g.event === "Game against Stockfish", g }))]
     .map((x) => ({ ...x, how: outcome(x.side, x.result) })).filter((x) => !past.who || x.machine === (past.who === "machine"))
     .sort((a, b) => b.day.localeCompare(a.day) || b.time.localeCompare(a.time));
   const n = (how) => rows.filter((x) => x.how === how).length, shown = rows.filter((x) => !past.how || x.how === past.how);
@@ -2291,11 +2433,11 @@ function pastGame({ time, side, result, how, p, g }) {
   return el("article", { class: "past" },
     fen ? el("button", { class: "open", ariaLabel: `Open ${title}`, onclick: open }, el("div", { class: "mini" }, ...squares(fen, { last, flip }))) : el("div", { class: "mini blank" }),
     el("div", { class: "main" }, el("div", { class: "who" }, el("b", {}, title), how ? el("small", { class: how === "open" ? "" : how }, HOW[how]) : null), el("p", { class: "muted" }, facts),
-      el("div", { class: "actions" }, done ? el("button", { onclick: () => openGame(g.id) }, "Review") : null,
+      el("div", { class: "actions" }, g ? el("button", { onclick: () => openGame(g.id) }, done ? "Review" : "Look at the game") : null,
         p && p.result === "*" ? el("button", { onclick: () => openMatch(p) }, "Continue the game") : p ? el("button", { onclick: () => openMatch(p) }, "Replay") : null,
         p && !g ? el("button", { onclick: () => filePast(p) }, "Save and analyse") : null,
-        g && !done ? el("span", { class: "muted" }, { running: "Analysing", waiting: "Waiting", stopped: "Stopped" }[g.status] || "Analysis failed") : null,
-        done || p ? el("button", { onclick: () => (done ? shareGame(g.id) : sharePast(p)) }, "Share") : null,
+        g && !done ? el("span", { class: "muted" }, { running: "Analysing", waiting: "Waiting", stopped: "Not analysed" }[g.status] || "Analysis failed") : null,
+        el("button", { onclick: () => (g ? shareGame(g.id) : sharePast(p)) }, "Share"),
         p ? el("button", { onclick: async () => {
           if (!askFirst("Remove this game from the history?")) return;
           if (match && match.key === p.key) match = null;
@@ -2364,15 +2506,15 @@ let lab = null;
 const labMoves = (n) => (n.parent ? [...labMoves(n.parent), n] : []);
 const labAsk = (start, nodes) => ({ start, moves: nodes.map((n) => n.uci) });
 const addKid = (parent, uci, x) => { const kid = { ...x, uci, parent, kids: [] }; parent.kids.push(kid); parent.next ||= kid; return kid; };
-/** Open a game or a position on the analysis board. at: the move to stand on. back: {label, go}. try: a move to play there at once. */
-async function openLab({ start = "", moves = [], at = moves.length, flip = false, back = null, attempt = "" }) {
+/** Open a game or a position on the analysis board. game: {white, black, result, date, pgn} when it is a played game. at: the move to stand on. back: {label, go}. try: a move to play there at once. */
+async function openLab({ start = "", moves = [], at = moves.length, flip = false, back = null, attempt = "", game: about = null }) {
   let r;
   try { r = await api("/api/play/look", "POST", { start, moves }); } catch (e) { return toast(e.message); }
   const root = { fen: r.root, kids: [] };
   let node = root, here = root;
   r.sans.forEach((x, i) => { node = addKid(node, r.moves[i], x); if (i + 1 === at) here = node; });
   Object.assign(node, { legal: r.legal, did: r.did, over: r.over });
-  lab = { start, root, node: here, flip, back };
+  lab = { start, root, node: here, flip, back, about };
   $("#x-board").glided = null; $("#x-msg").textContent = "";
   show("lab");
   if (attempt) labPlay(attempt);
@@ -2443,7 +2585,7 @@ function drawLabSide() {
   const top = known.lines && known.lines[0], mated = known.over && known.over.text === "Checkmate";
   const e = known.over ? { mate: mated ? 0 : null, cp: 0, win: mated ? (known.fen.split(" ")[1] === "w" ? 0 : 100) : 50 } : top || { cp: 0, mate: null, win: 50 };
   drawEval($("#x-evalbar"), e, lab.flip);
-  const name = (color) => [el("i", { class: `dot ${color}` }), el("strong", {}, color === "white" ? "White" : "Black"), taken(n.fen, start, color)].filter(Boolean);
+  const name = (color) => [el("i", { class: `dot ${color}` }), lab.about ? el("strong", { translate: "no" }, lab.about[color]) : el("strong", {}, color === "white" ? "White" : "Black"), taken(n.fen, start, color)].filter(Boolean);
   $("#x-top").replaceChildren(...name(lab.flip ? "white" : "black"));
   $("#x-bottom").replaceChildren(...name(lab.flip ? "black" : "white"));
 
@@ -2467,7 +2609,10 @@ function drawLabSide() {
   if (lab.back) { $("#x-back span").textContent = tr(lab.back.label); }
   $("#x-drop").disabled = !n.parent; $("#x-line").hidden = !!lab.start || path.length < 2;
 
-  const cards = [];
+  const cards = [], g = lab.about;
+  if (g) cards.push(el("div", { class: "card" }, el("p", { dir: "auto" }, el("b", { translate: "no" }, `${g.white} – ${g.black}`), " ", el("bdi", { class: "muted", dir: "ltr" }, [g.result === "*" ? "" : g.result, date(g.date)].filter(Boolean).join(" · "))),
+    el("div", { class: "actions" }, el("button", { class: "primary with-icon", onclick: (e) => analyseOther(g.pgn, e.currentTarget) }, icon("chart"), tr("Analyse this game"))),
+    el("p", { class: "muted" }, "It is saved with your games, and every move gets its grade and its reason.")));
   if (n.failed) cards.push(el("div", { class: "card" }, el("p", { class: "error" }, n.failed), el("button", { onclick: () => { n.failed = ""; drawLabSide(); labThink(lab); } }, "Try again")));
   if (n.over) cards.push(el("div", { class: "card" }, el("h2", {}, n.over.text)));
   if (!n.parent && !n.over && !n.failed) cards.push(el("div", { class: "card" }, el("h2", {}, withName(whiteMoves ? "White" : "Black", "to move")),
@@ -2502,20 +2647,77 @@ $("#x-edit").onclick = () => openEditor(lab ? lab.node.fen : FIRST, lab && lab.f
 $("#g-setup").onclick = () => openEditor();
 $("#x-play").onclick = () => lab && playFrom(lab.node.fen, lab.node.fen.split(" ")[1] === "w" ? "white" : "black");
 $("#x-drop").onclick = () => {
-  const n = lab.node, up = n.parent;
+  const n = lab && lab.node, up = n && n.parent;
+  if (!up) return; // the board is still opening
   up.kids = up.kids.filter((k) => k !== n);
   if (up.next === n) up.next = up.kids[0];
   labGo(up);
 };
 $("#x-open").onsubmit = async (e) => {
   e.preventDefault();
-  const msg = $("#x-msg");
+  const msg = $("#x-msg"), button = e.submitter, text = $("#x-text").value, before = trail[spot];
+  msg.className = "msg"; msg.textContent = isLink(text) ? tr("Getting the game…") : "";
+  if (button) button.disabled = true;
   try {
-    const r = await api("/api/board", "POST", { text: $("#x-text").value });
-    $("#x-text").value = "";
-    await openLab({ ...r, at: 0 });
+    const r = await api("/api/board", "POST", { text });
+    if ($("#x-text").value === text) $("#x-text").value = "";
+    if (trail[spot] === before) await openLab({ ...r, at: 0 }); // unless you have gone to another page meanwhile
+    else msg.textContent = "";
   } catch (err) { msg.className = "msg error"; msg.textContent = tr(err.message); }
+  if (button) button.disabled = false;
 };
+/** Save a game of other people, analyse it and open its review. */
+async function analyseOther(pgn, button) {
+  const before = trail[spot];
+  if (button) button.disabled = true;
+  try {
+    const r = await api("/api/import", "POST", { pgn, level: $("#level").value, guest: true });
+    if (!r.new) await api("/api/analyse", "POST", { ids: r.ids });
+    loadGames();
+    if (trail[spot] !== before) return;
+    $("#others").close();
+    await openGame(r.ids[0]);
+  } catch (e) { toast(e.message); }
+  if (button) button.disabled = false;
+}
+
+// ---------- games of any player ----------
+const others = { site: "lichess", count: 12, asked: 0 };
+const pickSite = (site) => { others.site = site; $("#o-site").querySelectorAll("button").forEach((b) => { const on = b.dataset.site === site; b.classList.toggle("on", on); b.ariaPressed = String(on); }); };
+pickSite("lichess");
+$("#o-site").onclick = (e) => { const b = e.target.closest("button"); if (b) pickSite(b.dataset.site); };
+document.querySelectorAll("[data-others]").forEach((b) => (b.onclick = () => { $("#others").showModal(); $("#o-name").focus(); }));
+$("#o-close").onclick = () => $("#others").close();
+$("#o-form").onsubmit = (e) => { e.preventDefault(); others.count = 12; findOthers(); };
+$("#o-more").onclick = () => { others.count = Math.min(100, others.count + 24); findOthers(); };
+async function findOthers() {
+  const msg = $("#o-msg"), more = $("#o-more"), source = $("#o-name").value.trim(), turn = ++others.asked, count = others.count;
+  if (/chess\.com\//.test(source)) pickSite("chesscom");
+  else if (/lichess\.org\//.test(source)) pickSite("lichess");
+  if (count === 12) $("#o-list").replaceChildren();
+  msg.className = "msg"; msg.textContent = tr("Getting the games…"); more.hidden = true;
+  try {
+    const r = await api("/api/player", "POST", { site: others.site, source, count });
+    if (turn !== others.asked) return; // another name was typed meanwhile
+    msg.textContent = "";
+    $("#o-list").replaceChildren(...r.games.map((g) => otherCard(g, r.user)));
+    more.hidden = r.games.length < count || count >= 100 || !r.user;
+  } catch (err) { if (turn === others.asked) { msg.className = "msg error"; msg.textContent = tr(err.message); } }
+}
+function otherCard(g, user) {
+  const flip = !!user && g.black.toLowerCase() === user.toLowerCase();
+  const who = (color, i) => el("span", { class: "who" }, el("i", { class: `dot ${color}` }), el("b", { title: g[color], translate: "no", dir: "ltr" }, g[color]), el("small", { class: "muted" }, g.ratings[i]),
+    g.result === (i ? "0-1" : "1-0") ? el("small", { class: "won" }, "won") : null);
+  const pair = [who("white", 0), who("black", 1)];
+  return el("article", { class: "tile" },
+    el("button", { class: "open", title: "Open on the analysis board", ariaLabel: `Look at ${g.white} vs ${g.black}`, onclick: async () => {
+      const r = await api("/api/board", "POST", { text: g.pgn }).catch((e) => toast(e.message));
+      if (r) { $("#others").close(); openLab({ ...r, at: 0, flip }); }
+    } }, el("div", { class: "mini" }, ...squares(g.fen, { last: g.last, flip }))),
+    ...(flip ? pair : pair.reverse()),
+    el("span", { class: "muted" }, [g.speed && tr(g.speed), tr(`${g.moves} ${g.moves === 1 ? "move" : "moves"}`)].filter(Boolean).join(" · "), " · ", el("bdi", { dir: "ltr" }, date(g.date))),
+    el("button", { class: "with-icon", onclick: (e) => analyseOther(g.pgn, e.currentTarget) }, icon("chart"), tr("Analyse")));
+}
 $("#x-line").onsubmit = async (e) => {
   e.preventDefault();
   const msg = $("#x-line-msg");
@@ -2651,6 +2853,156 @@ function trendChart(box, games) {
     el("div", { class: "keys muted" }, el("span", {}, el("i", { class: "point" }), "One game"), smooth.length ? el("span", {}, el("i", { class: "average" }), "Average of the last five") : null));
 }
 
+// ---------- Learn: the way in, and everything learned so far ----------
+const LEARN = ["learn", "openings", "traps", "middle", "endgames"]; // the pages of Learn; all others belong to Practice
+const areaOf = (r) => (r && !r.chain && !r.today && LEARN.includes(r.ask.kind) ? "learn" : "practice");
+const keptRun = {}; // what was open last in each of the two
+let coming = null; // the queue that the next page belongs to
+/** Learn and Practice share one page with one board; this shows which of them is open. */
+function markArea() {
+  const area = areaOf(run);
+  if (run) keptRun[area] = run;
+  if (shown() === "puzzles") document.querySelectorAll('.rail [data-view="learn"], .rail [data-view="puzzles"]').forEach((b) => b.classList.toggle("on", (b.dataset.view === "learn") === (area === "learn")));
+  $("#t-title").textContent = tr(area === "learn" ? "Learning" : "Practice");
+}
+/** The two buttons in the main menu. The first click brings back what was open there, a second one its start page. */
+function openArea(area) {
+  const home = area === "learn" ? learnPage : todayPage, was = shown() === "puzzles" && areaOf(run) === area ? null : keptRun[area];
+  if (!was) home(); else resume(was);
+  show("puzzles");
+}
+function resume(old) {
+  visit();
+  clearInterval(rushTimer);
+  run = old;
+  const idle = !old.busy && !old.demo;
+  if (old.items.length) { wakeUp(old); drawPractice(); }
+  else if (idle && old.drill === "idea" && old.L) drawIdea(old);
+  else if (idle && old.drill === "ending" && old.at) drawEnd(old);
+  else if (idle && old.drill && old.drill.steps) drawLine(old);
+  else if (old.again) { coming = old.chain; old.again(); } else startPractice(old.ask);
+}
+const PART_OF = { opening: { icon: "file", name: "Openings", about: "Good first moves, and short lines to know by heart." }, traps: { icon: "bolt", name: "Traps", about: "Win quickly when your opponent slips, and do not fall in yourself." },
+  middle: { icon: "swords", name: "Middlegame", about: "Tactics first, then plans." }, ending: { icon: "king", name: "Endgames", about: "Win what is won and hold what can be held." } };
+const openPart = { opening: () => openingsPage(), traps: () => trapsPage(), middle: () => middlePage(), ending: () => endgamesPage() };
+const KIND_OF = { opening: "openings", traps: "traps", middle: "middle", ending: "endgames" };
+function drawLearnMenu(o) {
+  $("#t-level").textContent = tr(o.learned ? `${o.learned} ${o.learned === 1 ? "thing" : "things"} learned so far` : "Pick a lesson to begin.");
+  const on = (kind) => (run && run.ask.kind === kind ? "on" : ""), n = (p) => el("span", {}, `${p.bars.reduce((s, b) => s + b.done, 0)} / ${p.bars.reduce((s, b) => s + b.all, 0)}`);
+  $("#t-menu").replaceChildren(el("button", { class: on("learn"), onclick: learnPage }, "Overview"),
+    ...o.parts.map((p) => el("button", { class: on(KIND_OF[p.id]), onclick: openPart[p.id] }, PART_OF[p.id].name, n(p))),
+    el("div", { class: "aside" }, el("h3", {}, "Then practise"), el("p", { class: "muted" }, "What you learn here comes back in Practice after a day, then after 3, 7, 21 and 60 days."),
+      el("button", { class: "wide", disabled: !o.learned, onclick: learnedPage }, "What you learned", el("span", {}, o.due ? tr(`${o.due} due`) : ""))));
+}
+const meter = (b) => { const i = el("i"); i.style.width = `${b.all ? (100 * b.done) / b.all : 0}%`; return el("div", { class: "meter" }, el("div", { class: "track" }, i), el("span", { class: "muted" }, `${b.done} of ${b.all} ${b.of}`)); };
+const following = (x) => (x.kind === "trap" ? trapPage(x.id) : ideaPage(x.part, x.id));
+async function learnPage() {
+  const me = sidePage("learn", learnPage);
+  let o;
+  try { o = await api("/api/learn"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  $("#t-side").replaceChildren(el("div", { class: "shelf home" }, chalk("", teacherSays("home")), el("h2", {}, o.learned ? "Go on learning" : "Start here"), el("p", {}, "The next step in each part. You see an idea on the board, answer a few questions, and practise it later."),
+    el("div", { class: "nexts" }, ...o.next.map((x) => el("button", { class: "step", onclick: () => following(x) }, el("div", { class: "mini" }, ...squares(x.fen, { last: x.last, flip: x.color === "black" })),
+      el("span", { class: "main" }, el("small", {}, PART_OF[x.part].name), el("b", {}, x.name), el("span", { class: "muted" }, fig(x.about)))))),
+    o.next.length ? null : el("p", { class: "answer good" }, "You have been through every lesson. Keep them fresh in Practice."),
+    el("section", { class: "block" }, el("div", { class: "block-head" }, el("div", {}, el("h2", {}, "Do not fall into it"), el("p", { class: "muted" }, "Your opponent has set a trap and it is your move. Would you see it?")), meter({ ...o.guarded, of: "traps avoided" })),
+      el("div", { class: "nexts pairs" }, ...o.guards.map((x) => el("button", { class: "step", onclick: () => guardPage(x.id) }, el("div", { class: "mini" }, ...squares(x.fen, { last: x.last, flip: x.color === "black" })),
+        el("span", { class: "main" }, el("small", { class: "sided" }, el("i", { class: `dot ${x.color}` }), tr(x.color === "white" ? "You play White" : "You play Black")), el("b", {}, x.name), el("span", { class: "muted" }, "What do you play here?"))))),
+      el("div", { class: "actions" }, el("button", { onclick: () => { trapSide = "guard"; trapsPage(); } }, "All traps to avoid"))),
+    el("h2", {}, "All parts"), el("div", { class: "zones" }, ...o.parts.map((p) => el("button", { class: "zone", onclick: openPart[p.id] }, el("b", { class: "titled" }, icon(PART_OF[p.id].icon), tr(PART_OF[p.id].name)), el("span", { class: "muted" }, PART_OF[p.id].about), ...p.bars.map(meter)))),
+    el("div", { class: "card handover" }, el("div", { class: "main" }, el("h3", {}, "Practise what you learned"), el("p", {}, o.due ? `${o.due} ${o.due === 1 ? "thing is" : "things are"} due today.` : o.learned ? "Nothing is due today. You can still practise ahead." : "Finish a lesson and it waits for you in Practice.")),
+      o.learned ? el("button", { class: "primary", onclick: learnedPage }, "To practice") : null)));
+}
+
+// Everything learned, to be asked again: due ones first, or any you like.
+let pickPart = "";
+async function learnedPage() {
+  const me = sidePage("learned", learnedPage);
+  let all;
+  try { all = (await api("/api/learned")).items; } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  if (!all.some((x) => x.part === pickPart)) pickPart = "";
+  const list = all.filter((x) => !pickPart || x.part === pickPart), due = list.filter((x) => x.now).slice(0, 15), mix = [...list].sort(() => Math.random() - 0.5).slice(0, 10);
+  const tab = (part, name) => el("button", { class: pickPart === part ? "on" : "", onclick: () => { pickPart = part; learnedPage(); } }, name);
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "What you learned"),
+    ...(all.length ? [el("p", {}, "Lessons, opening lines, traps and endgames, asked from memory. A right answer lets it rest longer, a miss brings it back tomorrow."),
+      el("div", { class: "segments", role: "group", ariaLabel: "Part" }, tab("", "All"), ...Object.keys(PART_OF).filter((p) => all.some((x) => x.part === p)).map((p) => tab(p, PART_OF[p].name))),
+      el("div", { class: "actions" }, due.length ? el("button", { class: "primary", onclick: () => playQueue(due) }, `Practise ${due.length} due`) : null,
+        el("button", { class: due.length ? "" : "primary", onclick: () => playQueue(mix) }, list.length > 1 ? "Mix them" : "Practise")),
+      el("div", { class: "tiles" }, ...list.map((x) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: tr("Practise {*}").replace("{*}", tr(x.name)), onclick: () => playQueue([x]) },
+        el("div", { class: "mini" }, ...squares(x.fen, { last: x.last, flip: x.color === "black" }))), el("b", { title: x.name }, x.name), el("span", { class: "muted" }, x.of), el("small", { class: x.box ? "won" : "" }, restState(x)))))]
+      : [el("div", { class: "card" }, el("p", {}, "Nothing here yet. Finish a lesson, a line or a trap, and you can practise it here."), el("button", { class: "primary", onclick: () => openArea("learn") }, "Go to Learning"))])));
+}
+const restState = (x) => (x.now ? "Due today" : x.box ? tr("Again on {*}").replace("{*}", date(x.due)) : "Comes back tomorrow");
+/** Practise several learned things one after another, whatever kind they are. */
+function playQueue(list) { stepQueue({ list, i: 0 }); }
+async function stepQueue(q) {
+  const x = q.list[q.i];
+  if (!x) return learnedPage();
+  const [kind, ...rest] = x.key.split("/"), here = run;
+  let topic;
+  if (kind === "end") try { topic = (await api("/api/endgames")).topics.find((t) => t.id === rest[0]); } catch (e) { return tell(e.message); }
+  if (run !== here) return; // you have opened something else meanwhile
+  coming = q;
+  $("#t-side").replaceChildren(); // the old buttons must not be clicked while the next one loads
+  if (kind === "idea") ideaPage(rest[0], rest[1], true); else if (kind === "guard") guardPage(rest[0]); else if (kind === "end") startEnding(topic); else startLines([x.key]);
+  show("puzzles");
+}
+/** The button at the end of one of them. */
+function queueNext(me) {
+  if (!me.chain) return null;
+  const { list, i } = me.chain, more = i + 1 < list.length;
+  return el("button", { class: "primary", onclick: () => stepQueue({ list, i: i + 1 }) }, more ? "Next" : "Finish");
+}
+const queueNote = (me) => (me.chain && me.chain.list.length > 1 ? el("span", { class: "chip" }, `${me.chain.i + 1} of ${me.chain.list.length}`) : null);
+const queueOut = () => el("button", { onclick: learnedPage }, "Back to what you learned");
+
+// ---------- traps ----------
+let trapSide = "spring"; // which half of the traps the list shows: setting them or avoiding them
+async function trapsPage() {
+  const me = sidePage("traps", trapsPage);
+  let list;
+  try { list = (await api("/api/traps")).traps; } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  const known = list.filter((t) => t.spring.tries || t.guard.tries), due = list.filter((t) => t.due);
+  const avoid = trapSide === "guard", tile = (t) => { const r = t[trapSide], at = avoid ? t.guard : t; return el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: tr("Open {*}").replace("{*}", t.name), title: avoid ? "" : t.how, onclick: () => { (avoid ? guardPage : trapPage)(t.id); $("#puzzles .work").scrollTop = 0; } },
+    el("div", { class: "mini" }, ...squares(at.fen, { last: at.last, flip: at.color === "black" }))), el("b", { title: t.name }, t.name), el("span", { class: "muted" }, t.level), r.tries ? el("small", { class: r.box ? "won" : "" }, lineState(r)) : null); };
+  const group = (color, title) => [el("h3", { class: "sided" }, el("i", { class: `dot ${color}` }), tr(title)), el("div", { class: "tiles" }, ...list.filter((t) => (avoid ? t.guard : t).color === color).map(tile))];
+  const half = (side, name) => el("button", { class: trapSide === side ? "on" : "", onclick: () => { trapSide = side; trapsPage(); } }, name);
+  const asked = (ts) => playQueue(ts.flatMap((t) => [["trap", t.spring], ["guard", t.guard]].filter(([, r]) => r.tries && (ts === known || r.due <= localDay())).map(([k]) => ({ key: `${k}/${t.id}` }))));
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Traps"), chalkAs("sly", "", teacherSays("traps")), el("div", { class: "segments", role: "group", ariaLabel: "Traps" }, half("spring", "Set the trap"), half("guard", "Do not fall into it")),
+    el("p", {}, avoid ? "Now you are the one who is being tricked. Find the move that keeps you safe." : "You set the trap. Learn the moves and play them from memory."),
+    known.length ? el("div", { class: "actions" }, due.length ? el("button", { class: "primary", onclick: () => asked(due) }, "Practise what is due") : null, el("button", { onclick: () => asked(known) }, "Practise all I know")) : null,
+    ...group("white", "You play White"), ...group("black", "You play Black")));
+}
+async function trapPage(id) {
+  const me = sidePage("traps", () => trapPage(id), `trap:${id}`);
+  let t;
+  try { t = (await api("/api/traps")).traps.find((x) => x.id === id); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me || !t) return;
+  const flip = t.color === "black", half = (title, text, r, label, go) => el("div", { class: "half" }, el("div", { class: "main" }, el("h3", {}, title), el("p", {}, fig(text)), r.tries ? el("small", { class: r.box ? "won" : "" }, lineState(r)) : null), el("button", { class: "primary", onclick: go }, label));
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("button", { class: "back", onclick: () => toList("traps", trapsPage) }, "Back to the traps"),
+    el("div", { class: "card opening" }, el("div", { class: "mini" }, ...squares(t.fen, { last: t.last, flip })), el("div", { class: "main" }, el("h2", {}, t.name),
+      el("div", { class: "chips" }, el("span", { class: "chip" }, el("i", { class: `dot ${t.color}` }), tr(flip ? "You play Black" : "You play White")), el("span", { class: "chip" }, t.level)),
+      el("p", { dir: "ltr", class: "sans" }, numbered(t.san)),
+      el("p", { class: t.sound ? "muted" : "verdict" }, t.sound ? "Sound: these are good moves even if your opponent sees the trap." : "Risky: if your opponent sees the trap, you stand worse. Best in quick games."),
+      el("div", { class: "actions" }, el("button", { onclick: () => playLine(t.moves.slice(0, t.bad - 1), t.color) }, "Play it against Stockfish"),
+        el("button", { onclick: () => openLab({ moves: t.moves, at: t.bad, flip, back: { label: "Back to the traps", go: () => { trapPage(id); show("puzzles"); } } }) }, "Open on the analysis board")))),
+    el("div", { class: "halves" }, half("Set the trap", t.how, t.spring, t.spring.tries ? "Practise" : "Learn", () => startLines([`trap/${id}`], { trap: id })),
+      half("Do not fall into it", t.avoid, t.guard, "Practise", () => guardPage(id))), ownGames("trap", id, "Did you or your opponents ever fall into it?")));
+}
+/** One question from the other side of the board: find something better than walking into the trap. */
+async function guardPage(id) {
+  const me = sidePage("traps", () => guardPage(id), `guard:${id}`);
+  let g;
+  try { g = await api("/api/traps/guard", "POST", { id }); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
+  if (run !== me) return;
+  const L = { name: g.name, slip: "", steps: [], quiz: g.quiz.map((q) => ({ ...q, task: "Now you are on the other side. Find a move that does not fall into the trap." })), themes: [], remember: g.avoid, about: "", next: g.next };
+  Object.assign(me, { drill: "idea", L, part: "traps", id, missed: 0, marks: {}, sel: "", promo: null, last: "", won: [null], save: (right) => api("/api/openings/result", "POST", { key: `guard/${id}`, right }) });
+  $("#t-board").glided = null; $("#puzzles .work").scrollTop = 0;
+  ideaGo(me, 0);
+}
+
 // ---------- openings ----------
 let books = null; // what the server says about all openings
 async function openingsPage(id) {
@@ -2668,10 +3020,10 @@ function drawOpenings() {
     el("span", { class: "muted" }, `${o.lines.filter((x) => x.box).length} of ${o.lines.length} lines learned`), o.games ? el("span", { class: "muted" }, `In ${o.games} of your games`) : null);
   const group = (title, list) => (list.length ? [el("h3", {}, title), el("div", { class: "tiles" }, ...list.sort((a, b) => b.games - a.games).map(tile))] : []);
   const yours = openings.filter((o) => o.chosen), rest = openings.filter((o) => !o.chosen);
-  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Openings"), courseTabs("courses"),
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Openings"), courseTabs("courses"), chalk("", teacherSays("opening")),
     el("p", {}, "Learn a few short lines by playing them. Two or three openings are enough to begin with."),
     due.length ? el("button", { class: "primary", onclick: () => startLines(due) }, `Repeat ${due.length} due ${due.length === 1 ? "line" : "lines"}`) : null,
-    ...ideaShelf("opening", books.ideas), ...group("Your openings", yours), ...group("With White", rest.filter((o) => o.color === "white")), ...group("With Black", rest.filter((o) => o.color === "black")),
+    ...ideaShelf("opening", books.ideas), block("Openings, move by move", "Pick one and learn its lines by playing them.", null, ...group("Your openings", yours), ...group("With White", rest.filter((o) => o.color === "white")), ...group("With Black", rest.filter((o) => o.color === "black"))),
     yours.length ? leftBox(left) : null));
 }
 /** Where your games left the lines of the openings you chose. */
@@ -2691,6 +3043,7 @@ function drawOpening(o) {
         o.base && o.base.length ? el("button", { onclick: () => playLine(o.base, o.color) }, "Play it against Stockfish") : null,
         o.own ? null : el("button", { onclick: async () => { await api("/api/openings/choose", "POST", { id: o.id, on: !o.chosen }).catch((e) => tell(e.message)); again(); } }, o.chosen ? "Remove from my openings" : "Add to my openings")))),
     o.plan && o.plan.length ? el("div", { class: "card" }, el("h3", {}, "After the opening"), el("ul", {}, ...o.plan.map((t) => el("li", {}, fig(t))))) : null,
+    ownGames("opening", o.id, "How often you played it, how it went, and where the games left the lines."),
     el("div", { class: "card" }, el("h3", {}, "Lines"), ...o.lines.map((x) => el("div", { class: "other" }, el("span", {}, el("b", {}, x.name), " ", el("small", { class: x.box ? "won" : "" }, lineState(x))),
       el("div", { class: "actions" }, el("button", { onclick: () => startLines([x.key], o.id) }, x.tries ? "Practise" : "Learn"),
         el("button", { onclick: async () => { try { const d = await api("/api/openings/line", "POST", { key: x.key }); openLab({ moves: d.steps.map((s) => s.uci), at: 0, flip: o.color === "black", back: { label: "Back to the openings", go: () => { openingsPage(o.id); show("puzzles"); } } }); } catch (e) { tell(e.message); } } }, "Open on the analysis board"),
@@ -2698,12 +3051,12 @@ function drawOpening(o) {
 }
 /** Play through lines one after another. A new line is shown first, then asked from memory. */
 function startLines(keys, from) {
-  const me = sidePage("openings", () => startLines(keys, from), "lines");
+  const me = sidePage(from && from.trap ? "traps" : "openings", () => startLines(keys, from), "lines");
   Object.assign(me, { drill: "lines", queue: keys, at: -1, from, right: 0 });
   show("puzzles");
   nextLine(me);
 }
-const leaveLines = (me) => (me.from && me.from.library ? libraryPage(me.from.library) : openingsPage(me.from));
+const leaveLines = (me) => (me.from && me.from.trap ? trapPage(me.from.trap) : me.from && me.from.library ? libraryPage(me.from.library) : openingsPage(me.from));
 async function nextLine(me) {
   me.at += 1;
   if (me.at >= me.queue.length) return leaveLines(me);
@@ -2715,7 +3068,8 @@ async function nextLine(me) {
 }
 function beginLine(me) {
   const s = me.drill.steps;
-  Object.assign(me, { n: 0, turn: {}, misses: 0, missed: 0, note: null, marks: {}, sel: "", promo: null, ended: false, fen: s[0].before, last: "" });
+  me.word = teacherSays(me.learn ? "watch" : "memory");
+  Object.assign(me, { n: 0, turn: {}, misses: 0, missed: 0, note: null, marks: {}, sel: "", promo: null, ended: false, look: null, fen: s[0].before, last: "" });
   lineOn(me);
 }
 /** Let the other side play, up to your next move or the end of the line. */
@@ -2753,23 +3107,33 @@ function lineMove(me, uci) {
 function drawLine(me) {
   const d = me.drill, white = d.color === "white", s = d.steps[me.n];
   $("#t-left").hidden = false; $("#t-time").hidden = true;
-  drawPlayable($("#t-board"), me, { flip: !white, white, legal: s && s.mine ? s.legal : [], idle: me.busy || me.ended, move: (uci) => lineMove(me, uci) });
+  // The arrows go back through the moves so far. While you learn a line, the one to the right also plays the next move.
+  const seen = lookBack(me, [{ fen: d.steps[0].before, last: "" }, ...d.steps.slice(0, me.n).map((x) => ({ fen: x.fen, last: x.uci }))], d.steps.length, () => drawLine(me), me.learn && s && s.mine && !me.busy ? () => lineMove(me, s.uci) : null);
+  drawPlayable($("#t-board"), seen || me, { flip: !white, white, legal: !seen && s && s.mine ? s.legal : [], idle: !!seen || me.busy || me.ended, move: (uci) => lineMove(me, uci) });
   $("#t-turn").replaceChildren(el("i", { class: `dot ${d.color}` }), el("strong", {}, `You play ${white ? "White" : "Black"}`));
   $("#t-dots").replaceChildren(...(me.queue.length > 1 ? me.queue.map((_, i) => el("i", { class: i < me.at ? "yes" : i === me.at ? "now" : "" })) : []));
   const done = d.steps.slice(0, me.n).map((x) => ({ ...x, num: x.color === "white" ? `${x.number}.` : "" })), more = me.at + 1 < me.queue.length;
-  const task = me.ended ? (me.learn ? "Now from memory" : me.missed ? "This line comes back tomorrow" : "Line learned") : me.learn ? "Learn the line" : "Play it from memory";
-  const go = me.ended && el("button", { class: "primary", onclick: () => { if (me.learn) { me.learn = false; beginLine(me); } else nextLine(me); } }, me.learn ? "Ask me" : more ? "Next line" : "Finish");
-  $("#t-side").replaceChildren(el("div", { class: `card ${me.ended && !me.learn ? (me.missed ? "mistake" : "better") : ""}` },
-    el("p", { class: "muted" }, `${tr(d.opening)} · ${tr(d.name)}`), el("h2", {}, task),
-    me.learn && s && s.mine && !me.busy ? el("p", {}, fig(`Play ${s.san}.`), " ", fig(s.text)) : null,
+  const task = me.ended ? (me.learn ? "Now from memory" : me.missed ? (d.trap ? "This trap comes back tomorrow" : "This line comes back tomorrow") : d.trap ? "Trap learned" : "Line learned") : me.learn ? (d.trap ? "Learn the trap" : "Learn the line") : "Play it from memory";
+  const trap = d.trap, go = me.ended && (!me.learn && !more && queueNext(me) || el("button", { class: "primary", onclick: () => { if (me.learn) { me.learn = false; beginLine(me); } else nextLine(me); } }, me.learn ? "Ask me" : more ? "Next line" : "Finish"));
+  const slip = trap && me.n === trap.bad && !me.ended && d.steps[me.n - 1];
+  if (me.ended && !me.learn && !me.verdict) me.verdict = teacherSays(me.missed ? "again" : "passed");
+  if (!me.ended) me.verdict = "";
+  const past = seen && me.look ? d.steps[me.look - 1] : null;
+  const said = past ? [el("p", {}, el("b", { dir: "ltr" }, fig(`${past.number}${past.color === "white" ? "." : "…"} ${past.san}`)), " ", ...inHerVoice(() => fig(past.text || "")))] : me.learn && s && s.mine && !me.busy ? [inHerVoice(() => `${tr(`Play ${s.san}.`)} ${tr(s.text || "")}`)] : [];
+  const mood = past ? "" : me.ended ? (me.learn ? "" : me.missed ? "" : "proud") : me.note && me.note.bad ? "oops" : me.learn ? (d.trap ? "sly" : "") : "think";
+  $("#t-side").replaceChildren(chalkAs(mood, "", past ? "" : me.verdict || (me.n < 2 || !said.length ? me.word : ""), ...said), el("div", { class: `card ${me.ended && !me.learn ? (me.missed ? "mistake" : "better") : ""}` },
+    el("p", { class: "muted" }, `${tr(d.opening)} · ${tr(d.name)}`, " ", queueNote(me)), el("h2", {}, task),
+    slip ? el("p", { class: "answer" }, fig(`${slip.san} falls into the trap.`)) : null,
     me.note && !(me.learn && !me.note.bad) && !me.ended ? el("p", { class: `answer ${me.note.bad ? "bad" : ""}` }, fig(me.note.text)) : null,
     el("div", { class: "actions" }, go || null,
       me.ended && !me.learn ? el("button", { onclick: () => beginLine(me) }, "Try again") : null,
       !me.ended && me.learn ? el("button", { onclick: () => { me.learn = false; beginLine(me); } }, "I know it, ask me") : null,
-      !me.ended && !me.learn ? el("button", { disabled: me.busy, onclick: () => { me.missed += 1; me.marks = pointTo(s.uci); me.note = { text: `The line plays ${s.san}.` }; drawLine(me); } }, "Show the move") : null,
-      me.ended && !me.learn ? el("button", { onclick: () => playLine(d.steps.map((x) => x.uci), d.color) }, "Play on against Stockfish") : null,
-      el("button", { onclick: () => toList(me.from && me.from.library ? `library:${me.from.library}` : me.from ? `openings:${me.from}` : "openings", () => leaveLines(me)) }, "Back to the openings"))),
+      !me.ended && !me.learn ? el("button", { disabled: me.busy, onclick: () => { me.missed += 1; me.look = null; me.marks = pointTo(s.uci); me.note = { text: `The line plays ${s.san}.` }; drawLine(me); } }, "Show the move") : null,
+      me.ended && !me.learn && !d.steps.at(-1).san.endsWith("#") ? el("button", { onclick: () => playLine(d.steps.map((x) => x.uci), d.color) }, "Play on against Stockfish") : null,
+      me.ended && !me.learn && trap && !me.chain ? el("button", { onclick: () => guardPage(trap.id) }, "Now avoid it yourself") : null,
+      me.chain ? queueOut() : trap ? el("button", { onclick: () => toList(`trap:${trap.id}`, () => trapPage(trap.id)) }, "Back to the trap") : el("button", { onclick: () => toList(me.from && me.from.library ? `library:${me.from.library}` : me.from ? `openings:${me.from}` : "openings", () => leaveLines(me)) }, "Back to the openings"))),
     d.named < d.steps.length && me.n > d.named ? el("p", { class: "muted" }, "The named opening ends earlier. After it come the moves strong players choose most often.") : "",
+    trap && (me.learn || me.ended) ? el("div", { class: "card" }, el("h3", {}, "How it works"), el("p", {}, fig(trap.how))) : "",
     done.length ? el("div", { class: "card line" }, el("h3", {}, "The line so far"), stepList(done)) : "");
   if (go) go.focus({ preventScroll: true });
 }
@@ -2808,6 +3172,7 @@ function drawFamily(r) {
       el("p", { class: "muted" }, `${mine.filter((x) => x[side].box).length} of ${mine.length} lines learned`),
       el("div", { class: "actions" }, fresh.length ? el("button", { class: "primary", onclick: () => startLines(fresh.map((x) => x[side].key), { library: r.name }) }, fresh.length === 1 ? "Learn the next line" : `Learn the next ${fresh.length} lines`) : null,
         el("button", { onclick: () => playLine(top.moves.split(","), side) }, "Play it against Stockfish")))),
+    ownGames("family", r.name, "How often you played it and how it went."),
     el("div", { class: "card" }, el("h3", {}, "Lines"), ...r.lines.map((x) => { const s = x[side]; return el("div", { class: "other" },
       el("div", { class: "main" }, el("p", {}, el("b", {}, x.name || "Main line"), " ", s ? el("small", { class: s.box ? "won" : "" }, lineState(s)) : null), el("p", { class: "muted sans", dir: "ltr" }, numbered(x.san))),
       el("div", { class: "actions" }, s ? el("button", { onclick: () => startLines([s.key], { library: r.name }) }, s.tries ? "Practise" : "Learn") : null,
@@ -2851,54 +3216,76 @@ function peopleCard(n) {
     p.moves.length ? el("p", { class: "muted" }, `${p.games} games. Bars: White wins, draws, Black wins.`) : null);
 }
 
+// ---------- the arrows under the board, in everything you learn ----------
+/** What the two arrows do now. They work from the keyboard as well. */
+function walkBar(text, prev, next) {
+  const bar = $("#t-walk"), [back, on] = bar.querySelectorAll("button");
+  run.walk = [prev || null, next || null];
+  bar.hidden = false; bar.querySelector("span").textContent = text;
+  back.disabled = !prev; on.disabled = !next;
+}
+$("#t-walk").onclick = (e) => { const b = e.target.closest("button"); if (b && run && run.walk) (run.walk[b === b.parentElement.firstElementChild ? 0 : 1] || (() => {}))(); };
+/** Lets the arrows go back through the positions so far; `me.look` is the one looked at. -> that position, or null at the newest one */
+function lookBack(me, spots, all, redraw, onward) {
+  const end = spots.length - 1, at = me.look === null || me.look === undefined || me.look >= end ? end : me.look, go = (i) => () => { me.look = i >= end ? null : i; redraw(); };
+  walkBar(`${at} / ${all}`, at > 0 && go(at - 1), at < end ? go(at + 1) : onward);
+  return at < end ? { ...spots[at], marks: {}, sel: "", promo: null } : null;
+}
+
 // ---------- lessons for the opening, the middlegame and the endgame ----------
 const PARTS = { opening: { kind: "openings", phase: "Opening", back: "Back to the openings", open: () => openingsPage() }, middle: { kind: "middle", phase: "Middlegame", back: "Back to the middlegame", open: () => middlePage() },
+  traps: { kind: "traps", back: "Back to the traps", open: () => trapsPage() },
   ending: { kind: "endgames", phase: "Endgame", back: "Back to the endgames", open: () => endgamesPage() } };
 /** The lessons of one part as tiles, and your own mistakes from that part. */
+/** One clearly separate part of a page: its name, what it is, and what belongs to it. */
+const block = (name, about, side, ...kids) => el("section", { class: "block" }, el("div", { class: "block-head" }, el("div", {}, el("h2", {}, name), el("p", { class: "muted" }, about)), side || null), ...kids);
 function ideaShelf(part, { lessons, own }) {
   const learned = lessons.filter((x) => x.box).length, due = lessons.filter((x) => x.tries && x.due <= localDay());
-  return [el("div", { class: "card-head" }, el("h3", {}, part === "middle" ? "Lessons" : "Learn the ideas"), el("span", { class: "muted" }, `${learned} of ${lessons.length} lessons learned`)),
-    due.length || own ? el("div", { class: "actions" }, due.length ? el("button", { class: "primary", onclick: () => ideaPage(part, due[0].id, true) }, `Repeat ${due.length} due ${due.length === 1 ? "lesson" : "lessons"}`) : null,
-      own ? el("button", { onclick: () => startPractice({ kind: "part", theme: PARTS[part].phase }) }, `My own mistakes here (${own})`) : null) : null,
-    el("div", { class: "tiles" }, ...lessons.map((x) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: tr("Open {*}").replace("{*}", x.name), title: x.about, onclick: () => ideaPage(part, x.id) },
-      el("div", { class: "mini" }, ...squares(x.fen, { last: x.last, flip: x.color === "black" }))), el("b", { title: x.name }, x.name), el("span", { class: "muted" }, x.level), x.tries ? el("small", { class: x.box ? "won" : "" }, lineState(x)) : null)))];
+  return [own ? el("section", { class: "block own-bank" }, el("span", { class: "sign" }, icon("mark")), el("div", { class: "main" }, el("h2", {}, "From your own games"), el("p", { class: "muted" }, own === 1 ? "1 position where you went wrong in this part of the game. Find the better move." : `${own} positions where you went wrong in this part of the game. Find the better move.`)),
+    el("button", { class: "primary", onclick: () => startPractice({ kind: "part", theme: PARTS[part].phase }) }, "Practise my mistakes")) : null,
+    block("Lessons", "The same for everybody: the teacher shows you an idea and asks you about it.", el("span", { class: "muted" }, `${learned} of ${lessons.length} lessons learned`),
+      due.length ? el("div", { class: "actions" }, el("button", { class: "primary", onclick: () => ideaPage(part, due[0].id, true) }, `Repeat ${due.length} due ${due.length === 1 ? "lesson" : "lessons"}`)) : null,
+      el("div", { class: "tiles" }, ...lessons.map((x) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: tr("Open {*}").replace("{*}", x.name), title: x.about, onclick: () => ideaPage(part, x.id) },
+      el("div", { class: "mini" }, ...squares(x.fen, { last: x.last, flip: x.color === "black" }))), el("b", { title: x.name }, x.name), el("span", { class: "muted" }, x.level), x.tries ? el("small", { class: x.box ? "won" : "" }, lineState(x)) : null))))];
 }
 async function middlePage() {
   const me = sidePage("middle", middlePage);
   let r;
   try { r = await api("/api/ideas/middle"); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
   if (run !== me) return;
-  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Middlegame"), el("p", {}, "First tactics, then plans. Each lesson shows an idea on the board, asks you about it, and comes back after a few days."), ...ideaShelf("middle", r)));
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Middlegame"), chalk("", teacherSays("middle")), el("p", {}, "First tactics, then plans. Each lesson shows an idea on the board, asks you about it, and comes back after a few days."), ...ideaShelf("middle", r)));
 }
 /** A lesson: steps to look at, then questions to answer on the board. */
 async function ideaPage(part, id, ask, today) {
   const me = sidePage(PARTS[part].kind, () => ideaPage(part, id, false, today), `idea:${part}:${id}`);
+  if (today) { me.today = true; markArea(); refreshMenu(); } // it belongs to today's practice
   let L;
   try { L = await api("/api/ideas/lesson", "POST", { part, id }); } catch (e) { return $("#t-side").replaceChildren(el("p", { class: "error" }, e.message)); }
   if (run !== me) return;
-  Object.assign(me, { drill: "idea", L, part, id, today, missed: 0, marks: {}, sel: "", promo: null, last: "", stop: (d) => ideaGo(me, me.k + d) });
+  Object.assign(me, { drill: "idea", L, part, id, today, missed: 0, marks: {}, sel: "", promo: null, last: "", won: L.quiz.map(() => null) });
   $("#t-board").glided = null; $("#puzzles .work").scrollTop = 0;
   ideaGo(me, ask ? L.steps.length : 0);
 }
 /** Go to a step or a question. A step just after the one before it is played out; others are shown at once. */
-async function ideaGo(me, k) {
+async function ideaGo(me, k, atOnce) {
   const { steps, quiz } = me.L, before = me.k, mark = (me.turn = {}), here = () => run === me && me.turn === mark;
   if (k < 0 || k > steps.length + quiz.length) return;
-  Object.assign(me, { k, busy: false, solved: false, misses: 0, marks: {}, sel: "", promo: null, note: null, arrows: [] });
+  Object.assign(me, { k, busy: false, solved: false, misses: 0, shown: false, word: "", marks: {}, sel: "", promo: null, note: null, look: null, arrows: [] });
   const s = steps[k], q = quiz[k - steps.length];
   if (!s && !q) {
-    api("/api/ideas/result", "POST", { part: me.part, id: me.id, right: !me.missed }).then(refreshMenu).catch((e) => tell(e.message));
+    me.word = teacherSays(me.missed ? "again" : "passed");
+    (me.save ? me.save(!me.missed) : api("/api/ideas/result", "POST", { part: me.part, id: me.id, right: !me.missed })).then(refreshMenu).catch((e) => tell(e.message));
     return drawIdea(me);
   }
   if (q) {
-    if (k === steps.length) me.missed = 0;
-    Object.assign(me, { fen: q.fen, last: q.last });
+    if (k === steps.length) { me.missed = 0; me.won = quiz.map(() => null); }
+    Object.assign(me, { fen: q.fen, last: q.last, word: q.wrong ? "" : teacherSays("ask") });
     $("#t-board").glided = null;
     return drawIdea(me);
   }
   Object.assign(me, { fen: s.fen, last: s.last });
   if (s.new) $("#t-board").glided = null;
-  if (before !== undefined && k < before && s.moves.length) Object.assign(me, { fen: s.moves.at(-1).fen, last: s.moves.at(-1).uci });
+  if ((atOnce || before !== undefined && k < before) && s.moves.length) Object.assign(me, { fen: s.moves.at(-1).fen, last: s.moves.at(-1).uci });
   else for (const m of s.moves) {
     me.busy = true; drawIdea(me);
     await settled($("#t-board")); await wait(s.new && m === s.moves[0] ? 900 : 450);
@@ -2914,8 +3301,11 @@ async function ideaMove(me, uci) {
   if (!fen) {
     me.missed += 1; me.misses += 1;
     me.marks = me.misses > 1 ? { [Object.keys(q.right)[0].slice(0, 2)]: "hint" } : { [uci.slice(0, 2)]: "wrong", [uci.slice(2, 4)]: "wrong" };
-    me.note = { bad: true, text: me.misses > 1 ? "Not this one either. The marked piece has the answer." : "Perhaps playable, but the lesson is after something else. Look again." };
-    return drawIdea(me);
+    me.note = { bad: true, text: uci === q.wrong ? "That move falls into the trap. Look again." : me.misses > 1 ? "Not this one either. The marked piece has the answer." : q.wrong ? "There is something better here. Look again." : "Perhaps playable, but the lesson is after something else. Look again." };
+    me.word = teacherSays("wrong");
+    if (uci === q.wrong && q.fall) return showFall(me, q);
+    drawIdea(me);
+    return explainWrong(me, q, uci, me.note);
   }
   Object.assign(me, { fen, last: uci, marks: {}, note: null, busy: true });
   drawIdea(me);
@@ -2925,35 +3315,74 @@ async function ideaMove(me, uci) {
     Object.assign(me, { fen: m.fen, last: m.uci });
     drawIdea(me);
   }
-  Object.assign(me, { busy: false, solved: true });
+  const clean = !me.misses && !me.shown;
+  me.won[me.k - me.L.steps.length] = clean;
+  Object.assign(me, { busy: false, solved: true, fresh: me.k - me.L.steps.length, word: teacherSays(clean ? "right" : "late") });
+  drawIdea(me); me.fresh = -1;
+}
+/** Stockfish says what is wrong with your answer, or that it is good as well. */
+async function explainWrong(me, q, uci, note) {
+  let r;
+  try { r = await api("/api/practice/check", "POST", { fen: q.fen, move: uci, best: Object.keys(q.right)[0] }); } catch { return; } // without Stockfish there is only the short answer
+  if (run !== me || me.note !== note) return;
+  note.why = r.right ? "Your move is not bad at all, but it is not the idea of this lesson." : r.why.title || r.why.text;
+  if (!r.right && me.misses < 2 && !q.wrong) note.text = "Look again.";
+  if (r.right && me.misses < 2) note.text = "Good thinking! Now look for the move that shows the idea.";
   drawIdea(me);
+}
+/** You walked into the trap: see what happens, then try again. */
+async function showFall(me, q) {
+  const mark = (me.turn = {}), here = () => run === me && me.turn === mark, marks = me.marks;
+  const again = () => { // the arrow to the right does this at once
+    me.turn = {};
+    Object.assign(me, { fen: q.fen, last: q.last, busy: false, falling: null, marks });
+    $("#t-board").glided = null;
+    drawIdea(me);
+  };
+  Object.assign(me, { busy: true, falling: again, marks: {} });
+  for (const m of q.fall) {
+    Object.assign(me, { fen: m.fen, last: m.uci }); drawIdea(me);
+    await settled($("#t-board")); await wait(850);
+    if (!here()) return;
+  }
+  await wait(1400);
+  if (here()) again();
 }
 function drawIdea(me) {
   const { L, k } = me, { steps, quiz } = L, s = steps[k], n = k - steps.length, q = s ? null : quiz[n], total = steps.length + quiz.length, flip = (s || q || quiz.at(-1)).color === "black";
   const board = $("#t-board"), part = PARTS[me.part];
   $("#t-left").hidden = false; $("#t-time").hidden = true;
-  drawPlayable(board, me, { flip, white: q ? q.color === "white" : true, legal: q && !me.solved ? q.legal : [], idle: !q || me.solved || me.busy, move: (uci) => ideaMove(me, uci) });
+  // The arrows: step by step through the lesson. In a question about a trap they go back through the moves that led there.
+  let seen = null;
+  if (q && q.lead && !me.solved && !me.falling) seen = lookBack(me, [{ fen: q.start, last: "" }, ...q.lead.map((m) => ({ fen: m.fen, last: m.uci }))], q.lead.length, () => drawIdea(me));
+  else walkBar(`${Math.min(k + 1, total)} / ${total}`, k > 0 && !me.falling && (() => ideaGo(me, k - 1)), me.falling ? me.falling : s ? () => (me.busy ? ideaGo(me, k, true) : ideaGo(me, k + 1)) : q && me.solved && (() => ideaGo(me, k + 1)));
+  drawPlayable(board, seen || me, { flip, white: q ? q.color === "white" : true, legal: q && !me.solved && !seen ? q.legal : [], idle: !q || me.solved || me.busy || !!seen, move: (uci) => ideaMove(me, uci) });
   const xy = (c) => { const f = c.charCodeAt(0) - 97, r = +c[1] - 1; return flip ? [7.5 - f, r + 0.5] : [f + 0.5, 7.5 - r]; };
-  if (me.arrows.length) board.append(svg("svg", { viewBox: "0 0 8 8", class: "ideas" }, ...me.arrows.map((a) => { const [cx, cy] = xy(a.slice(0, 2)); return a.slice(0, 2) === a.slice(2) ? svg("circle", { cx, cy, r: 0.45, fill: "none", stroke: "var(--best)", "stroke-width": 0.08 }) : arrow([cx, cy], xy(a.slice(2)), "var(--best)", 0.8); })));
+  if (me.arrows.length) board.append(svg("svg", { viewBox: "0 0 8 8", class: "ideas" }, ...me.arrows.map((a) => { const [cx, cy] = xy(a.slice(0, 2)); return a.slice(0, 2) === a.slice(2) ? svg("g", { fill: "none" }, svg("circle", { cx, cy, r: 0.43, stroke: "var(--halo)", "stroke-width": 0.14 }), svg("circle", { cx, cy, r: 0.43, stroke: "var(--point)", "stroke-width": 0.08 })) : arrow([cx, cy], xy(a.slice(2)), "var(--point)", 0.8); })));
   $("#t-turn").replaceChildren(...(q ? [el("i", { class: `dot ${q.color}` }), el("strong", {}, q.color === "white" ? "White to move" : "Black to move")] : [el("strong", {}, L.name)]));
   $("#t-dots").replaceChildren(...Array.from({ length: total }, (_, i) => el("i", { class: i < k ? "yes" : i === k ? "now" : "" })));
-  const back = el("button", { onclick: () => toList(part.kind, part.open) }, part.back), done = k >= total;
+  const back = me.chain ? queueOut() : el("button", { onclick: () => (me.save ? toList(`trap:${me.id}`, () => trapPage(me.id)) : toList(part.kind, part.open)) }, me.save ? "Back to the trap" : part.back), done = k >= total, onward = done && queueNext(me);
   const go = (label, to, off) => el("button", { class: "primary", disabled: off, onclick: () => ideaGo(me, to) }, label);
   const next = s ? go(k + 1 < steps.length ? "Next" : "To the questions", k + 1, me.busy) : q ? (me.solved ? go(k + 1 < total ? "Next question" : "Finish", k + 1) : null) : null;
   const prev = k > 0 && !done ? el("button", { onclick: () => ideaGo(me, k - 1) }, "Previous step") : null;
   const puzzles = L.themes.map((t) => el("button", { onclick: () => startPractice({ kind: "angle", theme: t }) }, words(t).replace(/^./, (c) => c.toUpperCase())));
-  $("#t-side").replaceChildren(el("div", { class: `card ${done ? (me.missed ? "mistake" : "better") : me.solved ? "better" : ""}` },
-    el("p", { class: "muted" }, L.name, " · ", done ? tr("Finished") : s ? tr("Step {*}").replace("{*}", `${k + 1} / ${steps.length}`) : tr("Question {*}").replace("{*}", `${n + 1} / ${quiz.length}`)),
-    s ? el("p", { class: "lead" }, fig(s.text)) : q ? el("p", { class: "lead" }, fig(q.task)) : el("h2", {}, me.missed ? "This lesson comes back tomorrow" : "Lesson learned"),
-    q && me.note ? el("p", { class: "answer bad" }, me.note.text) : null, q && me.solved ? el("p", { class: "answer" }, fig(q.why)) : null,
-    done ? el("p", {}, el("b", {}, "Remember:"), " ", fig(L.remember)) : null,
-    el("div", { class: "actions" }, next, prev,
-      q && !me.solved ? el("button", { disabled: me.busy, onclick: () => { me.missed += 1; const u = Object.keys(q.right)[0]; me.marks = pointTo(u); me.note = null; drawIdea(me); } }, "Show the move") : null,
-      s && k + 1 < steps.length ? el("button", { onclick: () => ideaGo(me, steps.length) }, "Skip to the questions") : null,
-      done && me.today ? el("button", { class: "primary", onclick: () => toList("today", todayPage) }, "Back to today's practice") : null,
-      done ? el("button", { class: me.today ? "" : "primary", onclick: () => ideaGo(me, steps.length) }, "Ask me again") : null, done ? el("button", { onclick: () => ideaGo(me, 0) }, "See the lesson again") : null, back)),
-    k === 0 ? el("div", { class: "card" }, el("h3", {}, "What this is about"), el("p", {}, fig(L.about))) : "",
-    done ? el("div", { class: "card" }, el("h3", {}, "Puzzles on this idea"), el("p", { class: "muted" }, "Lichess puzzles at your level."), el("div", { class: "actions" }, ...puzzles)) : "");
+  const where = [L.name, " · ", done ? tr("Finished") : s ? tr("Step {*}").replace("{*}", `${k + 1} / ${steps.length}`) : tr("Question {*}").replace("{*}", `${n + 1} / ${quiz.length}`), " ", queueNote(me)];
+  const said = s ? [k === 0 ? L.hello : "", s.text] : done ? [me.word] : me.solved ? [me.word, q.why] : me.falling ? ["Oh dear, that is the trap. Watch what happens now!"] : me.note ? [`${me.word} ${tr(me.note.text)}`, me.note.why, q.task] : [q.task, me.word ? el("p", { class: "muted" }, me.word) : ""];
+  const mood = me.falling ? "oops" : done ? (me.missed ? "" : "proud") : me.solved ? "happy" : me.note ? "oops" : q ? (q.lead ? "sly" : "think") : "";
+  const after = L.next && !onward && !me.today, link = (label, run_, main) => el("button", { class: main ? "primary" : "", onclick: run_ }, label);
+  $("#t-side").replaceChildren(chalkAs(mood, where, ...said),
+    !s && (quiz.length > 1 || done) ? el("div", { class: "card star-row" }, stars(me.won, me.fresh), done ? el("b", {}, me.save ? (me.missed ? "This one comes back tomorrow" : "You did not fall for it") : me.missed ? "This lesson comes back tomorrow" : "Lesson learned") : el("span", { class: "muted" }, "One star for each right answer at the first try")) : "",
+    el("div", { class: "actions lesson-nav" }, onward || null, next, prev,
+      q && !me.solved ? el("button", { disabled: me.busy, onclick: () => { me.missed += 1; me.look = null; me.shown = true; const u = Object.keys(q.right)[0]; me.marks = pointTo(u); me.note = null; drawIdea(me); } }, "Show the move") : null,
+      s && k + 1 < steps.length ? link("Skip to the questions", () => ideaGo(me, steps.length)) : null,
+      done && me.today ? link("Back to today's practice", () => toList("today", todayPage), true) : null,
+      done && after ? link(me.save ? "Next trap" : "Next lesson", () => (me.save ? guardPage(L.next.id) : ideaPage(me.part, L.next.id)), true) : null,
+      done ? link("Ask me again", () => ideaGo(me, steps.length), !me.today && !onward && !after) : null, done && steps.length ? link("See the lesson again", () => ideaGo(me, 0)) : null, back),
+    done && after ? el("p", { class: "muted" }, tr("Next: {*}").replace("{*}", L.next.name)) : "",
+    done ? el("div", { class: "card" }, el("h3", {}, "For your notebook"), el("ul", { class: "note-list" }, el("li", {}, el("b", {}, "Remember"), fig(L.remember)), L.slip ? el("li", {}, el("b", {}, "The mistake I see most often"), fig(L.slip)) : null)) : "",
+    done && !me.chain && puzzles.length ? el("div", { class: "card" }, el("h3", {}, "Practise this now"), el("p", { class: "muted" }, "Lichess puzzles at your level on the same idea, or positions from your own games."),
+      el("div", { class: "actions" }, ...puzzles, el("button", { onclick: () => startPractice({ kind: "part", theme: part.phase }) }, "My own mistakes"), el("button", { onclick: learnedPage }, "What you learned"))) : "",
+    !me.save && !me.chain && (k === 0 || done) ? ownGames("idea", `${me.part}/${me.id}`) : "");
   if (next && !next.disabled) next.focus({ preventScroll: true });
 }
 
@@ -2968,31 +3397,30 @@ async function endgamesPage(id) {
   const one = r.topics.find((t) => t.id === id);
   if (one) return drawEnding(one, r.ready);
   const due = r.topics.filter((t) => t.tries && t.due <= localDay());
-  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Endgames"), ...ideaShelf("ending", ideas),
-    el("h3", {}, "Drills"), el("p", {}, "Each one has a short lesson, a demonstration and drills. The tables know the exact result of every position, so every move is judged correctly."),
+  $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("h2", {}, "Endgames"), chalk("", teacherSays("ending")), ...ideaShelf("ending", ideas),
+    block("Drills", "Play an endgame out to the end. The tables know the exact result of every position, so every move is judged correctly.", null,
     r.ready ? null : el("div", { class: "card" }, el("h3", {}, "The drills need the endgame tables"), getFiles("endgames", () => endgamesPage())),
     due.length && r.ready ? el("button", { class: "primary", onclick: () => startEnding(due[0]) }, `Repeat ${due.length} due ${due.length === 1 ? "endgame" : "endgames"}`) : null,
     el("div", { class: "tiles" }, ...r.topics.map((t) => el("article", { class: "tile" }, el("button", { class: "open", ariaLabel: `Open ${t.name}`, onclick: () => { endgamesPage(t.id); $("#puzzles .work").scrollTop = 0; } }, el("div", { class: "mini" }, ...squares(t.fen, { flip: t.color === "black" }))),
-      el("b", { title: t.name }, t.name), el("span", { class: "muted" }, t.level), t.tries ? el("small", { class: t.box ? "won" : "" }, lineState(t)) : null))),
+      el("b", { title: t.name }, t.name), el("span", { class: "muted" }, t.level), t.tries ? el("small", { class: t.box ? "won" : "" }, lineState(t)) : null)))),
     r.own.length ? el("div", { class: "card" }, el("h3", {}, "Endgames you let slip"), ...r.own.map((s) => el("div", { class: "other" },
       el("div", { class: "main" }, el("p", {}, ...fig(`${s.number}${s.color === "white" ? "." : "…"} ${s.san} ${s.was > 0 ? (s.now === 0 ? "turned a win into a draw." : "turned a win into a loss.") : "turned a draw into a loss."}`)), el("p", { class: "muted" }, `${tr(`${s.white} vs ${s.black}`)} · ${date(s.date)}`)),
       el("div", { class: "actions" }, el("button", { class: "primary", onclick: () => startEnding(null, s) }, "Try it again"), el("button", { onclick: () => openGame(s.game, s.ply) }, "Open in the game"))))) : null));
 }
 function drawEnding(t, ready) {
   $("#t-side").replaceChildren(el("div", { class: "shelf" }, el("button", { class: "back", onclick: () => toList("endgames", endgamesPage) }, "Back to the endgames"),
-    el("div", { class: "card opening" }, el("div", { class: "mini" }, ...squares(t.fen, { flip: t.color === "black" })), el("div", { class: "main" }, el("h2", {}, t.name), el("p", {}, t.about),
-      el("h3", {}, "How it works"), el("ol", {}, ...t.tips.map((x) => el("li", {}, x))),
+    el("div", { class: "card opening" }, el("div", { class: "mini" }, ...squares(t.fen, { flip: t.color === "black" })), el("div", { class: "main" }, el("h2", {}, t.name), chalk("", t.about), el("h3", {}, "How it works"), el("ol", {}, ...t.tips.map((x) => el("li", {}, x))),
       ready ? el("div", { class: "actions" }, el("button", { class: "primary", onclick: () => startEnding(t) }, "Practise"), el("button", { onclick: () => startEnding(t, { fen: t.fen, goal: t.goal, color: t.color, demo: true }) }, "Show me how")) : getFiles("endgames", () => endgamesPage(t.id))))));
 }
 const GOALS = { mate: "Give checkmate", progress: "Win: queen the pawn or win a piece", draw: "Hold the draw" };
 async function startEnding(topic, own) {
   const me = sidePage("endgames", () => startEnding(topic, own), "ending");
-  Object.assign(me, { drill: "ending", topic, own, marks: {}, sel: "", promo: null, busy: true, missed: false, misses: 0, sans: [], note: null });
+  Object.assign(me, { drill: "ending", topic, own, marks: {}, sel: "", promo: null, busy: true, missed: false, misses: 0, note: null });
   show("puzzles");
   try { me.at = own ? { start: own.fen, moves: [], fen: own.fen, last: "", goal: own.goal, color: own.color, ...await api("/api/play/look", "POST", { start: own.fen, moves: [] }).then((r) => ({ legal: r.legal })) } : await api("/api/endgames/start", "POST", { topic: topic.id }); }
   catch (e) { if (run === me) $("#t-side").replaceChildren(el("div", { class: "card" }, el("p", { class: "error" }, e.message), el("button", { onclick: () => endgamesPage() }, "Back to the endgames"))); return; }
   if (run !== me) return;
-  Object.assign(me, { fen: me.at.fen, last: me.at.last, busy: false });
+  Object.assign(me, { fen: me.at.fen, last: me.at.last, busy: false, look: null, spots: [{ fen: me.at.fen, last: me.at.last }] });
   $("#t-board").glided = null;
   drawEnd(me);
   if (own && own.demo) demoEnding(me);
@@ -3010,12 +3438,12 @@ async function endMove(me, uci) {
     return drawEnd(me);
   }
   me.misses = 0;
-  Object.assign(me, { fen: r.between || r.fen, last: uci });
+  Object.assign(me, { fen: r.between || r.fen, last: uci }); me.spots.push({ fen: me.fen, last: uci });
   drawEnd(me);
   if (r.reply) {
     await settled($("#t-board")); await wait(250);
     if (run !== me) return;
-    Object.assign(me, { fen: r.fen, last: r.reply.uci });
+    Object.assign(me, { fen: r.fen, last: r.reply.uci }); me.spots.push({ fen: r.fen, last: r.reply.uci });
   }
   me.at = r; me.busy = false;
   if (r.over) {
@@ -3026,50 +3454,61 @@ async function endMove(me, uci) {
 }
 /** Let both sides play it out, slowly enough to follow. */
 async function demoEnding(me) {
-  me.demo = true; me.busy = true; me.missed = true; me.marks = {}; me.note = null;
+  Object.assign(me, { demo: true, busy: true, missed: true, marks: {}, note: null, look: null, paused: false, word: "", line: [], seen: 0 });
   drawEnd(me);
-  let line;
-  try { line = await api("/api/endgames/show", "POST", endAsk(me)); } catch (e) { me.demo = me.busy = false; me.note = { bad: true, text: e.message }; return drawEnd(me); }
-  me.sans = [];
-  for (const m of line) {
-    await settled($("#t-board")); await wait(750);
+  try { me.line = await api("/api/endgames/show", "POST", endAsk(me)); } catch (e) { me.demo = me.busy = false; me.note = { bad: true, text: e.message }; return run === me && drawEnd(me); }
+  while (me.seen < me.line.length) {
+    if (run === me) await settled($("#t-board"));
+    await wait(750);
     while (run === me && (!$("#puzzles").classList.contains("on") || me.paused)) await wait(300);
     if (run !== me || !me.demo) return;
-    Object.assign(me, { fen: m.fen, last: m.uci }); me.sans.push(m);
-    drawEnd(me);
+    if (me.seen < me.line.length) demoTo(me, me.seen + 1);
   }
   me.shown = true;
+  drawEnd(me);
+}
+/** Show the demonstration after this many moves. */
+function demoTo(me, n) {
+  const m = me.line[n - 1] || { fen: me.at.fen, uci: me.at.last };
+  Object.assign(me, { seen: n, fen: m.fen, last: m.uci });
   drawEnd(me);
 }
 function drawEnd(me) {
   const at = me.at, white = at.color === "white", t = me.topic, over = me.over, idle = me.busy || !!over || me.demo;
   $("#t-left").hidden = false; $("#t-time").hidden = true;
-  drawPlayable($("#t-board"), me, { flip: !white, white, legal: at.legal || [], idle, move: (uci) => endMove(me, uci) });
+  // In a demonstration the arrows stop it and go move by move; in a drill they look back at what was played.
+  let seen = null;
+  const step = (n) => () => { me.paused = n < me.line.length; demoTo(me, n); };
+  if (me.demo) walkBar(`${me.seen} / ${me.line.length}`, me.seen > 0 && step(me.seen - 1), me.seen < me.line.length && step(me.seen + 1));
+  else seen = lookBack(me, me.spots, me.spots.length - 1, () => drawEnd(me));
+  drawPlayable($("#t-board"), seen || me, { flip: !white, white, legal: seen ? [] : at.legal || [], idle: idle || !!seen, move: (uci) => endMove(me, uci) });
   $("#t-turn").replaceChildren(el("i", { class: `dot ${at.color}` }), el("strong", {}, `You play ${white ? "White" : "Black"}`));
   $("#t-dots").replaceChildren();
-  const back = el("button", { onclick: () => toList(t ? `endgames:${t.id}` : "endgames", () => endgamesPage(t && t.id)) }, "Back to the endgames"), next = () => startEnding(t, t && !me.demo ? undefined : t ? undefined : me.own);
+  const onward = over && !me.demo && queueNext(me), back = me.chain ? queueOut() : el("button", { onclick: () => toList(t ? `endgames:${t.id}` : "endgames", () => endgamesPage(t && t.id)) }, "Back to the endgames"), next = () => { coming = me.chain; startEnding(t, t && !me.demo ? undefined : t ? undefined : me.own); };
   const title = me.demo ? "Watch how it is done" : over === "won" ? (at.goal === "draw" ? "You held the draw" : "Well done, that is a win") : over ? "It took too long: a draw" : GOALS[at.goal];
-  $("#t-side").replaceChildren(el("div", { class: `card ${over ? (over === "won" ? "better" : "mistake") : ""}` }, el("p", { class: "muted" }, t ? t.name : `${me.own.white} vs ${me.own.black}`), el("h2", {}, title),
+  if (over && !me.verdict) me.verdict = teacherSays(over === "won" && !me.missed ? "passed" : "again");
+  me.word ||= teacherSays(me.demo ? "show" : "drill");
+  $("#t-side").replaceChildren(chalkAs(me.demo ? "" : over ? (over === "won" && !me.missed ? "proud" : "") : me.note && me.note.bad ? "oops" : "think", "", me.demo ? me.word : me.verdict || me.word), el("div", { class: `card ${over ? (over === "won" ? "better" : "mistake") : ""}` }, el("p", { class: "muted" }, t ? t.name : `${me.own.white} vs ${me.own.black}`, " ", queueNote(me)), el("h2", {}, title),
     !over && !me.demo && at.goal === "draw" ? el("p", {}, "Do not lose for 12 moves.") : null,
     !over && !me.demo && at.distance ? el("p", { class: "muted" }, at.goal === "mate" ? `Mate in ${at.distance} with best play.` : `${at.distance} ${at.distance === 1 ? "move" : "moves"} to the next step with best play.`) : null,
     over && me.missed ? el("p", { class: "muted" }, "With help or a slip on the way, so it comes back tomorrow.") : null,
     me.note ? el("p", { class: `answer ${me.note.bad ? "bad" : ""}` }, fig(me.note.text)) : null,
-    el("div", { class: "actions" }, over || me.demo ? el("button", { class: "primary", onclick: next }, t ? (me.demo ? "Now let me try" : "Next position") : "Try again") : null,
+    el("div", { class: "actions" }, onward || null, over || me.demo ? el("button", { class: onward ? "" : "primary", onclick: next }, t ? (me.demo ? "Now let me try" : "Next position") : "Try again") : null,
       me.demo && !me.shown ? el("button", { onclick: () => { me.paused = !me.paused; drawEnd(me); } }, me.paused ? "Continue" : "Pause") : null,
       !over && !me.demo ? el("button", { disabled: me.busy, onclick: async () => {
         me.missed = true;
         try { const h = await api("/api/endgames/hint", "POST", endAsk(me)); if (run !== me) return; me.marks = pointTo(h.uci); me.note = { text: `Best is ${h.san}.` }; } catch (e) { me.note = { bad: true, text: e.message }; }
         drawEnd(me); } }, "Hint") : null,
       !over && !me.demo ? el("button", { disabled: me.busy, onclick: () => demoEnding(me) }, "Show me how") : null,
-      !over && !me.demo && t ? el("button", { disabled: me.busy, onclick: () => startEnding(t) }, "Another position") : null, back)),
+      !over && !me.demo && t ? el("button", { disabled: me.busy, onclick: next }, "Another position") : null, back)),
     t ? el("div", { class: "card" }, el("h3", {}, "How it works"), el("ol", {}, ...t.tips.map((x) => el("li", {}, x)))) : "",
-    me.demo && me.sans.length ? el("div", { class: "card" }, el("h3", {}, "Moves"), el("p", { dir: "ltr", class: "sans" }, fig(me.sans.map((m, i) => `${m.color === "white" ? `${m.number}. ` : i ? "" : `${m.number}… `}${m.san}`).join(" ")))) : "");
+    me.demo && me.seen ? el("div", { class: "card" }, el("h3", {}, "Moves"), el("p", { dir: "ltr", class: "sans" }, fig(me.line.slice(0, me.seen).map((m, i) => `${m.color === "white" ? `${m.number}. ` : i ? "" : `${m.number}… `}${m.san}`).join(" ")))) : "");
 }
 
 // ---------- keyboard ----------
 const KEYS = [["Everywhere", [["Alt ←", "Back to where you were"], ["1 – 9", "Open a page of the menu"], ["?", "Show this list"]]], ["Review", [["← →", "One move back or forward"], ["↑ ↓", "Mistake before or after"], ["← →", "In a suggested line: move by move"], ["Esc", "Leave the suggested line"], ["Home End", "Start or end"], ["Space", "Play through the game by itself"], ["F", "Flip board"]]], ["Analysis board", [["← →", "One move back or forward"], ["Home End", "Start or end"], ["F", "Flip board"]]],
-  ["Practice", [["H", "Hint"], ["S", "Show solution"], ["N", "Next puzzle"]]], ["Play", [["← →", "One move back or forward"], ["F", "Flip board"]]],
-  ["Drawing with the right mouse button", [["Ctrl", "Green"], ["Alt", "Blue"], ["Ctrl Alt", "Yellow"], ["Shift", "Yellow, with the left button"]]], ["Set up a position", [["Ctrl Z", "Undo"], ["F", "Flip board"]]]];
+  ["Learning", [["← →", "One step back or forward"]]], ["Practice", [["H", "Hint"], ["S", "Show solution"], ["N", "Next puzzle"]]], ["Play", [["← →", "One move back or forward"], ["F", "Flip board"]]],
+  ["Drawing with the right mouse button", [["Ctrl", "Green"], ["Alt", "Blue"], ["Ctrl Alt", "Yellow"], ["Shift", "Yellow, best with the left button"]]], ["Set up a position", [["Ctrl Z", "Undo"], ["F", "Flip board"]]]];
 function showKeys() {
   const box = $("#keys");
   box.replaceChildren(el("div", { class: "card-head" }, el("h2", {}, "Keyboard shortcuts"), el("button", { ariaLabel: "Close", title: "Close", onclick: () => box.close() }, icon("cross"))),
@@ -3083,7 +3522,7 @@ document.addEventListener("keydown", (e) => {
   const page = document.querySelectorAll(".rail [data-view]")[+e.key - 1];
   if (/^[1-9]$/.test(e.key) && page) return page.click();
   if (!$("#puzzles").classList.contains("on") || !run) return;
-  if (run.drill === "idea" && (e.key === "ArrowLeft" || e.key === "ArrowRight" && run.k < run.L.steps.length && !run.busy)) { e.preventDefault(); return run.stop(e.key === "ArrowLeft" ? -1 : 1); }
+  if (run.walk && !$("#t-left").hidden && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); const go = run.walk[+(e.key === "ArrowRight")]; return go && go(); }
   if (!run.items || !run.items[run.i]) return;
   const key = e.code; // by place, so it works with a Persian keyboard too
   if (run.solved) { if (key === "KeyN") setPuzzle(run.i + 1); } else if (!run.busy && key === "KeyH") hint(); else if (!run.busy && key === "KeyS") showSolution();
@@ -3097,6 +3536,54 @@ const settle = async (work) => {
   try { await work(); } catch (e) { $("#s-msg").textContent = tr(e.message); }
   loadSystem();
 };
+/** The icon in the Start menu and on the desktop, to switch on and off. There are none outside Windows. */
+async function drawLinks(box, change) {
+  let there, error = "";
+  try { if (change) await api("/api/shortcuts", "POST", change); } catch (e) { error = e.message; }
+  try { there = await api("/api/shortcuts"); } catch { return; }
+  const names = { start: "In the Start menu", desktop: "On the desktop" };
+  box.hidden = !Object.keys(there).length;
+  box.replaceChildren(el("h3", {}, "Chess Coach icon"),
+    ...Object.entries(there).map(([where, on]) => el("label", { class: "check" }, el("input", { type: "checkbox", checked: on, onchange: (e) => drawLinks(box, { where, on: e.target.checked }) }), " ", el("span", {}, names[where]))),
+    el("p", { class: error ? "error" : "muted", role: "status" }, error || "For the taskbar: find Chess Coach in the Start menu, right-click it and choose Pin to taskbar."));
+  if (change) { const again = box.querySelectorAll("input")[Object.keys(there).indexOf(change.where)]; if (again) again.focus(); }
+}
+/** Everything that can be downloaded, or used from where it is already. */
+const FILES = {
+  engine: { title: "Stockfish", about: "The chess engine that finds your mistakes.", source: "About 80 MB, from the official Stockfish page on GitHub.", mb: 80, file: "File or folder", like: "D:\\Chess\\stockfish.exe" },
+  puzzles: { title: "Lichess puzzles", about: "About 6 million puzzles with rating and theme.", source: "About 300 MB, from database.lichess.org.", mb: 300, file: "File or folder", like: "D:\\Chess\\lichess_db_puzzle.csv.zst" },
+  openings: { title: "Openings", about: "Every named opening, about 3,800 lines, and how often people of each rating play each move.", source: "About 80 MB, from Lichess. It keeps only a small file.", mb: 80, file: "File or folder", like: "D:\\Chess\\openings.db" },
+  endgames: { title: "Endgame tables", about: "The exact result of the positions in the endgame drills.", source: "About 40 MB, from Lichess.", mb: 40, file: "Folder", like: "D:\\Chess\\syzygy" },
+};
+const inUse = (s, kind) => (kind === "endgames" ? (s.tables_ready ? s.endgames : null) : kind === "openings" ? (s.explorer ? s.openings : null) : s[kind]);
+/** Draw a box again without losing what is typed, opened or focused in it. */
+function redraw(box, ...kids) {
+  const typed = [...box.querySelectorAll("input[id]:not([type=checkbox])")].map((i) => [i.id, i.value]), open = [...box.querySelectorAll("details[open]")].map((d) => d.id), focus = document.activeElement.id;
+  box.replaceChildren(...kids.filter(Boolean));
+  const find = (id) => id && box.querySelector(`#${CSS.escape(id)}`);
+  typed.forEach(([id, v]) => { const i = find(id); if (i) i.value = v; });
+  open.forEach((id) => { const d = find(id); if (d) d.open = true; });
+  if (find(focus)) find(focus).focus();
+}
+/** "I already have this file": its address instead of a download. */
+function addressForm(kind, s, place, after) {
+  const f = FILES[kind], id = `${place}-${kind}`, chosen = s.chosen[kind], msg = el("p", { class: "error", role: "alert" });
+  const use = async (path, button) => {
+    button.disabled = true; msg.textContent = "";
+    try {
+      await api(`/api/files/${kind}`, "POST", { path });
+      const box = document.getElementById(id); if (box) box.open = false;
+      books = null; after();
+    } catch (e) { msg.textContent = tr(e.message); }
+    button.disabled = false;
+  };
+  return el("details", { id, class: "address" }, el("summary", {}, chosen ? "Address on this computer" : "I already have it"),
+    chosen ? el("p", { class: chosen.there ? "muted" : "error" }, chosen.there ? "It is used from this address and stays where it is:" : "Nothing is at this address any more:", " ", el("bdi", { class: "path" }, chosen.path)) : null,
+    el("form", { class: "inline", onsubmit: (e) => { e.preventDefault(); use(document.getElementById(`${id}-path`).value, e.submitter || e.target.querySelector("button")); } },
+      el("label", { htmlFor: `${id}-path` }, f.file), el("input", { id: `${id}-path`, required: true, autocomplete: "off", spellcheck: false, placeholder: f.like }), el("button", {}, "Use it")),
+    msg, el("p", { class: "muted" }, "In Windows, right-click the file or folder, choose Copy as path and paste it here."),
+    chosen ? el("button", { type: "button", onclick: (e) => use("", e.target) }, "Forget this address") : null);
+}
 async function loadSystem() {
   clearTimeout(systemTimer);
   let s;
@@ -3104,25 +3591,74 @@ async function loadSystem() {
   if (s.engine && $("#import-msg").dataset.missing) { $("#import-msg").textContent = ""; delete $("#import-msg").dataset.missing; }
   const busy = Object.values(s.downloads).some((d) => d.running);
   if (busy && $("#settings").classList.contains("on")) systemTimer = setTimeout(loadSystem, 1000);
-  // While something is typed or nothing changed, leave the page alone.
+  // While nothing changed, leave the page alone.
   const box = $("#s-files"), key = JSON.stringify(s);
   if (key === box.dataset.key) return;
   box.dataset.key = key;
-  const typed = [...box.querySelectorAll("input")].map((i) => [i.id, i.value]), focus = document.activeElement.id;
-  box.replaceChildren(databaseCard(s.database),
-    fileCard("engine", "Stockfish", "The chess engine that finds your mistakes.", s.engine, s.downloads.engine,
-      "About 80 MB, from the official Stockfish page on GitHub.", s.engine && (s.engine.version || "This file does not start")),
-    fileCard("puzzles", "Lichess puzzles", "About 6 million puzzles with rating and theme.", s.puzzles, s.downloads.puzzles,
-      "About 300 MB, from database.lichess.org.", null),
-    fileCard("openings", "Openings", "Every named opening, about 3,800 lines, and how often people of each rating play each move.", s.openings, s.downloads.openings,
-      "About 80 MB, from Lichess. It keeps only a small file.", s.explorer && `${s.explorer.lines} lines, ${s.explorer.games} games`),
-    fileCard("endgames", "Endgame tables", "The exact result of the positions in the endgame drills.", s.tables_ready ? s.endgames : null, s.downloads.endgames,
-      "About 40 MB, from Lichess.", s.endgames && `${s.endgames.files} files`),
+  redraw(box, databaseCard(s.database), ...Object.keys(FILES).map((kind) => fileCard(kind, s)),
     s.tables_ready && s.endgames.files < 290 ? el("article", { class: "card" }, el("h2", {}, "All endgames with up to five pieces"), el("p", { class: "muted" }, "Only needed to find more slips in the endgames of your own games."),
-      jobRow("endgames_all", s.downloads.endgames_all, "About 950 MB more, from Lichess.")) : "");
-  typed.forEach(([id, v]) => { const i = document.getElementById(id); if (i) i.value = v; });
-  if (focus && box.querySelector(`#${CSS.escape(focus)}`)) document.getElementById(focus).focus();
+      jobRow("endgames_all", s.downloads.endgames_all, "About 950 MB more, from Lichess.")) : null, programCard(s.program));
 }
+/** Where the program lives and what it is made of. */
+function programCard(p) {
+  const line = (name, ...value) => [el("dt", {}, name), el("dd", {}, ...value)];
+  return el("article", { class: "card" }, el("div", { class: "card-head" }, el("h2", {}, "Program and folders"), status(p.zstd, p.zstd ? "Complete" : "A package is missing")),
+    el("p", { class: "muted" }, "start.bat downloads the Python packages by itself when one is missing."),
+    el("dl", {}, ...line("Program", p.folder), ...line("Downloads", p.downloads), ...line("Your data", p.data), ...line("Python", `${p.python}, ${p.python_path}`), ...line("Packages", Object.entries(p.packages).map(([n, v]) => `${n} ${v}`).join(", "))),
+    p.zstd ? null : el("p", { class: "error" }, "Close Chess Coach, connect to the internet and run start.bat again."),
+    el("div", { class: "actions" }, el("button", { onclick: () => settle(() => api("/api/reveal", "POST", { what: "app" })) }, "Show the program folder"),
+      el("button", { onclick: () => settle(() => api("/api/reveal", "POST", { what: "downloads" })) }, "Show the downloads folder")));
+}
+
+// The set-up window: at the first start, and from Settings.
+let setupTimer;
+const leftOut = new Set();
+async function drawSetup() {
+  clearTimeout(setupTimer);
+  if (!$("#setup").open) return;
+  let s;
+  const msg = $("#u-msg");
+  try { s = await api("/api/system"); } catch (e) { msg.textContent = tr(e.message); setupTimer = setTimeout(drawSetup, 2000); return; }
+  if (!$("#setup").open) return;
+  clearTimeout(setupTimer);
+  const kinds = Object.keys(FILES), running = (k) => !!(s.downloads[k] && s.downloads[k].running);
+  const wanted = () => kinds.filter((k) => !inUse(s, k) && !running(k) && !leftOut.has(k));
+  if (kinds.some(running)) setupTimer = setTimeout(drawSetup, 1000);
+  const go = $("#u-go"), count = () => {
+    const list = wanted(), none = kinds.every((k) => inUse(s, k));
+    go.hidden = none || (!list.length && kinds.some(running)); go.disabled = !list.length;
+    go.textContent = tr(list.length ? `Download what is ticked (about ${list.reduce((n, k) => n + FILES[k].mb, 0)} MB)` : "Nothing is ticked");
+    $("#u-close").textContent = tr(kinds.some(running) ? "Go on, the download continues" : none ? "Start" : "Not now");
+    $("#u-close").classList.toggle("primary", go.hidden);
+  };
+  go.onclick = async () => {
+    msg.textContent = ""; go.disabled = true;
+    for (const k of wanted()) try { await api(`/api/downloads/${k}`, "POST", {}); } catch (e) { msg.textContent = tr(e.message); }
+    drawSetup();
+  };
+  const box = $("#u-files"), key = JSON.stringify([s.engine, s.puzzles, s.explorer, s.tables_ready, s.chosen, s.downloads]);
+  count();
+  if (key === box.dataset.key) return;
+  box.dataset.key = key;
+  redraw(box, ...kinds.map((k) => {
+    const have = inUse(s, k), job = s.downloads[k];
+    return el("section", { class: "part-row" },
+      el("div", { class: "card-head" }, have || running(k) ? el("h3", {}, FILES[k].title)
+        : el("label", { class: "check" }, el("input", { type: "checkbox", id: `u-tick-${k}`, checked: !leftOut.has(k), onchange: (e) => { leftOut[e.target.checked ? "delete" : "add"](k); count(); } }), " ", el("h3", {}, FILES[k].title)),
+      have || running(k) || k === "engine" ? status(!!have, running(k) ? "Downloading" : have ? "Ready" : "Needed") : el("span", { class: "muted" }, "Optional")),
+      el("p", { class: "muted" }, FILES[k].about, " ", have || running(k) ? null : el("span", {}, FILES[k].source)),
+      running(k) || (job && job.error && !have) ? jobRow(k, job, "", drawSetup) : null,
+      have || running(k) ? null : addressForm(k, s, "u", drawSetup));
+  }));
+}
+function openSetup() {
+  if ($("#setup").open) return;
+  $("#u-files").dataset.key = ""; $("#u-msg").textContent = "";
+  $("#setup").showModal(); drawSetup(); drawLinks($("#u-links"));
+}
+$("#u-close").onclick = () => $("#setup").close();
+$("#setup").addEventListener("close", () => { api("/api/setup", "POST", {}).catch(() => {}); if ($("#settings").classList.contains("on")) { loadSystem(); drawLinks($("#s-links")); } noEngine(); });
+$("#s-setup").onclick = openSetup;
 const where = (f) => el("dl", {}, el("dt", {}, "File"), el("dd", {}, f.path), el("dt", {}, "Size"), el("dd", {}, size(f.size)),
   el("dt", {}, "Changed"), el("dd", {}, f.date));
 const revealButton = (what) => el("button", { onclick: () => settle(() => api("/api/reveal", "POST", { what })) }, "Show in folder");
@@ -3132,6 +3668,7 @@ function databaseCard(d) {
   const use = (body) => settle(async () => {
     await api("/api/database", "POST", body);
     game = null; theme = ""; run = null; match = null; lab = null; forget(() => true); // the open game belongs to the other database
+    delete keptRun.learn; delete keptRun.practice; books = null; shelf.puzzles = []; pickPart = "";
     document.querySelectorAll("#s-files input").forEach((i) => (i.value = ""));
     await loadSettings();
     loadGames();
@@ -3149,24 +3686,27 @@ function databaseCard(d) {
     form("db-open", "Database somewhere else", "D:\\Chess\\my-games.db", "Open", (v) => ({ path: v })));
 }
 
-function fileCard(kind, title, about, file, job, source, version) {
-  const running = job && job.running;
+function fileCard(kind, s) {
+  const { title, about, source } = FILES[kind], file = inUse(s, kind), job = s.downloads[kind], running = job && job.running;
+  const version = kind === "engine" ? file && (file.version || "This file does not start") : kind === "openings" ? file && `${s.explorer.lines} lines, ${s.explorer.games} games` : kind === "endgames" ? file && `${file.files} files` : null;
+  const again = kind === "openings" ? "Get newer games" : kind === "endgames" ? null : "Download the newest";
   return el("article", { class: "card" },
     el("div", { class: "card-head" }, el("h2", {}, title), status(!!file, running ? "Downloading" : file ? version || "Downloaded" : "Not downloaded")),
-    el("p", { class: "muted" }, about),
+    el("p", { class: "muted" }, about, " ", el("a", { href: s.sources[kind], target: "_blank", rel: "noopener" }, "Source")),
     file ? where(file) : null,
-    file && !running ? null : jobRow(kind, job, source),
+    file && !running && !(job && job.error) ? null : jobRow(kind, job, source),
     file ? el("div", { class: "actions" }, revealButton(kind), kind === "puzzles" ? el("button", { onclick: () => { browse(); show("puzzles"); } }, "Browse puzzles") : null,
       kind === "openings" ? el("button", { onclick: () => { libraryPage(); show("puzzles"); } }, "Browse openings") : null,
-      kind === "openings" && !running ? el("button", { onclick: () => settle(() => api("/api/downloads/openings", "POST", {})) }, "Get newer games") : null,
-      kind === "endgames" ? el("button", { onclick: () => { endgamesPage(); show("puzzles"); } }, "Open the endgames") : null) : null);
+      again && !running ? el("button", { onclick: () => settle(() => api(`/api/downloads/${kind}`, "POST", {})) }, again) : null,
+      kind === "endgames" ? el("button", { onclick: () => { endgamesPage(); show("puzzles"); } }, "Open the endgames") : null) : null,
+    running ? null : addressForm(kind, s, "s", loadSystem));
 }
 /** The download button, or how far the download is. */
-function jobRow(kind, job, source) {
-  const get = (body) => settle(() => api(`/api/downloads/${kind}`, "POST", body));
+function jobRow(kind, job, source, after) {
+  const get = async (body) => { if (!after) return settle(() => api(`/api/downloads/${kind}`, "POST", body)); try { await api(`/api/downloads/${kind}`, "POST", body); } catch (e) { $("#u-msg").textContent = tr(e.message); } after(); };
   return el("div", {}, job && job.running ? el("div", { class: "job" }, el("progress", { max: job.total || 1, value: job.done }),
     el("span", {}, job.reading ? "Reading the games. This takes a moment." : job.total ? `${size(job.done)} of ${size(job.total)}` : "Starting"), el("button", { onclick: () => get({ cancel: true }) }, "Cancel"))
-    : el("div", { class: "job" }, el("button", { onclick: () => get({}) }, "Download"), el("span", { class: "muted" }, source)),
+    : after ? null : el("div", { class: "job" }, el("button", { onclick: () => get({}) }, "Download"), el("span", { class: "muted" }, source)),
   job && job.error ? el("p", { class: "error" }, job.error) : null);
 }
 // The stopwatch of Practice: it stands still while you look at something else.
@@ -3182,8 +3722,11 @@ if (history.state && history.state.view) { // after a reload you are where you w
   reopen(history.state);
   if (history.state.view !== "games") loadGames();
 } else show("games");
-api("/api/status").then((s) => {
-  if (s.engine) return;
-  $("#import-msg").className = "msg error"; $("#import-msg").dataset.missing = 1;
-  $("#import-msg").textContent = tr("Stockfish was not found. Open Settings to download it.");
+const noEngine = () => api("/api/status").then((s) => {
+  const msg = $("#import-msg");
+  if (s.engine) { if (msg.dataset.missing) { msg.textContent = ""; delete msg.dataset.missing; } return s; }
+  msg.className = "msg error"; msg.dataset.missing = 1;
+  msg.textContent = tr("Stockfish was not found. Open Settings to download it.");
+  return s;
 }).catch(() => {});
+noEngine().then((s) => { if (s && s.setup) openSetup(); });

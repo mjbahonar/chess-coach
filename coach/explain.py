@@ -7,9 +7,9 @@ import chess
 
 from .features import compare
 from .lessons import LESSONS
-from .reasons import SHELTER, shelter, strong_reply, study
+from .reasons import SHELTER, shelter, strong_reply, study, new_threat
 
-VERSION = "7"  # raise this to rewrite the explanations of games already analysed
+VERSION = "9"  # raise this to rewrite the explanations of games already analysed
 
 FAR = 8  # a longer forced mate is no help to a person: say what else changed
 VALUE = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3,
@@ -271,6 +271,11 @@ def observations(before, move):
     return out
 
 
+def says_enough(theme):
+    """Themes that name the mistake better than 'allows a strong reply' does."""
+    return theme in ("Lost material", "Passed pawn", "Development")
+
+
 def explain(before, move, best_line, reply_line, mate_before, mate_after, win_before, win_after):
     """Mate values and win chances are from the point of view of the player moving."""
     me = before.turn
@@ -332,6 +337,17 @@ def explain(before, move, best_line, reply_line, mate_before, mate_after, win_be
             text = found.pop(0)[2]
         title = f"{san} {ending}"
         points += [r[2] for r in found] + [t for t in observations(before, move) if t not in text]
+        # The opponent's answer shows best what went wrong, so it comes first when it is a real threat.
+        if reply_line and theme != "Strong reply" and (danger := new_threat(before, move, best_line[0], reply_line[0])):
+            gain, close, sentence = danger
+            if gain >= 2 or close and theme == "King safety" or theme == "Positional":
+                if theme != "King safety" and not says_enough(theme):
+                    theme, ending = "Strong reply", "allows a strong reply"
+                    title = f"{san} {ending}"
+                points.insert(0, text)
+                text = sentence
+            else:
+                points.insert(0, sentence)
 
     if state != now:
         points.append(f"{side(me)} goes from {state} to {now}.")

@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
+*.lnk
 
 # Your games, notes and settings, and what the app downloads. Never commit these.
 data/

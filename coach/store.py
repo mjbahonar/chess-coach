@@ -39,6 +39,9 @@ CREATE TABLE IF NOT EXISTS lines (
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """
 
+# Whose mistakes count as yours. A guest game was played by other people, until you say that one side was you.
+MINE = "(g.side = m.color OR (g.side = 'both' AND NOT g.guest))"
+
 
 def check(path):
     """Raise ValueError unless this file is a Chess Coach database. Reads only."""
@@ -62,11 +65,13 @@ class Store:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.lock = threading.RLock()
+        self.lasts = {}  # last position of games without an analysis; moves never change
         with self.lock, self.db:
             self.db.execute("PRAGMA foreign_keys = ON")
             self.db.executescript(SCHEMA)
             for table, column, kind in (("answers", "seconds", "REAL"), ("answers", "at", "TEXT"), ("answers", "mode", "TEXT"),
-                                        ("games", "star", "INTEGER NOT NULL DEFAULT 0"), ("matches", "names", "TEXT")):  # newer than some databases
+                                        ("games", "star", "INTEGER NOT NULL DEFAULT 0"), ("matches", "names", "TEXT"),
+                                        ("games", "guest", "INTEGER NOT NULL DEFAULT 0")):  # newer than some databases
                 if column not in [r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")]:
                     self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
             self.db.execute("UPDATE games SET status='waiting' WHERE status='running'")
@@ -77,7 +82,7 @@ class Store:
 
     def counts(self):
         return self.all("SELECT (SELECT COUNT(*) FROM games) games, (SELECT COUNT(*) FROM mistakes m "
-                        "JOIN games g ON g.id=m.game_id WHERE g.side IN ('both', m.color)) mistakes")[0]
+                        f"JOIN games g ON g.id=m.game_id WHERE {MINE}) mistakes")[0]
 
     def all(self, sql, args=()):
         with self.lock:
@@ -94,16 +99,20 @@ class Store:
         self.run("INSERT INTO settings VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
                  (key, value))
 
-    def guess_side(self, white, black):
-        """Reuse the player's name from games where they already said who they are."""
-        mine = {r["n"].lower() for r in self.all(
-            "SELECT white n FROM games WHERE side='white' UNION SELECT black FROM games WHERE side='black'")
+    def my_names(self):
+        """The player's names: from the settings, and from games where they already said who they are."""
+        return {r["n"].lower() for r in self.all(
+            "SELECT white n FROM games WHERE side='white' UNION SELECT black FROM games WHERE side='black' "
+            "UNION SELECT value FROM settings WHERE key IN ('lichess','chesscom')")
             if r["n"] and r["n"] != "?"}
+
+    def guess_side(self, white, black):
+        mine = self.my_names()
         w, b = white.lower() in mine, black.lower() in mine
         return "white" if w and not b else "black" if b and not w else "both"
 
-    def add_game(self, game, side, level):
-        """-> (id, True if new)"""
+    def add_game(self, game, side, level, guest=None):
+        """-> (id, True if new). `guest`: played by other people; None works it out from the names."""
         h = game.headers
         white, black = h.get("White", "?"), h.get("Black", "?")
         moves = " ".join(m.uci() for m in game.mainline_moves())
@@ -119,10 +128,12 @@ class Store:
                 return found[0]["id"], False
             if side not in ("white", "black", "both"):
                 side = self.guess_side(white, black)
+                if guest is None:
+                    guest = bool(self.my_names())
             cur = self.run(
-                "INSERT INTO games(key,pgn,white,black,result,date,event,side,level) VALUES(?,?,?,?,?,?,?,?,?)",
+                "INSERT INTO games(key,pgn,white,black,result,date,event,side,level,guest) VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (key, str(game), white, black, h.get("Result", "*"), h.get("Date", ""),
-                 h.get("Event", ""), side, level))
+                 h.get("Event", ""), side, level, int(side == "both" and bool(guest))))
             return cur.lastrowid, True
 
     def add_times(self, get):
@@ -146,13 +157,22 @@ class Store:
         return done
 
     def games(self):
-        rows = self.all("SELECT id,white,black,result,date,event,side,level,status,error,star,"
+        rows = self.all("SELECT id,white,black,result,date,event,side,level,status,error,star,guest,"
                         "json_extract(analysis,'$.summary') summary, "
                         "json_extract(analysis,'$.plies[#-1].fen') fen, "
                         "json_extract(analysis,'$.plies[#-1].uci') uci FROM games ORDER BY id DESC")
         for r in rows:
+            if not r["fen"]:  # not analysed yet: the last position comes from the moves
+                r["fen"], r["uci"] = self.last_position(r["id"])
             r["summary"] = json.loads(r["summary"]) if r["summary"] else None
         return rows
+
+    def last_position(self, game_id):
+        if game_id not in self.lasts:
+            found = self.all("SELECT pgn FROM games WHERE id=?", (game_id,))
+            end = chess.pgn.read_game(io.StringIO(found[0]["pgn"])).end() if found else None
+            self.lasts[game_id] = (end.board().fen(), end.move.uci() if end.move else "") if end else (chess.STARTING_FEN, "")
+        return self.lasts[game_id]
 
     def game(self, game_id):
         rows = self.all("SELECT * FROM games WHERE id=?", (game_id,))
@@ -195,4 +215,4 @@ class Store:
                         "ELSE json_extract(g.analysis,'$.plies['||(m.ply-2)||'].fen') END before, "
                         "CASE m.ply WHEN 1 THEN NULL ELSE json_extract(g.analysis,'$.plies['||(m.ply-2)||'].uci') END last "
                         "FROM mistakes m JOIN games g ON g.id=m.game_id "
-                        "WHERE g.side IN ('both', m.color) ORDER BY m.game_id DESC, m.ply")
+                        f"WHERE {MINE} ORDER BY m.game_id DESC, m.ply")

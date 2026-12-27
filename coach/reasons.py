@@ -141,6 +141,14 @@ def shelter(before, move):
             and abs(chess.square_rank(move.from_square) - home) <= 2)
 
 
+def danger(board, color):
+    """How many enemy pieces reach the squares next to this king."""
+    hits = set()
+    for sq in board.attacks(board.king(color)):
+        hits |= {s for s in board.attackers(not color, sq) if board.piece_type_at(s) not in (chess.PAWN, chess.KING)}
+    return len(hits)
+
+
 def reasons(before, played, best):
     """Reasons from the moves themselves, for `compare` to rank with the others."""
     size, me, out = min(len(played), len(best)), before.turn, []
@@ -153,12 +161,103 @@ def reasons(before, played, best):
         out += early(before, played[0], best[0])
     if few(before):
         out += late(before, played[0], best[0], bad, good)
+    if not few(before) and before.pieces(chess.QUEEN, not me) and bad.pieces(chess.QUEEN, not me) and not good.pieces(chess.QUEEN, not me) and not good.pieces(chess.QUEEN, me) \
+            and bad.king(me) is not None and danger(bad, me) > danger(good, me):
+        out.append((3.1, "King safety", "lets the king come under fire",
+                    f"In the better line the queens come off the board. Here {side(not me)} keeps the queen and can go after the king."))
     if size >= 4:
         count = lambda b: len(b.pieces(chess.PAWN, me)) - len(b.pieces(chess.PAWN, not me))
         same = all(len(bad.pieces(k, c)) == len(good.pieces(k, c)) for k in range(2, 6) for c in (True, False))
         if same and count(good) > count(bad) and not any(end_of(before, x[:size - 1]).is_capture(x[size - 1]) for x in (played, best)):
             out.append((3.4, "Lost material", "costs a pawn in the long run", f"{(size + 1) // 2} moves later {side(me)} has fewer pawns than in the better line."))
     return out
+
+
+def together(board, squares):
+    """'the queen on a6 and the knight on b4', the strongest first and three at most."""
+    from .explain import VALUE, at
+    names = [at(board, s) for s in sorted(squares, key=lambda s: (-VALUE[board.piece_type_at(s)], s))[:3]]
+    return " and ".join(names)
+
+
+def castles_on(before, line):
+    """The move number on which the player castles in this line."""
+    b = before.copy(stack=False)
+    for move in line:
+        if b.turn == before.turn and b.is_castling(move):
+            return b.fullmove_number
+        b.push(move)
+
+
+TIMES = {1: "once", 2: "twice"}
+
+
+def often(n):
+    return TIMES.get(n, f"{n} times")
+
+
+def gains(board, color):
+    """The most `color` could win with one capture if it were their move."""
+    from .motifs import exchange
+    b = board.copy(stack=False)
+    b.turn, b.ep_square = color, None
+    return max((exchange(b, s) for s in chess.SquareSet(b.occupied_co[not color] & ~b.kings)), default=0)
+
+
+def new_threat(before, move, best, reply):
+    """`threat`, unless the better move would have allowed the same one without an answer to it."""
+    after, good = end_of(before, [move]), end_of(before, [best])
+    found = threat(after, reply)
+    if found and reply in good.legal_moves and (same := threat(good, reply)) and same[0] >= found[0] and gains(good, before.turn) <= same[0]:
+        return None
+    return found
+
+
+def threat(after, reply):
+    """What the opponent's answer threatens that was not possible before it: mate, or winning something.
+
+    Found by letting the opponent move twice in a row. -> (points, near the king, sentence) or None"""
+    from .explain import VALUE, at
+    from .motifs import exchange
+    enemy, me = after.turn, not after.turn
+    there = after.copy(stack=False)
+    there.push(reply)
+    if there.is_check() or there.is_game_over():
+        return None  # no quiet threat: the check itself is the point
+    if after.is_capture(reply) and exchange(there, reply.to_square):
+        return None  # it is simply taken back
+    again = there.copy(stack=False)
+    again.turn, again.ep_square = enemy, None
+    if again.status() != chess.STATUS_VALID:
+        return None
+    san, who, king = after.san(reply), side(enemy), there.king(me)
+    for move in again.legal_moves:
+        b = again.copy(stack=False)
+        b.push(move)
+        if b.is_checkmate():
+            old = after.copy(stack=False)
+            if move in old.legal_moves:
+                old.push(move)
+                if old.is_checkmate():
+                    continue
+            return 100, True, f"The answer is {san}, and it threatens mate with {again.san(move)}."
+    best = None
+    for sq in chess.SquareSet(there.occupied_co[me] & ~there.kings):
+        gain = exchange(again, sq)
+        if gain < 1 or gain <= exchange(after, sq):
+            continue
+        close = there.piece_type_at(sq) == chess.PAWN and chess.square_distance(sq, king) <= 2
+        if best is None or (gain, close) > best[:2]:
+            best = gain, close, sq
+    if not best:
+        return None
+    gain, close, sq = best
+    hits, guards = len(there.attackers(enemy, sq)), len(there.attackers(me, sq))
+    beside = f", close to {side(me)}'s king" if close and king is not None and not few(there) else ""
+    cheap = min((there.piece_type_at(s) for s in there.attackers(enemy, sq)), key=VALUE.get)
+    odds = (f"A {chess.piece_name(cheap)} is worth less, so defending does not help." if guards and VALUE[cheap] < VALUE[there.piece_type_at(sq)] else
+            f"It is attacked {often(hits)} and " + (f"defended {often(guards)}." if guards else "not defended."))
+    return gain, bool(beside), f"The answer is {san}. {who} now wants to take {at(there, sq)}{beside}. {odds}"
 
 
 def strong_reply(after, reply):
@@ -172,8 +271,8 @@ def strong_reply(after, reply):
 # The lesson that teaches each kind of mistake. A pair is (in the first ten moves, later); endgames come first.
 LESSON = {
     "Fork": "middle/fork", "Pin": "middle/lines", "Skewer": "middle/lines", "Discovered attack": "middle/discovered",
-    "Removed defender": "middle/defender", "Hanging piece": "middle/scan", "Unequal trade": "middle/scan", "Lost material": "middle/scan",
-    "Trapped piece": "middle/scan", "Strong reply": "middle/scan", "Missed tactic": "middle/scan", "Promotion": "ending/passed", "Passed pawn": "ending/passed",
+    "Removed defender": "middle/defender", "Hanging piece": "middle/scan", "Unequal trade": "middle/count", "Lost material": "middle/count",
+    "Trapped piece": "middle/trapped", "Strong reply": "middle/scan", "Missed tactic": "middle/scan", "Promotion": "ending/passed", "Passed pawn": "ending/passed",
     "King activity": "ending/active", "King safety": ("opening/king", "middle/king"), "Allowed mate": "middle/king", "Missed mate": "middle/king",
     "Lost initiative": "middle/king", "Development": "opening/develop", "Centre control": ("opening/centre", "middle/break"),
     "Piece activity": "middle/worst", "Pawn structure": "middle/weak", "Positional": ("opening/after", "middle/plan"),

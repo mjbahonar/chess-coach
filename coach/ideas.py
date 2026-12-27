@@ -3,10 +3,13 @@ from datetime import date
 
 import chess
 
-from .ideas_book import LESSONS, PLANS
+from .ideas_book import LESSONS as FIRST, PLANS
+from .ideas_more import ASK, MORE, TEACH
 from .practice import describe
 
 PARTS = {"opening": "Opening", "middle": "Middlegame", "ending": "Endgame"}  # the names the report uses
+LEVELS = ["Easy", "Medium", "Hard"]
+LESSONS = sorted([x | {"quiz": x["quiz"] + ASK.get(f"{x['part']}/{x['id']}", [])} for x in FIRST] + MORE, key=lambda x: LEVELS.index(x["level"]))
 THEMES = {t for x in LESSONS for t in x["themes"]}
 BY_ID = {(x["part"], x["id"]): x for x in LESSONS}
 
@@ -97,7 +100,10 @@ def lesson(store, part, lesson_id):
         after.push(moves[0])
         quiz.append(describe(board) | {"last": last(board), "color": "white" if board.turn else "black", "task": say(task), "why": say(why),
                                        "right": {m.uci(): fen_after(board, m) for m in moves}, "san": board.san(moves[0]), "then": played(after, then)})
-    return {"part": part, "id": x["id"], "name": say(x["name"]), "about": say(x["about"]), "remember": say(x["remember"]), "themes": x["themes"],
+    row = [y for y in LESSONS if y["part"] == part]
+    after = row[(row.index(x) + 1) % len(row)]
+    hello, slip = TEACH[f"{part}/{x['id']}"]
+    return {"part": part, "hello": say(hello), "slip": say(slip), "next": {"id": after["id"], "name": say(after["name"])}, "id": x["id"], "name": say(x["name"]), "about": say(x["about"]), "remember": say(x["remember"]), "themes": x["themes"],
             "steps": steps, "quiz": quiz}
 
 

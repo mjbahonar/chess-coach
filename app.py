@@ -1,23 +1,28 @@
 """Chess Coach: offline game review in the browser. Run: python app.py"""
 import argparse
 import hashlib
+import io
 import json
+import platform
 import re
 import socket
 import sqlite3
+import sys
 import threading
 import time
 import traceback
 import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib import metadata
 from pathlib import Path
 
 import chess
+import chess.pgn
 
 from coach import downloads as dl
 from coach import engine as eng
-from coach import chesscom, endgames, history, ideas, library, lichess, openings, paths, play, ranks, report, today
+from coach import chesscom, endgames, found as own_games, history, ideas, learned, library, lichess, online, openings, paths, play, ranks, report, shortcuts, spot, today, traps
 from coach.explain import VERSION
 from coach.motifs import enrich, story
 from coach.practice import BROWSE, Practice
@@ -26,15 +31,27 @@ from coach.store import Store, check
 ROOT = Path(__file__).resolve().parent
 STATIC = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"),
           "/fa.js": ("fa.js", "text/javascript"), "/easy.js": ("easy.js", "text/javascript"),
-          "/teen.js": ("teen.js", "text/javascript"), "/coaches.js": ("coaches.js", "text/javascript"),
+          "/teen.js": ("teen.js", "text/javascript"), "/teacher.js": ("teacher.js", "text/javascript"), "/coaches.js": ("coaches.js", "text/javascript"),
           "/style.css": ("style.css", "text/css"), "/logo.svg": ("logo.svg", "image/svg+xml")}
 # Read once at start, so page and server always belong to the same version.
 PAGES = {url: (ROOT / "static" / file).read_bytes() for url, (file, _) in STATIC.items()}
 BUILD = hashlib.sha256(b"".join(PAGES.values()) + b"".join(
     p.read_bytes() for p in [ROOT / "app.py", *sorted((ROOT / "coach").glob("*.py"))])).hexdigest()[:12]
+PACKAGES = {d.metadata["Name"]: d.version for d in metadata.distributions() if d.metadata["Name"] in ("chess", "backports.zstd")}
 MAX_BODY = 10 * 1024 * 1024
 MAX_GAMES = 200
-SETTINGS = {"theme", "hints", "lichess", "chesscom", "level", "count", "lang", "glide", "sound", "g_warn", "g_ahead", "g_clock", "g_talk", "g_turn", "g_who", "g_white", "g_black", "tone", "band", "later"}
+LOOKS = {"mode": ("system", "light", "dark"), "colour": ("sage", "blue", "sand"), "board": ("theme", "sage", "blue", "wood", "grey"),
+         "pieces": ("staunty", "classic", "modern")}  # the first of each is the usual one
+SETTINGS = {*LOOKS, "theme", "hints", "lichess", "chesscom", "level", "count", "lang", "glide", "sound", "g_warn", "g_ahead", "g_clock", "g_talk", "g_turn", "g_who", "g_white", "g_black", "tone", "band", "later"}
+
+
+def looks(saved):
+    """How the page should look, for the attributes of <html>. A dark mode chosen before "System" existed is kept."""
+    saved = {**saved, "mode": saved.get("mode") or ("dark" if saved.get("theme") == "dark" else "")}
+    out = {name: saved[name] if saved.get(name) in known else known[0] for name, known in LOOKS.items()}
+    if out["mode"] != "system":
+        out["theme"] = out["mode"]
+    return out
 
 
 class Stopped(Exception):
@@ -81,13 +98,22 @@ class Worker(threading.Thread):
         except Exception as exc:  # old texts stay usable
             print("Could not update old explanations:", exc)
         while not self.closing:
-            rows = self.store.all("SELECT id FROM games WHERE status='waiting' ORDER BY id LIMIT 1")
-            if not rows:
-                if not self.probe_old():
+            try:
+                rows = self.store.all("SELECT id FROM games WHERE status='waiting' ORDER BY id LIMIT 1")
+                if rows:
+                    self.analyse(rows[0]["id"])
+                elif not self.probe_old():
                     self.wake.wait()
                     self.wake.clear()
-                continue
-            self.analyse(rows[0]["id"])
+            except sqlite3.Error as exc:  # another program holds the file: the queue must go on afterwards
+                if self.closing:
+                    break
+                print("The database could not be used, trying again:", exc)
+                time.sleep(1)
+                try:  # a game whose result could not be saved is analysed again
+                    self.store.run("UPDATE games SET status='waiting' WHERE status='running'")
+                except sqlite3.Error:
+                    pass
 
     def probe_old(self):
         """Look for great and brilliant moves in one game analysed before the app knew them. False when none is left."""
@@ -177,11 +203,20 @@ class Handler(BaseHTTPRequestHandler):
                          "folder": str(paths.DATA), "others": [
                              dl.file_info(p) for p in sorted(paths.DATA.glob("*.db")) if p.resolve() != self.store.path]},
             "engine": {**dl.file_info(engine), "version": eng.engine_name(engine)} if engine else None,
-            "puzzles": dl.file_info(paths.PUZZLES),
+            "puzzles": dl.file_info(paths.place("puzzles")),
             "openings": dl.file_info(library.path()), "explorer": library.about(),
-            "endgames": dl.folder_info(paths.TABLES, "*.rtb?"), "tables_ready": endgames.ready(),
-            "downloads": self.downloads.state,
+            "endgames": dl.folder_info(paths.place("endgames"), "*.rtb?"), "tables_ready": endgames.ready(),
+            "downloads": self.downloads.state, "sources": dl.SOURCES,
+            "chosen": {k: {"path": str(p), "there": p.exists()} for k in dl.SOURCES if (p := paths.address(k))},
+            "program": {"folder": str(ROOT), "downloads": str(paths.DOWNLOADS), "data": str(paths.DATA),
+                        "python": platform.python_version(), "python_path": sys.executable, "packages": PACKAGES, "zstd": bool(dl.zstd)},
         }
+
+    @staticmethod
+    def first_start():
+        """Show the set-up window? Once, and only when something can still be downloaded."""
+        return not paths.config().get("setup") and not (
+            eng.find_engine() and paths.place("puzzles").exists() and library.path().exists() and endgames.ready())
 
     def log_message(self, *args):
         pass
@@ -249,7 +284,8 @@ class Handler(BaseHTTPRequestHandler):
         level = str(body.get("level"))
         level = level if level in eng.LEVELS else "normal"
         # Newest first in Lichess files; add in reverse so the list shows them in order.
-        added = [self.store.add_game(g, side_of(g), level) for g in reversed(games)]
+        guest = True if body.get("guest") or body.get("side") == "both" else None
+        added = [self.store.add_game(g, side_of(g), level, guest) for g in reversed(games)]
         if body.get("later"):  # only keep them; they can be analysed another time
             for game_id, new in added:
                 if new:
@@ -306,21 +342,22 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/":
                     saved = store.settings()
                     html = '<html lang="fa" dir="rtl"' if saved.get("lang") == "fa" else '<html lang="en"'
-                    if saved.get("theme") in ("light", "dark"):
-                        html += f' data-theme="{saved["theme"]}"'
+                    for name, value in looks(saved).items():
+                        html += f' data-{name}="{value}"'
                     html += f' data-tone="{saved["tone"] if saved.get("tone") in ("exact", "teen") else "easy"}"'
                     data = data.replace(b'<html lang="en">', f"{html}>".encode())
                 return self.send(data, ctype)
-            if m := re.fullmatch(r"/staunty/([wb])([PNBRQK])\.svg", path):
-                return self.send((ROOT / "static" / "pieces" / f"{m[1]}{m[2]}.svg").read_bytes(), "image/svg+xml",
+            if m := re.fullmatch(r"/pieces/(staunty|classic|modern)/([wb][PNBRQK]\.svg)", path):
+                return self.send((ROOT / "static" / "pieces" / m[1] / m[2]).read_bytes(), "image/svg+xml",
                                  extra=[("Cache-Control", "max-age=604800")])
-            if m := re.fullmatch(r"/(fonts/Vazirmatn-(?:Regular|Medium|SemiBold)\.ttf|flags/(?:fa|en)\.svg|coaches/(?:exact|easy|teen)\.svg)", path):
+            if m := re.fullmatch(r"/(fonts/Vazirmatn-(?:Regular|Medium|SemiBold)\.ttf|flags/(?:fa|en)\.svg|coaches/(?:exact|easy|teen|teacher(?:-(?:happy|proud|think|oops|sly))?)\.svg)", path):
                 return self.send((ROOT / "static" / m[1]).read_bytes(), "font/ttf" if path.endswith("ttf") else "image/svg+xml",
                                  extra=[("Cache-Control", "max-age=604800")])
             if path == "/api/status":
-                return self.send({"app": "chess-coach", "build": BUILD, "engine": bool(eng.find_engine())})
+                return self.send({"app": "chess-coach", "build": BUILD, "engine": bool(eng.find_engine()), "setup": self.first_start()})
             if path == "/api/settings":
-                return self.send(store.settings())
+                saved = store.settings()
+                return self.send({**saved, "looks": looks(saved)})
             if path == "/api/system":
                 return self.send(self.system())
             if path == "/api/play":
@@ -336,6 +373,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send({"lessons": ideas.overview(store, m[1]), "own": len(Practice(store).own_part(ideas.PARTS[m[1]]))})
             if path == "/api/ideas":
                 return self.send(ideas.names(store))
+            if path == "/api/shortcuts":
+                return self.send(shortcuts.found())
+            if path == "/api/learn":
+                return self.send(learned.overview(store))
+            if path == "/api/learned":
+                return self.send({"items": learned.items(store)})
+            if path == "/api/traps":
+                return self.send({"traps": traps.overview(store, ideas.words(store))})
             if path == "/api/today":
                 return self.send(today.overview(store))
             if path == "/api/history/games":
@@ -358,9 +403,8 @@ class Handler(BaseHTTPRequestHandler):
             if not game:
                 return self.fail("That game no longer exists.", 404)
             if method == "GET" and m[2]:
-                if not game["analysis"]:
-                    return self.fail("This game has not been analysed yet.")
-                return self.send(eng.annotated_pgn(game["pgn"], game["analysis"]), "application/x-chess-pgn",
+                notes = eng.annotated_pgn(game["pgn"], game["analysis"]) if game["analysis"] else game["pgn"]
+                return self.send(notes, "application/x-chess-pgn",
                                  extra=[("Content-Disposition", f'attachment; filename="game-{game["id"]}.pgn"')])
             if method == "GET":
                 return self.send(enrich(game))
@@ -387,7 +431,8 @@ class Handler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/api/times":
             return self.send({"updated": store.add_times(lichess.with_clocks)})
         if method == "POST" and path == "/api/import":
-            games = eng.read_games(str(body.get("pgn") or ""))
+            text = str(body.get("pgn") or "")
+            games = eng.read_games(online.by_link(text) or text)
             if len(games) > MAX_GAMES:
                 raise ValueError(f"That file has {len(games)} games; import at most {MAX_GAMES} at a time.")
             return self.add(games, lambda g: body.get("side"), body)
@@ -397,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
             except (TypeError, ValueError):
                 count = 10
             text, user = {"lichess": lichess, "chesscom": chesscom}[m[1]].fetch(str(body.get("source") or ""), count)
-            games = eng.read_games(text, skip_bad=True)
+            games = eng.read_games(text, skip_bad=True)[:max(1, count)]  # Lichess may send a few more than asked
             if user:
                 store.set_setting(m[1], user)
 
@@ -434,6 +479,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.downloads.cancel(m[1])
             else:
                 self.downloads.start(m[1])
+            return self.send({"ok": True})
+        if method == "POST" and (m := re.fullmatch(r"/api/files/(engine|puzzles|openings|endgames)", path)):
+            dl.use(m[1], body.get("path"))
+            return self.send({"ok": True})
+        if method == "POST" and path == "/api/setup":  # the set-up window was closed
+            paths.save_config(setup=True)
             return self.send({"ok": True})
         if method == "POST" and path in ("/api/play/hint", "/api/play/check"):
             board = play.setup(str(body.get("start") or ""), body.get("moves"))
@@ -505,15 +556,31 @@ class Handler(BaseHTTPRequestHandler):
             if m[1] == "result":
                 return self.send(endgames.result(store, str(body.get("topic")), bool(body.get("right"))))
             return self.send({"step": endgames.step, "hint": endgames.hint, "show": endgames.show}[m[1]](body))
+        if method == "POST" and path == "/api/found/game":
+            number = body.get("id")
+            rows = store.all("SELECT * FROM games WHERE id=? AND analysis IS NOT NULL", (number,)) if type(number) is int and 0 < number < 1 << 60 else []
+            if not rows:
+                return self.fail("That game no longer exists.", 404)
+            header = chess.pgn.read_headers(io.StringIO(rows[0]["pgn"]))
+            return self.send(spot.identify(rows[0] | {"opening": header.get("Opening", "")}, ideas.words(store)))
+        if method == "POST" and path == "/api/found":
+            return self.send(own_games.look(store, str(body.get("kind")), str(body.get("name"))))
         if method == "POST" and path == "/api/ideas/lesson":
             return self.send(ideas.lesson(store, str(body.get("part")), str(body.get("id"))))
         if method == "POST" and path == "/api/ideas/result":
-            found = ideas.result(store, str(body.get("part")), str(body.get("id")), bool(body.get("right")))
+            answer = ideas.result(store, str(body.get("part")), str(body.get("id")), bool(body.get("right")))
             today.lesson_done(store, str(body.get("part")), str(body.get("id")))
-            return self.send(found)
+            return self.send(answer)
+        if method == "POST" and path == "/api/shortcuts":
+            shortcuts.switch(str(body.get("where")), bool(body.get("on")))
+            return self.send(shortcuts.found())
         if method == "POST" and path == "/api/today/done":
             today.done(store, str(body.get("step")))
             return self.send(today.overview(store))
+        if method == "POST" and path == "/api/traps/guard":
+            t, say = traps.find(str(body.get("id"))), ideas.words(store)
+            return self.send({"id": t["id"], "name": say(t["name"]), "how": say(t["how"]), "avoid": say(t["avoid"]), "quiz": [traps.guard(t, say)],
+                              "next": next(({"id": x["id"], "name": say(x["name"])} for x in traps.after(store.all("SELECT key, box FROM drills")) if x is not t), None)})
         if method == "POST" and path == "/api/openings/line":
             return self.send(openings.drill(store, str(body.get("key"))))
         if method == "POST" and path == "/api/openings/result":
@@ -527,7 +594,10 @@ class Handler(BaseHTTPRequestHandler):
             openings.remove(store, int(m[1]))
             return self.send({"ok": True})
         if method == "POST" and path == "/api/board":  # a position or a game for the analysis board
-            return self.send(play.read_position(str(body.get("text") or "")))
+            text = str(body.get("text") or "")
+            return self.send(play.read_position(online.by_link(text) or text))
+        if method == "POST" and path == "/api/player":  # games of any player, to look through
+            return self.send(online.latest(str(body.get("site")), body.get("source"), body.get("count")))
         if method == "POST" and path == "/api/board/lines":
             board = play.setup(str(body.get("start") or ""), body.get("moves"))
             try:
@@ -544,8 +614,8 @@ class Handler(BaseHTTPRequestHandler):
         if method == "POST" and path == "/api/practice/result":
             return self.send(Practice(store).result(str(body.get("key")), bool(body.get("right")), body.get("seconds")))
         if method == "POST" and path == "/api/reveal":
-            target = {"database": store.path, "engine": eng.find_engine(), "puzzles": paths.PUZZLES,
-                      "openings": library.path(), "endgames": next(iter(sorted(paths.TABLES.glob("*.rtbw"))), None)}.get(str(body.get("what")))
+            target = {"database": store.path, "engine": eng.find_engine(), "puzzles": paths.place("puzzles"), "app": ROOT / "start.bat", "downloads": paths.DOWNLOADS,
+                      "openings": library.path(), "endgames": next(iter(sorted(paths.place("endgames").glob("*.rtbw"))), None)}.get(str(body.get("what")))
             if not target or not Path(target).exists():
                 raise ValueError("That file no longer exists.")
             dl.reveal(target)
@@ -670,6 +740,7 @@ def main():
         paths.save_config(port=port)
         print(f"Chess Coach is running at {url}\nClose this window to stop it.", flush=True)
     if not args.no_browser:
+        shortcuts.refresh()
         webbrowser.open(url)
     if server:
         try:

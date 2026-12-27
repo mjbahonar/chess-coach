@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import threading
 from pathlib import Path
 
 HOME = Path(os.environ.get("CHESS_COACH_HOME") or Path(__file__).resolve().parent.parent)
@@ -39,6 +40,35 @@ def tidy():
             pass
 
 
+def own(kind):
+    """Where the app itself puts a download."""
+    return {"engine": ENGINE, "puzzles": PUZZLES, "openings": OPENINGS / "openings.db", "endgames": TABLES}[kind]
+
+
+def address(kind):
+    """The address of a file the user already had, or None."""
+    chosen = config().get("files")
+    text = chosen.get(kind) if isinstance(chosen, dict) else None
+    return Path(text) if isinstance(text, str) and text else None
+
+
+def place(kind):
+    """The file or folder in use: the user's own one while it is there, else the app's."""
+    chosen = address(kind)
+    return chosen if chosen and chosen.exists() else own(kind)
+
+
+def point(kind, path=None):
+    """Use the file at this address from now on. None: the app's own one."""
+    with _lock:
+        chosen = config().get("files")
+        chosen = {k: v for k, v in chosen.items() if k != kind} if isinstance(chosen, dict) else {}
+        save_config(files={**chosen, kind: str(path)} if path else chosen)
+
+
+_lock = threading.RLock()
+
+
 def config():
     try:
         found = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -48,5 +78,12 @@ def config():
 
 
 def save_config(**values):
-    DATA.mkdir(parents=True, exist_ok=True)
-    CONFIG.write_text(json.dumps({**config(), **values}, indent=1), encoding="utf-8")
+    with _lock:
+        DATA.mkdir(parents=True, exist_ok=True)
+        part = CONFIG.with_name(CONFIG.name + ".new")
+        part.write_text(json.dumps({**config(), **values}, indent=1), encoding="utf-8")
+        try:
+            os.replace(part, CONFIG)
+        except PermissionError:  # somebody reads it at this moment
+            CONFIG.write_text(part.read_text(encoding="utf-8"), encoding="utf-8")
+            part.unlink(missing_ok=True)

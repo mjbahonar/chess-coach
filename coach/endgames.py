@@ -99,22 +99,29 @@ _open = {"stamp": None, "tables": None}
 _lock = threading.RLock()
 
 
-def files():
-    return {f.name for f in paths.TABLES.glob("*.rtb?")} if paths.TABLES.is_dir() else set()
+def files(folder=None):
+    folder = folder or paths.place("endgames")
+    return {f.name for f in folder.glob("*.rtb?")} if folder.is_dir() else set()
 
 
-def ready():
+def missing(folder=None):
+    """The tables the drills need that are not in the folder."""
     small, more, results = needed()
-    return files() >= {f"{n}.rtb{x}" for n in small | more for x in "wz"} | {f"{n}.rtbw" for n in results}
+    return ({f"{n}.rtb{x}" for n in small | more for x in "wz"} | {f"{n}.rtbw" for n in results}) - files(folder)
+
+
+def ready(folder=None):
+    return not missing(folder)
 
 
 def tables():
-    here = files()
+    folder = paths.place("endgames")
+    here = files(folder)
     with _lock:
-        stamp = (str(paths.TABLES), len(here))
+        stamp = (str(folder), len(here))
         if _open["stamp"] != stamp:
             close()
-            _open.update(stamp=stamp, tables=chess.syzygy.open_tablebase(str(paths.TABLES)) if here else chess.syzygy.Tablebase())
+            _open.update(stamp=stamp, tables=chess.syzygy.open_tablebase(str(folder)) if here else chess.syzygy.Tablebase())
         return _open["tables"]
 
 

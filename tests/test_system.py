@@ -20,6 +20,7 @@ import app
 from coach import downloads as dl
 from coach import engine as eng
 from coach import paths
+from coach.motifs import enrich
 from coach.store import Store, check
 
 
@@ -98,12 +99,39 @@ class Requests(Temp):
                     self.assertIn(f'data-tone="{used}">', get("/")[1])
                     self.assertEqual(get(f"/coaches/{used}.svg")[0], 200)
                 self.assertEqual(get("/coaches/nobody.svg")[0], 404)
+                for name in ("staunty", "classic", "modern"):
+                    for piece in (c + p for c in "wb" for p in "KQRBNP"):
+                        status, svg = get(f"/pieces/{name}/{piece}.svg")
+                        self.assertTrue(status == 200 and "viewBox" in svg.split(">")[0] and " width=" not in svg.split(">")[0], (name, piece))
+                self.assertEqual(get("/pieces/other/wK.svg")[0], 404)
+                H.store.set_setting("board", '"><script>')
+                H.store.set_setting("colour", "blue")
+                page = get("/")[1]
+                self.assertTrue('data-mode="system"' in page and 'data-colour="blue"' in page and 'data-board="theme"' in page)
+                self.assertNotIn("data-theme=", page.split(">")[1])  # the browser knows what the system uses
+                H.store.set_setting("mode", "dark")
+                self.assertIn('data-theme="dark"', get("/")[1])
             finally:
                 server.shutdown()
                 server.server_close()
                 H.worker.close()
                 H.store.close()
                 H.store = H.worker = None
+
+    def test_a_game_without_an_analysis_can_be_seen(self):
+        store = Store(self.home / "plain.db")
+        try:
+            pgn = '[White "Ann"]\n[Black "Bob"]\n[Result "0-1"]\n\n1. f3 {[%clk 0:01:00]} e5 2. g4 Qh4# 0-1'
+            store.run("INSERT INTO games(key, pgn, white, black, result, date, event, side, level, status) VALUES('k',?,?,?,?,'','','white','quick','stopped')", (pgn, "Ann", "Bob", "0-1"))
+            row = store.games()[0]
+            self.assertEqual((row["uci"], row["fen"].split()[0]), ("d8h4", "rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR"))
+            game = enrich(store.game(row["id"]))
+            self.assertTrue(game["plain"])
+            self.assertEqual([p["san"] for p in game["analysis"]["plies"]], ["f3", "e5", "g4", "Qh4#"])
+            self.assertTrue(all(not p["cls"] and "why" not in p and p["legal"] is not None for p in game["analysis"]["plies"]))
+            self.assertIsNone(store.all("SELECT analysis FROM games")[0]["analysis"])
+        finally:
+            store.close()
 
     def test_bad_input_gets_an_answer(self):
         import http.client
@@ -126,6 +154,13 @@ class Requests(Temp):
                 H.worker.close()
                 H.store.close()
                 H.store = H.worker = None
+
+
+class Looks(unittest.TestCase):
+    def test_old_choice(self):
+        self.assertEqual(app.looks({"theme": "dark"})["mode"], "dark")
+        self.assertEqual(app.looks({"theme": "light"}), {"mode": "system", "colour": "sage", "board": "theme", "pieces": "staunty"})
+        self.assertEqual(app.looks({"theme": "dark", "mode": "system"})["mode"], "system")
 
 
 class Databases(Temp):

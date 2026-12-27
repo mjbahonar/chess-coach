@@ -135,6 +135,7 @@ class Engine(unittest.TestCase):
         out = play.evals("", moves, 0, None)
         self.assertEqual(len(out), 6)
         self.assertEqual(out[-1]["cls"], "blunder")
+        self.assertEqual(len({x["fen"] for x in out}), len(out))  # the chart needs them for the parts of the game
         self.assertEqual(play.evals("", moves, 5, out[4]["win"])[0]["cls"], "blunder")
         for bad in (-1, 7, "1", None, True):
             self.assertRaises(ValueError, play.evals, "", moves, bad, None)

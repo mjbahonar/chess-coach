@@ -1,5 +1,8 @@
 """Run: .venv\\Scripts\\python -m unittest discover tests"""
+import contextlib
+import io
 import re
+import sqlite3
 import sys
 import tempfile
 import threading
@@ -35,6 +38,23 @@ class Explain(unittest.TestCase):
         after.push(mv)
         args = dict(mate_before=None, mate_after=None, win_before=50, win_after=10) | kw
         return explain(b, mv, line(b, best), line(after, reply), **args)
+
+    def test_answer_that_threatens(self):
+        w = self.check("r4rk1/pppbppbp/2n1q1p1/8/8/2NPPNP1/PPP1Q1BP/2KR3R w - - 3 12", "Rhe1", "Ng5 Qg4 Qxg4 Bxg4 Rde1 Bd7 h4 b6",
+                       "Nb4 Nd4 Qa6 a4 Bxa4 Bxb7 Qxb7 Nxa4", win_before=49, win_after=26)
+        self.assertEqual(w["text"], "The answer is Nb4. Black now wants to take the pawn on a2, close to White's king. It is attacked twice and defended once.")
+        self.assertEqual(w["theme"], "King safety")
+        self.assertIn("the queens come off the board", w["points"][0])
+
+    def test_castling_names_the_move(self):
+        w = self.check("r1bqkb1r/pppp1ppp/2n5/4p3/2B1P1n1/2N2N2/PPPP1PPP/R1BQ1RK1 b kq - 7 5", "h5", "Be7 Nd5 d6 Re1 O-O h3", "h3 d6 a4 Nd4 d3 Nxf3+",
+                       win_before=58, win_after=50)
+        self.assertEqual(w["text"], "In the better line Black castles on move 7, while here the king is still in the middle.")
+
+    def test_a_piece_that_is_taken_back_is_no_threat(self):
+        from coach.reasons import threat
+        b = chess.Board("4k3/3p4/2p5/1P6/8/8/8/4K3 w - - 0 1")
+        self.assertIsNone(threat(b, b.parse_san("bxc6")))
 
     def test_moved_into_capture(self):
         w = self.check("4k3/8/3p4/8/8/5N2/4P3/4K3 w - - 0 1", "Ne5", "Kd2 Kd7 Kd3", "dxe5 Kd2 Kd7")
@@ -161,6 +181,53 @@ class Stop(unittest.TestCase):
             s.run("UPDATE games SET status='waiting' WHERE id=?", (other,))
             w.analyse(other)
             self.assertEqual(s.game(other)["status"], "done")
+            s.db.close()
+
+
+class Guests(unittest.TestCase):
+    def test_games_of_other_people_are_not_your_mistakes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Store(Path(tmp) / "t.db")
+            game = lambda w, b, moves="1. f3 e5 2. g4 Qh4#": eng.read_games(f'[White "{w}"]\n[Black "{b}"]\n\n{moves} *')[0]
+            row = lambda i: (s.game(i)["side"], s.game(i)["guest"])
+            first, _ = s.add_game(game("A", "B"), "auto", "quick")
+            self.assertEqual(row(first), ("both", 0))  # nobody has said who the player is
+            s.set_setting("lichess", "Me")
+            mine, _ = s.add_game(game("me", "B"), "auto", "quick")
+            other, _ = s.add_game(game("C", "D"), "auto", "quick")
+            self.assertEqual([row(mine), row(other)], [("white", 0), ("both", 1)])
+            for i in (first, mine, other):
+                s.run("INSERT INTO mistakes(game_id,ply,color,san) VALUES(?,3,'white','g4'),(?,4,'black','Qh4#')", (i, i))
+            self.assertEqual({m["game_id"] for m in s.mistakes()}, {first, mine})
+            self.assertEqual(s.counts()["mistakes"], 3)
+            s.run("UPDATE games SET side='black' WHERE id=?", (other,))  # "You played: Black" in Review
+            self.assertEqual([m["ply"] for m in s.mistakes() if m["game_id"] == other], [4])
+            s.close()
+
+
+class Locked(unittest.TestCase):
+    def test_queue_survives_a_locked_database(self):
+        import app
+        with tempfile.TemporaryDirectory() as tmp:
+            s = Store(Path(tmp) / "t.db")
+            gid, _ = s.add_game(eng.read_games("1. d4 d5 *")[0], "both", "quick")
+            real, failed = s.all, []
+
+            def flaky(sql, args=()):
+                if "waiting" in sql and len(failed) < 2:
+                    failed.append(1)
+                    raise sqlite3.OperationalError("database is locked")
+                return real(sql, args)
+            s.all = flaky
+            w = app.Worker(s)
+            with contextlib.redirect_stdout(io.StringIO()):
+                w.start()
+                for _ in range(200):
+                    if s.game(gid)["status"] == "done":
+                        break
+                    time.sleep(0.1)
+                self.assertEqual((s.game(gid)["status"], len(failed)), ("done", 2))
+                self.assertTrue(w.close())
             s.db.close()
 
 

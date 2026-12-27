@@ -1,4 +1,4 @@
-"""Downloads Stockfish and the Lichess puzzle file, only when the user asks for them."""
+"""Downloads Stockfish and the Lichess files when the user asks for them, or uses the ones already on the computer."""
 import csv
 import hashlib
 import io
@@ -7,6 +7,7 @@ import os
 import platform
 import re
 import shutil
+import sqlite3
 import subprocess
 import threading
 import time
@@ -16,12 +17,15 @@ from pathlib import Path
 
 import chess
 
-from . import endgames, library, paths
+from . import endgames, engine as eng, library, paths
 
 try:
     from compression import zstd
 except ImportError:  # before Python 3.14
-    zstd = None
+    try:
+        from backports import zstd
+    except ImportError:
+        zstd = None
 
 PUZZLE_URL = "https://database.lichess.org/lichess_db_puzzle.csv.zst"
 STOCKFISH_API = "https://api.github.com/repos/official-stockfish/Stockfish/releases/latest"
@@ -33,6 +37,9 @@ GAMES_LIST = "https://database.lichess.org/standard/list.txt"
 GAMES_FILE = re.compile(r"https://database\.lichess\.org/standard/lichess_db_standard_rated_(\d{4}-\d{2})\.pgn\.zst")
 GAMES_PART = 80_000_000  # bytes from the start of the newest month; the whole file is 30 GB
 TABLES = "https://tablebase.lichess.ovh/tables/standard/3-4-5-{}/"
+SOURCES = {"engine": "https://stockfishchess.org/download/", "puzzles": "https://database.lichess.org/#puzzles",
+           "openings": "https://github.com/lichess-org/chess-openings", "endgames": "https://tablebase.lichess.ovh/tables/standard/"}  # for people to look at
+NO_ZSTD = "A Python package is missing. Close Chess Coach, connect to the internet and run start.bat again."
 MAGIC = {"w": b"\x71\xe8\x23\x5d", "z": b"\xd7\x66\x0c\xa5"}
 
 
@@ -70,17 +77,20 @@ class Downloads:
             if self.state.get(kind, {}).get("running"):
                 return
             state = self.state[kind] = {"running": True, "done": 0, "total": 0, "error": "", "cancel": False, "reading": False}
-        threading.Thread(target=self.work, args=(job, state), daemon=True).start()
+        threading.Thread(target=self.work, args=(kind, job, state), daemon=True).start()
 
     def cancel(self, kind):
         if kind in self.state:
             self.state[kind]["cancel"] = True
 
-    def work(self, job, state):
+    def work(self, kind, job, state):
         try:
             job(state)
+            paths.point("endgames" if kind == "endgames_all" else kind)  # what was just downloaded is used
         except Cancelled:
             pass
+        except PermissionError:
+            state["error"] = "Download failed: the old file is in use. Wait until the analysis is over and try again."
         except Exception as exc:  # shown on the settings page
             state["error"] = f"Download failed: {exc}"
         finally:
@@ -117,7 +127,7 @@ class Downloads:
     def openings(self, state):
         """The list of named openings, and the first games of the newest month to see what people play."""
         if not zstd:
-            raise OSError("this needs Python 3.14 or newer.")
+            raise OSError(NO_ZSTD)
         names = []
         for letter in "abcde":
             with ask(OPENING_NAMES.format(letter)) as res:
@@ -160,14 +170,14 @@ class Downloads:
             if not good:
                 target.unlink()
                 raise OSError("a table is damaged. Try again.")
-        if not everything and not endgames.ready():
+        if not everything and not endgames.ready(paths.TABLES):
             raise OSError("some tables are missing. Try again.")
 
     def puzzles(self, state):
         self.fetch(PUZZLE_URL, paths.PUZZLES, state)
         if zstd:
             try:
-                sample_puzzles(1)
+                sample_puzzles(1, paths.PUZZLES)
             except ValueError:
                 paths.PUZZLES.unlink()
                 raise OSError("Lichess sent something other than the puzzle file.") from None
@@ -190,6 +200,84 @@ class Downloads:
                 os.replace(part, target)
         finally:
             archive.unlink(missing_ok=True)
+            (paths.ENGINE / "stockfish.exe.part").unlink(missing_ok=True)
+
+
+def use(kind, text):
+    """Use a file or folder that is already on this computer. It stays where it is; an empty address means the app's own file."""
+    text = str(text or "").strip().strip('"').strip()
+    if not text:
+        return paths.point(kind)
+    path = Path(text)
+    if not path.is_absolute():
+        raise ValueError("Enter the full address, for example D:\\Chess")
+    try:
+        if not path.exists():
+            raise ValueError("There is nothing at that address.")
+        found = {"engine": use_engine, "puzzles": use_puzzles, "openings": use_openings, "endgames": use_endgames}[kind](path)
+    except OSError as exc:
+        raise ValueError("Windows does not let Chess Coach read that address.") from exc
+    paths.point(kind, found.resolve())
+
+
+def use_engine(path):
+    if path.is_dir():
+        hits = sorted(f for pattern in ("stockfish*", "*/stockfish*") for f in path.glob(pattern)
+                      if f.is_file() and (f.suffix.lower() == ".exe" if os.name == "nt" else os.access(f, os.X_OK)))
+        if not hits:
+            raise ValueError("Stockfish is not in that folder.")
+        path = hits[0]
+    if os.name == "nt" and path.suffix.lower() != ".exe" or not eng.engine_name(str(path)):
+        raise ValueError("That file does not start as a chess engine.")
+    return path
+
+
+def use_puzzles(path):
+    from .practice import frames  # practice needs this file too
+    if path.is_dir():
+        path = next(iter(sorted(path.glob("*puzzle*.csv.zst"))), None)
+        if not path:
+            raise ValueError("The puzzle file is not in that folder. It is called lichess_db_puzzle.csv.zst")
+    with open(path, "rb") as f:
+        good = bool(frames(f))
+    if not zstd:
+        raise ValueError(NO_ZSTD)
+    try:
+        good = good and bool(sample_puzzles(1, path))
+    except ValueError:
+        good = False
+    if not good:
+        raise ValueError("That is not the puzzle file from Lichess. It is called lichess_db_puzzle.csv.zst")
+    return path
+
+
+def use_openings(path):
+    if path.is_dir():
+        path /= "openings.db"
+        if not path.is_file():
+            raise ValueError("The file openings.db is not in that folder.")
+    try:
+        db = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            good = db.execute("SELECT eco, family, name, moves, san, pos, fen, last, plies, games FROM names").fetchone()
+            db.execute("SELECT pos, uci, band, white, draw, black FROM moves").fetchone()
+            db.execute("SELECT key, value FROM facts").fetchone()
+        finally:
+            db.close()
+    except sqlite3.Error:
+        good = None
+    if not good:
+        raise ValueError("That is not an openings file made by Chess Coach. It is called openings.db")
+    return path
+
+
+def use_endgames(path):
+    path = path if path.is_dir() else path.parent
+    if lost := endgames.missing(path):
+        if not endgames.files(path):
+            raise ValueError("There are no endgame tables in that folder. Their names end in .rtbw and .rtbz")
+        raise ValueError(f"That folder is not complete: {len(lost)} of the tables for the drills are missing.")
+    return path
 
 
 def part_lines(path):
@@ -231,13 +319,13 @@ def reveal(path):
         subprocess.Popen(["xdg-open", str(Path(path).parent)])
 
 
-def sample_puzzles(count=12):
+def sample_puzzles(count=12, path=None):
     """The first puzzles of the downloaded file, set up for the solver to move."""
     if not zstd:
-        raise ValueError("Reading the puzzle file needs Python 3.14 or newer.")
+        raise ValueError(NO_ZSTD)
     out = []
     try:
-        with zstd.open(paths.PUZZLES, "rb") as raw:
+        with zstd.open(path or paths.place("puzzles"), "rb") as raw:
             for row in csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8", newline="")):
                 board = chess.Board(row["FEN"])
                 first = row["Moves"].split()[0]

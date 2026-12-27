@@ -92,7 +92,7 @@ def from_file(angle, level, count, seen):
     if not downloads.zstd:
         return []
     try:
-        with open(paths.PUZZLES, "rb") as f:
+        with open(paths.place("puzzles"), "rb") as f:
             blocks = frames(f)
             if not blocks:
                 return []
@@ -164,9 +164,9 @@ def ladder(level, count=50, theme=None):
     """Puzzles that start easy and get harder, for a run. `theme` keeps only puzzles with it."""
     targets = [max(400, level - 400) + 1250 * i // count for i in range(count)]
     pool = []
-    if downloads.zstd and paths.PUZZLES.exists():
+    if downloads.zstd and paths.place("puzzles").exists():
         try:
-            with open(paths.PUZZLES, "rb") as f:
+            with open(paths.place("puzzles"), "rb") as f:
                 blocks = frames(f)
                 at, size = random.choice(blocks)
                 f.seek(at)
@@ -243,10 +243,8 @@ class Practice:
                 "own_new": sum(not rows.get(k, {}).get("tries") for k in alive),
                 "topics": sorted(([t, n] for t, n in count.items()), key=lambda x: -x[1]),
                 "solved": sum(r["right"] > 0 for r in tried), "tried": len(tried),
-                "file": paths.PUZZLES.exists(),
-                **{name: self.store.all(f"SELECT COUNT(*) n FROM drills WHERE ({which}) AND due IS NOT NULL AND due<=?", (today,))[0]["n"] for name, which in (
-                    ("lines", "key LIKE 'idea/opening/%' OR key NOT LIKE 'end/%' AND key NOT LIKE 'idea/%'"), ("middle", "key LIKE 'idea/middle/%'"),
-                    ("endings", "key LIKE 'idea/ending/%' OR key LIKE 'end/%'"))}}
+                "file": paths.place("puzzles").exists(),
+                "learned": self.store.all("SELECT COUNT(*) n FROM drills WHERE tries>0 AND due<=?", (today,))[0]["n"]}
 
     def own_part(self, part):
         """Your mistakes from the opening, middlegame or endgame, those not tried yet first."""
@@ -377,7 +375,7 @@ class Practice:
         for p in found:
             r = rows.get(f"lichess:{p['id']}")
             p["state"] = "" if not r or not r["tries"] else "solved" if r["right"] else "missed"
-        return {"puzzles": found, "level": level, "file": paths.PUZZLES.exists()}
+        return {"puzzles": found, "level": level, "file": paths.place("puzzles").exists()}
 
     def open_shown(self, puzzle_id, angle):
         key = f"lichess:{puzzle_id}"

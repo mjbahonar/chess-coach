@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+<clipPath id="c"><circle cx="48" cy="48" r="48"/></clipPath>
+<g clip-path="url(#c)">
+<path fill="#4b6b5d" d="M0 0h96v96H0z"/>
+<g fill="none" stroke="#dfe9e3" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" opacity=".75"><path d="M8 24h12M8 30h8M76 20h12v12H76zM82 20v12M76 26h12"/></g>
+<path fill="#6b4a3a" d="M22 44c-3-22 9-33 26-33s29 11 26 33c2 9 1 19-5 25H27c-6-6-7-16-5-25z"/>
+<circle cx="48" cy="10" r="10" fill="#6b4a3a"/><path stroke="#e3b94f" stroke-width="3" stroke-linecap="round" d="M36 5l25 9"/>
+<path fill="#a8485a" d="M8 100c1-19 15-26 40-26s39 7 40 26z"/>
+<path fill="#f6f1e6" d="M36 73l12 13 12-13 3 4-13 15h-4L33 77z"/>
+<path fill="#d9a07c" d="M40 60h16v14l-8 8-8-8z"/><path fill="#c68c69" d="M40 65c4 4 12 4 16 0v3c-4 4-12 4-16 0z"/>
+<path fill="#e9b892" d="M29 38c0-13 7-19 19-19s19 6 19 19v7c0 13-8 21-19 21s-19-8-19-21z"/>
+<path fill="#6b4a3a" d="M28 42c-1-15 6-25 20-25s21 10 20 25c-3-5-5-10-7-13-8 1-19-1-24-5-4 5-7 11-9 18z"/>
+<path fill="#b9aaa0" d="M34 24c-4 5-6 11-6 18-3-10-1-17 6-22zM37 19c3-2 5-3 8-3-4 2-6 4-7 7z"/>
+<path fill="none" stroke="#5a3d30" stroke-width="2" stroke-linecap="round" d="M34 36.500c2-.5 5-.5 8 .5M54 31.500c3-1.500 6-1 8 1"/>
+<path fill="none" stroke="#33251f" stroke-width="2.400" stroke-linecap="round" d="M35.500 42.500c2 1.500 5 1.500 7 0"/><circle cx="57" cy="42.5" r="2.300" fill="#33251f"/>
+<g fill="#fff" fill-opacity=".25" stroke="#c0394f" stroke-width="2.100"><circle cx="39" cy="42.500" r="7"/><circle cx="57" cy="42.500" r="7"/></g><path fill="none" stroke="#c0394f" stroke-width="2.100" d="M46 41.500c1.200-1 2.800-1 4 0"/>
+<path fill="none" stroke="#c68c69" stroke-width="1.700" stroke-linecap="round" d="M47.500 46.500l-1.200 4.500h2.700"/>
+<circle cx="33.500" cy="52" r="3" fill="#e08f7e" opacity=".5"/><circle cx="62.500" cy="52" r="3" fill="#e08f7e" opacity=".5"/>
+<path fill="none" stroke="#a8485a" stroke-width="2.200" stroke-linecap="round" d="M42 56c4 3 10 2 13.500-2.500"/>
+<circle cx="28.500" cy="53" r="2.200" fill="#e3b94f"/><circle cx="67.500" cy="53" r="2.200" fill="#e3b94f"/>
+<path fill="#f6f1e6" stroke="#8b7f70" stroke-width=".8" d="M76 70l4-1 5 21-4 1z"/>
+
+</g></svg>

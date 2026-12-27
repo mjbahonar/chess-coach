@@ -220,6 +220,19 @@ def times(parsed):
     return out
 
 
+def moves_only(parsed):
+    """The moves of a game in the form of an analysis, for looking at a game that was not analysed."""
+    board, plies = parsed.board(), []
+    empty = {"cp": None, "mate": None, "win": 50}
+    start = {"fen": board.fen(), **empty}
+    for i, move in enumerate(parsed.mainline_moves(), 1):
+        ply = {"ply": i, "color": "white" if board.turn else "black", "number": board.fullmove_number, "san": board.san(move), "uci": move.uci(),
+               "cls": "", "loss": 0, "accuracy": None, "best": None, **empty}
+        board.push(move)
+        plies.append(ply | {"fen": board.fen()})
+    return {"start": start, "plies": plies, "summary": {c: {"accuracy": None} for c in ("white", "black")}}
+
+
 def enrich(game):
     """Add header details and move labels to a stored game before it is shown."""
     parsed = chess.pgn.read_game(io.StringIO(game["pgn"]))
@@ -229,8 +242,9 @@ def enrich(game):
     if not game["info"]["Opening"]:  # chess.com only gives the address of its page about the opening
         page = h.get("ECOUrl", "").rpartition("/openings/")[2]
         game["info"]["Opening"] = re.split(r"-\d", page)[0].replace("-", " ")
-    if not game["analysis"]:
-        return game
+    game["plain"] = not game["analysis"]  # only the moves, nothing judged yet
+    if game["plain"]:
+        game["analysis"] = moves_only(parsed)
     board, last_capture = parsed.board(), None
     game["analysis"]["start"]["legal"] = [m.uci() for m in board.legal_moves]  # lets the page try other moves
     win = game["analysis"]["start"]["win"]
@@ -244,6 +258,10 @@ def enrich(game):
         ply["legal"] = [m.uci() for m in board.legal_moves]
     for ply, (spent, clock) in zip(game["analysis"]["plies"], times(parsed)):
         ply["spent"], ply["clock"] = spent, clock
+    if game["plain"]:
+        for ply in game["analysis"]["plies"]:
+            ply["motifs"] = [m for m in ply["motifs"] if m["tag"] != "Left hanging"]  # a judgement, and those wait for Stockfish
+        return game
     from .ranks import add_ranks  # here, because ranks needs the labels of this file
     add_ranks(game["analysis"])
     return game

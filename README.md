@@ -22,15 +22,19 @@ It runs in your browser on your own computer, with no account and no subscriptio
 
 ## What you can do
 
-- **Review your games.** Import from Lichess or chess.com by username, or paste a PGN. Every move is graded from brilliant to blunder, and every mistake comes with a reason and a better line.
+- **Review your games.** Import from Lichess or chess.com by username, or paste a PGN or a game link. Games of other players work too. Every move is graded from brilliant to blunder, and every mistake comes with a reason and a better line.
 - **Follow today's practice.** One button with about 15 minutes of reviews, a lesson for your weak spot and puzzles on the same idea.
 - **Practise your own mistakes.** The position comes back and you find the better move. What you miss returns after 1, 3, 7, 21 and 60 days.
-- **Solve Lichess puzzles** on the themes you get wrong, or play Storm, Streak and Racer.
+- **Solve Lichess puzzles** on the themes you get wrong, or play Storm, Racer, Streak and other puzzle modes.
 - **Play against Stockfish** at eight levels, with a clock, hints, a warning before a bad move, and comments on your moves.
 - **Play with a friend** at the same screen, with names, a clock and hints for both.
 - **Set up any position** in the board editor, then analyse it or play it.
 - **Try any move** on a free analysis board and see at once what is wrong with it.
-- **Learn all three parts of the game.** 29 guided lessons for the opening, middlegame and endgame, about 3,800 named opening lines as White or Black, and 18 endgame drills checked by exact tables.
+- **Learn all three parts of the game.** A cheerful school teacher takes you through 45 guided lessons for the opening, middlegame and endgame, with about 3,800 named opening lines as White or Black, and 18 endgame drills checked by exact tables.
+- **Set traps and see them coming.** 23 opening traps for White and Black, from the Scholar's Mate to the Noah's Ark Trap. You learn to spring each one, then to avoid it from the other side; walk into it and the board shows how it ends.
+- **See what kind of game it was.** The review names the opening, the kind of middlegame and endgame, and the traps and ideas that came up, each with its lesson.
+- **Look it up in your own games.** Lessons, openings and traps can show how often they came up in your games and how those games went.
+- **Keep what you learned.** Every lesson, line, trap and endgame comes back in Practice after 1, 3, 7, 21 and 60 days.
 - **See the whole picture.** The report card shows accuracy, results, rating, openings and thinking time, and names the one thing to work on first.
 
 | Report card | Practice |
@@ -49,20 +53,21 @@ It runs in your browser on your own computer, with no account and no subscriptio
 
 The facts are the same with all three. Only the way of saying them changes.
 
-There is a light and a dark theme, and the whole app is available in English and Persian (right to left).
+The app can be light, dark or follow your system. There are three theme colours, four boards and three sets of pieces. The whole app is available in English and Persian (right to left).
 
 ## Install
 
-You need Windows and [Python](https://www.python.org/downloads/). Version 3.14 is best. The app also runs on 3.11 to 3.13, but there it cannot download the puzzle file and the opening collection.
+You need Windows and [Python](https://www.python.org/downloads/). Version 3.11 or newer works. If you do not have Python, `start.bat` offers to install it for you.
 
 1. [Download the ZIP](https://github.com/mjbahonar/chess-coach/releases/latest/download/chess-coach.zip) and unpack it, or clone the repository:
    ```
    git clone https://github.com/mjbahonar/chess-coach.git
    ```
-2. Double-click `start.bat`. The first start installs one Python package, then your browser opens.
-3. If Stockfish is not on your computer yet, open **Settings** and click **Download** next to it.
+2. Double-click `start.bat`. The first start gets the Python packages, then your browser opens with a **set-up window**. It downloads Stockfish, the puzzles, the openings and the endgame tables (about 500 MB together), or uses the ones you already have when you give their address. There you can also put the Chess Coach icon in the Start menu and on the desktop.
 
-To stop the app, close the black window. To update, get the new files and run `start.bat` again. Your games stay in the `data` folder.
+After the first start there is also a **Chess Coach** shortcut with an icon in the folder. The icons for the Start menu and the desktop are in the set-up window and in **Settings**, under **Chess Coach icon**. For the taskbar, right-click it in the Start menu and choose **Pin to taskbar**.
+
+To stop the app, close the black window (it may be minimised in the taskbar). To update, get the new files and run `start.bat` again. Your games stay in the `data` folder.
 
 <details>
 <summary>macOS and Linux</summary>
@@ -114,7 +119,7 @@ Bug reports are welcome. If an explanation is wrong, open an issue with the PGN 
 
 The code is under the [GPL-3.0](LICENSE). Some parts have their own terms:
 
-- **Pieces:** Staunty by sadsnake1, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They may **not** be used commercially.
+- **Pieces:** Classic by Colin M.L. Burnett (GPL). Modern was drawn for this program (GPL-3.0). Staunty, the usual set, by sadsnake1, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). They may **not** be used commercially.
 - **Persian font:** [Vazirmatn](https://github.com/rastikerdar/vazirmatn), SIL Open Font License 1.1.
 - **Not in this repository, installed or downloaded separately:** [python-chess](https://github.com/niklasf/python-chess) and [Stockfish](https://stockfishchess.org/) (GPL-3.0), [Lichess puzzles and games](https://database.lichess.org/) and [opening names](https://github.com/lichess-org/chess-openings) (CC0), and Syzygy endgame tables by Ronald de Man.
 

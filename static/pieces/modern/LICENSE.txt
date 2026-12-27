@@ -1,0 +1,2 @@
+Modern chess pieces, drawn for Chess Coach
+Licence: GPL-3.0, like the rest of the program

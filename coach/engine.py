@@ -20,7 +20,10 @@ NAGS = {"inaccuracy": chess.pgn.NAG_DUBIOUS_MOVE, "mistake": chess.pgn.NAG_MISTA
 
 
 def find_engine():
-    """STOCKFISH_PATH, then ./downloads/stockfish, then PATH, then the usual Windows folder."""
+    """The address given in Settings, then STOCKFISH_PATH, then ./downloads/stockfish, then PATH, then the usual Windows folder."""
+    chosen = paths.address("engine")
+    if chosen and chosen.is_file():
+        return str(chosen)
     env = os.environ.get("STOCKFISH_PATH")
     if env and Path(env).is_file():
         return env
@@ -206,7 +209,7 @@ def standings(boards, before=None):
             cp, mate, _ = evaluate(engine, board, LEVELS["quick"], object())
             win = round(win_percent(cp), 1)
             drop = 0 if before is None else (win - before) * (1 if board.turn else -1)  # the side that just moved
-            out.append({"cp": cp, "mate": mate, "win": win, "cls": grade(drop, False)})
+            out.append({"fen": board.fen(), "cp": cp, "mate": mate, "win": win, "cls": grade(drop, False)})
             before = win
     return out
 

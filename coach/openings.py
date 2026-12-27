@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import chess
 import chess.pgn
 
-from . import ideas, library
+from . import ideas, library, traps
 from .motifs import story
 from .practice import DAYS
 
@@ -151,7 +151,7 @@ def overview(store):
 
 def due(store):
     """Keys of the lines whose day has come."""
-    return [r["key"] for r in store.all("SELECT key FROM drills WHERE key NOT LIKE 'end/%' AND key NOT LIKE 'idea/%' AND due IS NOT NULL AND due<=? ORDER BY due", (date.today().isoformat(),))]
+    return [r["key"] for r in store.all("SELECT key FROM drills WHERE key NOT LIKE 'end/%' AND key NOT LIKE 'idea/%' AND key NOT LIKE 'trap/%' AND key NOT LIKE 'guard/%' AND due IS NOT NULL AND due<=? ORDER BY due", (date.today().isoformat(),))]
 
 
 def end_of(moves):
@@ -211,6 +211,10 @@ def follow(opening, game):
 
 
 def find(store, key):
+    kind, _, rest = key.partition("/")
+    if kind in ("trap", "guard"):
+        t = traps.find(rest)
+        return {"name": "Opening traps", "color": t["color"]}, {"key": key, "name": ideas.words(store)(t["name"]), "moves": traps.line(t), "trap": t}
     if key.startswith("all/"):
         return library.find(key)
     for o in catalogue(store):
@@ -234,7 +238,9 @@ def drill(store, key):
         board.push(move)
         steps.append(step | {"fen": board.fen()})
     row = store.all("SELECT tries, due FROM drills WHERE key=?", (key,))
-    return {"key": key, "named": line.get("named", len(steps)), "name": line["name"], "opening": opening["name"], "color": opening["color"], "steps": steps, "tries": row[0]["tries"] if row else 0}
+    trap, say = line.get("trap"), ideas.words(store)
+    more = {"trap": {k: trap[k] for k in ("id", "bad", "sound")} | {"how": say(trap["how"]), "avoid": say(trap["avoid"])}} if trap else {}
+    return more | {"key": key, "named": line.get("named", len(steps)), "name": line["name"], "opening": opening["name"], "color": opening["color"], "steps": steps, "tries": row[0]["tries"] if row else 0}
 
 
 def result(store, key, right):

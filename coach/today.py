@@ -5,11 +5,11 @@ The plan is made once a day and kept, so it does not change while you work throu
 import json
 from datetime import date
 
-from . import ideas
+from . import ideas, learned
 from .ideas_book import LESSONS
 from .practice import ANGLES, MIXED, Practice, named
 
-REVIEWS, OWN, PUZZLES = 8, 3, 5
+REVIEWS, LEARNED, OWN, PUZZLES = 8, 4, 3, 5
 WEIGHT = {"blunder": 3, "mistake": 2, "inaccuracy": 1}
 RECENT = 120  # mistakes to look at: an old weakness should not decide today's work
 FIRST = ["middle/scan", "opening/develop", "opening/centre", "opening/king", "middle/fork"]  # before there are mistakes to go by
@@ -37,7 +37,8 @@ def make(store):
     fresh = [k for k in order if k not in rows]
     lesson = (waiting or fresh or [None])[0]
     theme = next((t for s, t in spots if s == lesson), spots[0][1] if spots else MIXED)
-    return {"day": now, "review": min(REVIEWS, practice.overview()["due"]), "lesson": lesson, "theme": theme, "done": []}
+    again = [k for k in learned.due(store) if k != f"idea/{lesson}"][:LEARNED]
+    return {"day": now, "learned": again, "review": min(REVIEWS, practice.overview()["due"]), "lesson": lesson, "theme": theme, "done": []}
 
 
 def plan(store):
@@ -56,6 +57,9 @@ def overview(store):
     if p["review"]:
         left = practice.overview()["due"]
         steps.append({"id": "review", "count": p["review"], "minutes": p["review"], "done": "review" in p["done"] or not left})
+    if p.get("learned"):  # each answer moves its day on, so what is still due is what is left
+        waiting = [k for k in learned.due(store) if k in p["learned"]]
+        steps.append({"id": "learned", "count": len(p["learned"]), "keys": waiting or p["learned"], "minutes": 2 * len(waiting), "done": not waiting})
     if p["lesson"]:
         x = ideas.find(*p["lesson"].split("/"))
         steps.append({"id": "lesson", "part": x["part"], "lesson": x["id"], "name": say(x["name"]), "minutes": 4, "done": "lesson" in p["done"]})

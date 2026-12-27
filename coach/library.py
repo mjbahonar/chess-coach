@@ -20,7 +20,7 @@ CREATE TABLE facts (key TEXT PRIMARY KEY, value TEXT);
 
 
 def path():
-    return paths.OPENINGS / "openings.db"
+    return paths.place("openings")
 
 
 def band_of(rating):
@@ -100,7 +100,8 @@ def build(names, lines, month="", step=lambda: None):
             step()
     found = count(games)
     step()
-    part = path().with_name("openings.db.part")
+    target = paths.own("openings")  # never over a file of the user
+    part = target.with_name("openings.db.part")
     part.unlink(missing_ok=True)
     db = sqlite3.connect(part)
     try:
@@ -118,7 +119,7 @@ def build(names, lines, month="", step=lambda: None):
         part.unlink(missing_ok=True)
         raise
     db.close()
-    part.replace(path())
+    part.replace(target)
 
 
 def ask(sql, args=()):

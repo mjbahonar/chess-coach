@@ -6,7 +6,7 @@ from the final positions of the played line and the better line.
 """
 import chess
 
-from .reasons import few, reasons
+from .reasons import castles_on, few, reasons, together
 
 MINORS = (chess.KNIGHT, chess.BISHOP)
 CENTRE = (chess.D4, chess.E4, chess.D5, chess.E5)
@@ -51,7 +51,7 @@ def measure(b, color):
     home = chess.SquareSet(chess.BB_RANK_1 if color else chess.BB_RANK_8)
     waiting = [s for kind in MINORS for s in b.pieces(kind, color) if s in home]
     rooks = [s for s in b.pieces(chess.ROOK, color) if chess.square_file(s) not in files]
-    return {"raiders": len(raiders), "reach": reach, "isolated": isolated,
+    return {"raiders": len(raiders), "names": raiders, "reach": reach, "isolated": isolated,
             "doubled": sorted({chess.FILE_NAMES[f] for f in files if files.count(f) > 1}),
             "waiting": len(waiting), "rooks": len(rooks),
             "centre": sum(len(b.attackers(color, s)) + 2 * (b.piece_type_at(s) == chess.PAWN and b.color_at(s) == color)
@@ -81,15 +81,15 @@ def compare(before, played, best):
 
     if good_castled[me] and not bad_castled[me] and before.king(me) in (chess.E1, chess.E8):
         add(3.2, "King safety", "leaves the king in the centre",
-            f"In the better line {who} gets castled within {count((size + 1) // 2, 'move')}. "
-            "Here the king is still in the middle.")
+            f"In the better line {who} castles on move {castles_on(before, best[:size])}, "
+            "while here the king is still in the middle.")
     ending = few(before)
     hunted = lambda color: not ending or before.pieces(chess.QUEEN, not color)  # without queens few kings are in danger
     extra = a["raiders"] - b["raiders"]
     if hunted(me) and extra >= 1 and a["raiders"] >= 2:
         add(1.5 * extra + (a["raiders"] >= 3), "King safety", "lets the king come under fire",
-            f"{who}'s king ends up under more pressure: {count(a['raiders'], 'enemy piece')} "
-            f"{'aims' if a['raiders'] == 1 else 'aim'} at the squares around it, against {b['raiders']} in the better line.")
+            f"A few moves later {together(bad, a['names'])} aim at the squares around {who}'s king. "
+            + (f"In the better line only {together(good, b['names'])} {'does' if b['raiders'] == 1 else 'do'}." if b["raiders"] else "In the better line no enemy piece does."))
     eased = y["raiders"] - x["raiders"]
     if hunted(not me) and eased >= 1 and y["raiders"] >= 2:
         add(1.3 * eased, "Lost initiative", "lets the attack fade",
