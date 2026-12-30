@@ -127,7 +127,7 @@ def report(store, last=None, speed="", color="", against="", days=None):
     since = (date.today() - timedelta(days=days)).isoformat().replace("-", ".") if type(days) is int and 0 < days < 40000 else ""
     every = [r | facts(store, r) | {"how": outcome(r["side"], r["result"])} for r in every]
     speeds_seen = [name for name in ("Bullet", "Blitz", "Rapid", "Classical", "Correspondence") if any(r["speed"] == name for r in every)]
-    every = [r for r in every if (not speed or r["speed"] == speed) and (not color or r["side"] == color) and (r["date"] or "") >= since
+    every = [r for r in every if (not speed or r["speed"] == speed) and (not color or r["side"] == color) and (r["date"] or "").replace("?", "0") >= since
              and (not against or r["machine"] == (against == "machine"))]
     if type(last) is int and last > 0:
         every = every[-last:]

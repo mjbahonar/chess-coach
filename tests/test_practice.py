@@ -89,6 +89,15 @@ class Session(unittest.TestCase):
         with self.later(1):
             self.assertEqual([i["key"] for i in self.p.session("due")], ["lichess:p2"])
 
+    def test_two_tabs_at_once(self):
+        for ids in ("a1", "b1"):
+            with mock.patch.object(practice, "ladder", lambda level, count, theme: [puzzle(0) | {"id": ids}]):
+                self.p.rush("3")
+        self.assertEqual([m["id"] for m in self.p.rush_done("3", [], ["a1"])["missed"]], ["a1"])
+        kept = {}
+        practice.remember(kept, [{"id": str(i)} for i in range(1200)])
+        self.assertEqual((len(kept), "0" in kept, "1199" in kept), (1000, False, True))
+
     def test_a_race_keeps_points_not_puzzles(self):
         with mock.patch.object(practice, "ladder", lambda level, count, theme: [puzzle(i) for i in range(4)]):
             self.p.rush("racer")

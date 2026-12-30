@@ -11,8 +11,10 @@ import sqlite3
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 import zipfile
+from http.client import HTTPException
 from pathlib import Path
 
 import chess
@@ -91,6 +93,10 @@ class Downloads:
             pass
         except PermissionError:
             state["error"] = "Download failed: the old file is in use. Wait until the analysis is over and try again."
+        except urllib.error.HTTPError as exc:
+            state["error"] = f"Download failed: the server answered with an error ({exc.code}). Try again later."
+        except (urllib.error.URLError, HTTPException, ConnectionError, TimeoutError):
+            state["error"] = "Download failed: the connection was lost. Try again."
         except Exception as exc:  # shown on the settings page
             state["error"] = f"Download failed: {exc}"
         finally:

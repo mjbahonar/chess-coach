@@ -2,6 +2,7 @@
 import json
 import re
 import urllib.error
+from http.client import HTTPException
 
 import chess
 import chess.pgn
@@ -24,7 +25,7 @@ def get(url, missing="chess.com has no such player."):
         if exc.code == 429:
             raise ValueError("chess.com asks us to slow down. Try again in a minute.") from None
         raise ValueError(f"chess.com answered with an error ({exc.code}). Try again later.") from None
-    except (OSError, ValueError):
+    except (OSError, HTTPException, ValueError):
         raise ValueError("Could not reach chess.com. Check your internet connection.") from None
 
 

@@ -53,6 +53,13 @@ const FA = {
   "The file openings.db is not in that folder.": "فایل openings.db در این پوشه نیست.",
   "That is not an openings file made by Chess Coach. It is called openings.db": "این فایل گشایش‌های Chess Coach نیست. اسمش openings.db است.",
   "There are no endgame tables in that folder. Their names end in .rtbw and .rtbz": "در این پوشه جدول آخربازی نیست. اسمشان به .rtbw و .rtbz ختم می‌شود.",
+  "no program was found in the Stockfish file.": "برنامه‌ای در فایل Stockfish پیدا نشد.", "Lichess has no list of games right now.": "Lichess الان فهرست بازی‌ها را ندارد.",
+  "Lichess sent something other than openings and games.": "Lichess چیزی غیر از گشایش‌ها و بازی‌ها فرستاد.", "Lichess sent something other than the puzzle file.": "Lichess چیزی غیر از فایل پازل‌ها فرستاد.",
+  "some tables are missing.": "بعضی از جدول‌ها کم است.", "a table is damaged.": "یکی از جدول‌ها خراب است.", "the file is damaged.": "فایل خراب است.", "the list of tables could not be read.": "فهرست جدول‌ها خوانده نشد.",
+  "the server did not send a part of the file.": "سرور آن بخش از فایل را نفرستاد.", "there is not enough free disk space.": "فضای خالی دیسک کافی نیست.",
+  "The Stockfish release has no file for this computer.": "نسخهٔ منتشرشدهٔ Stockfish فایلی برای این کامپیوتر ندارد.", "The puzzle file could not be read.": "فایل پازل خوانده نشد.", "Download it again.": "دوباره دانلودش کن.", "The puzzle file has not been downloaded.": "فایل پازل هنوز دانلود نشده است.",
+  "Automatic download is for Windows. Install Stockfish with your package manager.": "دانلود خودکار فقط برای Windows است. Stockfish را با نصب‌کنندهٔ سیستم خودت نصب کن.",
+  "Download failed: the connection was lost. Try again.": "دانلود نشد: اتصال قطع شد. دوباره امتحان کن.",
   "Download failed: the old file is in use. Wait until the analysis is over and try again.": "دانلود نشد: فایل قبلی در حال استفاده است. صبر کن تحلیل تمام شود و دوباره امتحان کن.",
   // the arrows, the parts of a page and avoiding traps
   "First page": "صفحهٔ اول",
@@ -714,7 +721,9 @@ const FA_SENTENCES = [
   ["Adds pressure on {p}.", "به $1 فشار می‌آورد."], ["Supports {p}.", "از $1 پشتیبانی می‌کند."], ["Opens the way for {p}.", "راه را برای $1 باز می‌کند."], ["Takes control of {q} and {q}.", "خانه‌های $1 و $2 را کنترل می‌کند."], ["Takes control of {q}.", "خانهٔ $1 را کنترل می‌کند."],
   ["Improves the {k}: from {q} it reaches {n} squares instead of {n}.", "جای $1 را بهتر می‌کند: از $2 به $3 خانه می‌رسد، به‌جای $4."], ["Brings the {k} back to {q}.", "$1 را به $2 برمی‌گرداند."], ["Moves the {k} to {q}.", "$1 را به $2 می‌برد."],
   // messages from the server
-  ["Lichess answered with an error ({n}).", "Lichess با خطای $1 جواب داد."], ["chess.com answered with an error ({n}).", "سایت chess.com با خطای $1 جواب داد."], ["That file has {n} games; import at most {n} at a time.", "این فایل $1 بازی دارد؛ هر بار حداکثر $2 بازی وارد کن."], ["Enter the full address of the file, for example {x}", "آدرس کامل فایل را وارد کن، مثلاً $1"], ["Download failed: {x}", "دانلود انجام نشد: $1"],
+  ["Game {n} contains a move that could not be read: {x}", "در بازی $1 حرکتی هست که خوانده نشد: $2"], ["Game {n} is a chess variant; only standard chess is supported.", "بازی $1 شطرنج معمولی نیست و برنامه فقط شطرنج معمولی را می‌خواند."],
+  ["Game {n} starts from an invalid position.", "بازی $1 از یک صفحهٔ ناممکن شروع می‌شود."], ["Game {n} has no moves. Paste the full PGN, including the move list.", "بازی $1 حرکتی ندارد. PGN کامل را همراه حرکت‌ها بچسبان."],
+  ["Download failed: the server answered with an error ({n}). Try again later.", "دانلود نشد: سرور با خطای $1 جواب داد. بعداً دوباره امتحان کن."], ["Lichess answered with an error ({n}).", "Lichess با خطای $1 جواب داد."], ["chess.com answered with an error ({n}).", "سایت chess.com با خطای $1 جواب داد."], ["That file has {n} games; import at most {n} at a time.", "این فایل $1 بازی دارد؛ هر بار حداکثر $2 بازی وارد کن."], ["Enter the full address of the file, for example {x}", "آدرس کامل فایل را وارد کن، مثلاً $1"], ["Download failed: {*}", "دانلود انجام نشد: $1"],
   ["The database could not be used: {x}", "دیتابیس قابل استفاده نبود: $1"], ["That database could not be opened: {x}", "این دیتابیس باز نشد: $1"], ["Something went wrong: {x}", "مشکلی پیش آمد: $1"],
   // loose ones, after everything more exact
   ["{x} vs {x}", "$1 مقابل $2"], ["{x} played", "حرکت $1"],

@@ -4,6 +4,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+from http.client import HTTPException
 
 GAME = re.compile(r"(?:https?://)?(?:www\.)?lichess\.org/(?:game/)?([A-Za-z0-9]{8})(?:[A-Za-z0-9]{4})?(?:/(?:white|black))?/?(?:[?#].*)?")
 USER = re.compile(r"(?:(?:https?://)?(?:www\.)?lichess\.org/@/|@)?([A-Za-z0-9_-]{2,30})(?:/.*)?")
@@ -34,7 +35,10 @@ def total(user):
     m = USER.fullmatch(user.strip())
     if not m:
         raise ValueError("Enter a Lichess username or a link to a Lichess game.")
-    found = json.loads(ask(f"api/user/{m[1]}", {}, True, kind="application/json"))
+    try:
+        found = json.loads(ask(f"api/user/{m[1]}", {}, True, kind="application/json"))
+    except json.JSONDecodeError:
+        raise ValueError("Could not reach Lichess. Check your internet connection.") from None
     return sum(v.get("games", 0) for k, v in found.get("perfs", {}).items() if k in STANDARD.split(",") and isinstance(v, dict)), m[1]
 
 
@@ -56,5 +60,5 @@ def ask(path, options, user, body=None, kind="application/x-chess-pgn"):
         if exc.code == 429:
             raise ValueError("Lichess asks us to slow down. Try again in a minute.") from None
         raise ValueError(f"Lichess answered with an error ({exc.code}). Try again later.") from None
-    except OSError:
+    except (OSError, HTTPException):  # no connection, or one that broke off
         raise ValueError("Could not reach Lichess. Check your internet connection.") from None

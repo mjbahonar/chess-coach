@@ -91,15 +91,19 @@ def read_games(text, skip_bad=False):
     With skip_bad, unusable games (variants, aborted games) are left out instead."""
     games, stream = [], io.StringIO(text.replace("\ufeff", "").strip())
     while (game := chess.pgn.read_game(stream)) is not None:
-        if skip_bad and (game.errors or type(game.board()) is not chess.Board or not game.next()):
+        start = game.board()
+        skips = any(not move for move in game.mainline_moves())  # a "move" that only passes the turn
+        if skip_bad and (game.errors or type(start) is not chess.Board or start.chess960 or not start.is_valid() or not game.next() or skips):
             continue
         label = f"Game {len(games) + 1}"
         if game.errors:
             raise ValueError(f"{label} contains a move that could not be read: {game.errors[0]}")
-        if type(game.board()) is not chess.Board or game.board().chess960:
+        if type(start) is not chess.Board or start.chess960:
             raise ValueError(f"{label} is a chess variant; only standard chess is supported.")
-        if not game.board().is_valid():
+        if not start.is_valid():
             raise ValueError(f"{label} starts from an invalid position.")
+        if skips:
+            raise ValueError(f"{label} contains a move that could not be read: --")
         if not game.next():
             raise ValueError(f"{label} has no moves. Paste the full PGN, including the move list.")
         games.append(game)

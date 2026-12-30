@@ -61,8 +61,10 @@ class Stopped(Exception):
 class Worker(threading.Thread):
     """Analyses waiting games one at a time."""
 
-    def __init__(self, store):
+    def __init__(self, store, after=None):
+        """`after`: a worker of the same database that is about to end; this one waits for it."""
         super().__init__(daemon=True)
+        self.after = after
         self.store, self.wake, self.progress = store, threading.Event(), {}
         self.stopping, self.unprobed = set(), set()
         self.closing = False
@@ -93,6 +95,8 @@ class Worker(threading.Thread):
         self.store.set_setting("explain_version", VERSION)
 
     def run(self):
+        if self.after:
+            self.after.join()
         try:
             self.refresh_texts()
         except Exception as exc:  # old texts stay usable
@@ -143,6 +147,7 @@ class Worker(threading.Thread):
         row = self.store.game(game_id)
         if not row:
             return
+        self.stopping.discard(game_id)  # left over when it was stopped just as it finished
         if not self.store.run("UPDATE games SET status='running' WHERE id=? AND status='waiting'", (game_id,)).rowcount:
             return  # stopped just now
 
@@ -184,13 +189,19 @@ class Handler(BaseHTTPRequestHandler):
                 return
             new = Store(path)
             if old:
+                try:
+                    have = new.settings()
+                    for key, value in old.settings().items():  # same look and preferences in every database
+                        if key in SETTINGS and key not in have:
+                            new.set_setting(key, value)
+                except sqlite3.Error:  # nothing has changed yet: the open database stays in use
+                    new.close()
+                    raise
                 if not worker.close():
                     new.close()
+                    cls.worker = Worker(old, after=worker)  # the queue goes on when that game has ended
+                    cls.worker.start()
                     raise ValueError("The current analysis is still finishing. Try again in a moment.")
-                have = new.settings()
-                for key, value in old.settings().items():  # same look and preferences in every database
-                    if key in SETTINGS and key not in have:
-                        new.set_setting(key, value)
             cls.store, cls.worker = new, Worker(new)
             cls.worker.start()
             if old:

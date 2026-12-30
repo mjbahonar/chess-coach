@@ -136,6 +136,11 @@ class ReportCard(Base):
         self.assertEqual(report.report(self.store, against="machine")["games"], 0)
         self.assertEqual(report.report(self.store, speed="Bullet")["games"], 0)
 
+    def test_a_game_without_a_date_is_not_recent(self):
+        self.add("c4 c5", date="????.??.??")
+        self.assertEqual(report.report(self.store)["games"], 4)
+        self.assertNotIn("????.??.??", [f["date"] for f in report.report(self.store, days=30)["form"]])
+
     def test_latest_mistakes(self):
         s, = report.report(self.store)["slips"]
         self.assertEqual((s["san"], s["ply"], s["cls"]), ("Nf3", 3, "blunder"))

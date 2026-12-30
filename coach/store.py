@@ -75,6 +75,9 @@ class Store:
                 if column not in [r["name"] for r in self.db.execute(f"PRAGMA table_info({table})")]:
                     self.db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {kind}")
             self.db.execute("UPDATE games SET status='waiting' WHERE status='running'")
+            # The number of a deleted game is not used again: the history and a running analysis may still name it.
+            self.top = self.db.execute("SELECT MAX(COALESCE((SELECT MAX(id) FROM games), 0), COALESCE((SELECT MAX(CAST(substr(key, 6) AS INTEGER)) "
+                                       "FROM answers WHERE key LIKE 'game:%'), 0))").fetchone()[0]
 
     def close(self):
         with self.lock:
@@ -130,9 +133,10 @@ class Store:
                 side = self.guess_side(white, black)
                 if guest is None:
                     guest = bool(self.my_names())
+            self.top += 1
             cur = self.run(
-                "INSERT INTO games(key,pgn,white,black,result,date,event,side,level,guest) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (key, str(game), white, black, h.get("Result", "*"), h.get("Date", ""),
+                "INSERT INTO games(id,key,pgn,white,black,result,date,event,side,level,guest) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+                (self.top, key, str(game), white, black, h.get("Result", "*"), h.get("Date", ""),
                  h.get("Event", ""), side, level, int(side == "both" and bool(guest))))
             return cur.lastrowid, True
 

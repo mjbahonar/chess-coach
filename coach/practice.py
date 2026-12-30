@@ -9,6 +9,7 @@ import random
 import re
 import struct
 import urllib.parse
+from http.client import HTTPException
 from datetime import date, timedelta
 
 import chess
@@ -29,8 +30,17 @@ BROWSE = ["mix", "fork", "pin", "skewer", "discoveredAttack", "hangingPiece", "t
           "exposedKing", "kingsideAttack", "advancedPawn", "promotion", "defensiveMove", "quietMove", "zugzwang",
           "opening", "middlegame", "endgame", "pawnEndgame", "rookEndgame"]
 RUSH = ("storm", "streak", "racer", "3", "5", "mates", "calm")  # kinds of runs; the page knows their rules
-_rush = {}  # puzzles of the last timed run
-_shown = {}  # puzzles last listed on the browse page, until one is opened
+_rush = {}  # puzzles of the latest timed runs
+_shown = {}  # puzzles lately listed on the browse page, until one is opened
+
+
+def remember(kept, puzzles):
+    """Add these and forget the oldest. Another tab may still be busy with its own."""
+    for p in puzzles:
+        kept.pop(p["id"], None)
+        kept[p["id"]] = p
+    for old in list(kept)[:-1000]:
+        del kept[old]
 DAYS = [1, 3, 7, 21, 60]  # wait after a miss, then after each right answer
 BATCH = 10
 SKIP_FRAME = 0x184D2A50
@@ -127,7 +137,7 @@ def from_lichess(angle, level, count, seen):
     try:
         with downloads.ask(url) as res:
             data = json.load(res)
-    except (OSError, ValueError):
+    except (OSError, HTTPException, ValueError):
         raise ValueError("Could not get puzzles from Lichess. Check your internet connection, "
                          "or download the puzzle file in Settings.") from None
     out = []
@@ -153,7 +163,7 @@ def daily():
     try:
         with downloads.ask("https://lichess.org/api/puzzle/daily") as res:
             found = from_api(json.load(res))
-    except (OSError, ValueError, KeyError):
+    except (OSError, HTTPException, ValueError, KeyError):
         found = None
     if not found:
         raise ValueError("Could not get the daily puzzle. Check your internet connection.")
@@ -303,8 +313,7 @@ class Practice:
         if mode not in RUSH:
             raise ValueError("Unknown kind of practice.")
         found = ladder(self.level(), 100 if mode in ("storm", "streak", "racer") else 50, "mate" if mode == "mates" else None)
-        _rush.clear()
-        _rush.update((p["id"], p) for p in found)
+        remember(_rush, found)
         return [{"id": p["id"], "last": p["last"], "rating": p["rating"], "steps": steps(p["fen"], p["moves"])} for p in found]
 
     def rush_done(self, mode, solved, missed, points=None):
@@ -369,8 +378,7 @@ class Practice:
         level = level if isinstance(level, int) and 400 <= level <= 3200 else self.level()
         found = from_file(angle, level, count, set()) or from_lichess(angle, level, count, set())
         found.sort(key=lambda p: p["rating"])
-        _shown.clear()
-        _shown.update((p["id"], p) for p in found)
+        remember(_shown, found)
         rows = self.rows()
         for p in found:
             r = rows.get(f"lichess:{p['id']}")

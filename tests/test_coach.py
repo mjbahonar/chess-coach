@@ -9,6 +9,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -232,6 +233,18 @@ class Locked(unittest.TestCase):
 
 
 class Lichess(unittest.TestCase):
+    def test_a_connection_that_breaks_off(self):
+        import http.client
+        import urllib.request
+        from coach import chesscom, practice
+        answer = mock.MagicMock()
+        answer.__enter__.return_value.read.side_effect = http.client.IncompleteRead(b"12", 100)
+        with mock.patch.object(urllib.request, "urlopen", return_value=answer):
+            for fetch in (lambda: lichess.fetch("someone", 3), lambda: lichess.total("someone"), lambda: chesscom.fetch("someone", 3),
+                          practice.daily, lambda: practice.from_lichess("mix", 1200, 3, set())):
+                with self.assertRaisesRegex(ValueError, "Check your internet connection"):
+                    fetch()
+
     def test_sources(self):
         for link in ("https://lichess.org/abcdEFGH", "lichess.org/abcdEFGH1234", "https://lichess.org/game/abcdEFGH", "https://lichess.org/abcdEFGH/black#12"):
             self.assertEqual(lichess.GAME.fullmatch(link)[1], "abcdEFGH")
@@ -243,7 +256,71 @@ class Lichess(unittest.TestCase):
                 lichess.fetch(bad, 5)
 
 
+class Deleted(unittest.TestCase):
+    """Another game must never get the number, and with it the analysis or history, of a deleted one."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "a.db"
+
+    def add(self, store, name, moves):
+        return store.add_game(eng.read_games(f'[White "{name}"]\n\n{moves} *')[0], "white", "quick")[0]
+
+    def test_numbers_are_not_used_again(self):
+        store = Store(self.path)
+        old = self.add(store, "Old", "1. e4 e5")
+        store.games()
+        store.run("INSERT INTO answers(day, key, right) VALUES('2026-01-01', ?, 1)", (f"game:{old}:1",))
+        store.run("DELETE FROM games WHERE id=?", (old,))
+        new = self.add(store, "New", "1. d4 d5 2. c4")
+        self.assertNotEqual(new, old)
+        self.assertTrue(store.games()[0]["fen"].startswith("rnbqkbnr/ppp1pppp/8/3p4/2PP4"))
+        store.run("DELETE FROM games WHERE id=?", (new,))
+        store.close()
+        store = Store(self.path)  # after a new start the history still knows the first one
+        self.addCleanup(store.close)
+        self.assertGreater(self.add(store, "Newer", "1. c4"), old)
+
+    def test_deleted_while_it_is_analysed(self):
+        import app
+        store = Store(self.path)
+        self.addCleanup(store.close)
+        store.set_setting("explain_version", app.VERSION)
+        begun, go_on = threading.Event(), threading.Event()
+        found = {"probed": 1, "summary": {}, "plies": [], "start": {"fen": "old"}}
+
+        def analyse(engine, game, level, step):
+            if game.headers["White"] == "Old":
+                begun.set()
+                go_on.wait(10)
+            return found | {"start": {"fen": game.headers["White"]}}
+        with mock.patch.object(eng, "analyse_game", analyse), mock.patch.object(eng, "open_engine", contextlib.nullcontext):
+            old, worker = self.add(store, "Old", "1. e4 e5"), app.Worker(store)
+            worker.start()
+            self.assertTrue(begun.wait(10))
+            worker.stop(old)
+            store.run("DELETE FROM games WHERE id=?", (old,))
+            new = self.add(store, "New", "1. d4 d5")
+            worker.wake.set()
+            go_on.set()
+            until = time.time() + 10
+            while store.game(new)["status"] != "done" and time.time() < until:
+                time.sleep(0.02)
+            worker.close()
+        self.assertEqual(store.game(new)["analysis"]["start"]["fen"], "New")
+
+
 class Parsing(unittest.TestCase):
+    def test_unusable_games_do_not_stop_the_others(self):
+        good = '[White "Good"]\n\n1. e4 e5 *\n\n'
+        for name, bad in {"chess960": '[SetUp "1"]\n[Variant "Chess960"]\n[FEN "bqnrkbrn/pppppppp/8/8/8/8/PPPPPPPP/BQNRKBRN w KQkq - 0 1"]\n\n1. e4 *',
+                          "position": '[SetUp "1"]\n[FEN "8/8/8/8/8/8/8/K7 w - - 0 1"]\n\n1. Ka2 *', "passed turn": "1. e4 -- 2. d4 *"}.items():
+            with self.subTest(name):
+                self.assertEqual([g.headers["White"] for g in eng.read_games(f"{good}{bad}\n\n{good}", skip_bad=True)], ["Good", "Good"])
+                with self.assertRaises(ValueError):
+                    eng.read_games(bad)
+
     def test_errors(self):
         for bad in ("", "hello", "1. e4 e5 2. Ke4", '[Variant "Atomic"]\n\n1. e4 e5'):
             with self.assertRaises(ValueError, msg=bad):

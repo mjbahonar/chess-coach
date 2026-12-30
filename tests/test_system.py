@@ -201,6 +201,22 @@ class Databases(Temp):
         self.assertEqual(s.games()[0]["status"], "waiting")
         s.close()
 
+    def test_queue_goes_on_when_a_switch_fails(self):
+        H, found = app.Handler, {"probed": 1, "summary": {}, "plies": [], "start": {"fen": "x"}}
+        with mock.patch.object(eng, "open_engine", lambda: mock.MagicMock()), mock.patch.object(eng, "analyse_game", lambda *a: found):
+            H.open_database(self.home / "a.db")
+            first = H.worker
+            with mock.patch.object(app.Worker, "close", lambda w: (setattr(w, "closing", True), w.wake.set()) and False):
+                self.assertRaises(ValueError, H.open_database, self.home / "b.db")
+            self.assertEqual(H.store.path.name, "a.db")
+            H.store.add_game(eng.read_games("1. e4 e5 *")[0], "white", "quick")
+            H.worker.wake.set()
+            until = time.time() + 10
+            while H.store.games()[0]["status"] != "done" and time.time() < until:
+                time.sleep(0.02)
+            self.assertEqual(H.store.games()[0]["status"], "done")
+            self.assertFalse(first.is_alive())
+
     def test_foreign_files_are_refused_untouched(self):
         import sqlite3
         other, text = self.home / "other.db", self.home / "text.db"
@@ -230,6 +246,8 @@ class Downloading(Temp):
                 pass
 
             def do_GET(self):
+                if self.path not in files:
+                    return self.send_error(404)
                 data, claimed = files[self.path]
                 self.send_response(200)
                 self.send_header("Content-Length", str(claimed))
@@ -274,6 +292,12 @@ class Downloading(Temp):
             self.assertIn("connection was lost", self.finish("puzzles")["error"])
         self.assertFalse(paths.PUZZLES.exists())
         self.assertEqual(self.leftovers(), [])
+
+    def test_server_error_and_no_connection(self):
+        with mock.patch.object(dl, "PUZZLE_URL", self.base + "/nothing-here"):
+            self.assertIn("answered with an error (404)", self.finish("puzzles")["error"])
+        with mock.patch.object(dl, "PUZZLE_URL", "http://127.0.0.1:1/p"):
+            self.assertEqual(self.finish("puzzles")["error"], "Download failed: the connection was lost. Try again.")
 
     def test_wrong_file_is_removed(self):
         self.files["/p"] = b"<html>busy</html>", 17
