@@ -123,7 +123,7 @@ Filter by game length, side, opponent and period. **Work on this first** names t
 
 **Settings** has the language, your coach, how the app looks, analysis depth, downloads and the database.
 
-**How it looks:** choose Light, Dark or System, which follows your computer and is the usual one. There are also three theme colours (Sage, Blue, Sand), four boards (Sage, Blue, Wood, Grey) or one that matches the theme, and three sets of pieces (Staunty, Classic, Modern). Everything changes at once and is remembered.
+**How it looks:** choose Light, Dark or System, which follows your computer and is the usual one. There are also four themes (Sage, Blue, Sand, and macOS with a soft colourful wallpaper, white windows, a see-through menu and switches; the three coloured dots on its windows are only decoration), four boards (Sage, Blue, Wood, Grey) or one that matches the theme, and three sets of pieces (Staunty, Classic, Modern). Everything changes at once and is remembered.
 
 **Files on this computer** lists everything the app can download: Stockfish, the Lichess puzzles, the openings and the endgame tables. For each one you see the file in use, its address and where it comes from. You can download it, or open **I already have it** and paste the address of a file or folder you have. Such a file stays where it is. **Set everything up** opens the window of the first start again.
 

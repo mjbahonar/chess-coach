@@ -651,6 +651,7 @@ const FA_SENTENCES = [
   ["{n} of {n} lines learned", "$1 از $2 ادامه یاد گرفته شد"],
   ["In {n} of your games", "در $1 بازی تو"],
   ["Repeat {n} due line[s]", "تکرار $1 ادامه‌ای که نوبتشان است"],
+  ["You played {N}{s} here, against {x}.", "اینجا مقابل $3 حرکت $1$2 را بازی کردی."],
   ["You played {N}{s}, the line has {x}.", "تو $1$2 زدی، ولی در این گشایش $3 است."],
   ["Your opponent left the line with {N}{s}.", "حریف با $1$2 از گشایش خارج شد."],
   ["The line plays {s}.", "حرکت این گشایش $1 است."],
@@ -775,6 +776,7 @@ function tr(text) {
   if (!seen.has(text)) seen.set(text, RTL ? persian(text) : plainly(text));
   return seen.get(text);
 }
+const NAMES = { You: "تو", White: "سفید", Black: "سیاه" }; // the names the app itself gives to players
 function persian(text) {
   const low = text[0].toLowerCase() + text.slice(1), words = voiced ? FA : BOOK;
   if (Object.hasOwn(words, text)) return words[text];
@@ -782,7 +784,7 @@ function persian(text) {
   let m = /^(\?\?|\?!|\?) (.+)$/.exec(text); // a badge
   if (m && FA[m[2]]) return `${FA[m[2]]} ${ltr(m[1])}`;
   for (const [rule, kinds, to] of voiced ? RULES : BOOK_RULES) if ((m = rule.exec(text)))
-    return oneOf(to).replace(/\$(\d)(~?)/g, (_, i, link) => { const t = String(kinds[i - 1][1] ? kinds[i - 1][1](m[i]) : m[i]); return link ? bound(t) : t; });
+    return oneOf(to).replace(/\$(\d)(~?)/g, (_, i, link) => { const t = String(NAMES[m[i]] || (kinds[i - 1][1] ? kinds[i - 1][1](m[i]) : m[i])); return link ? bound(t) : t; });
   if ((m = /^(\d+(?:\.|…) )(.+)$/.exec(text)) && !new RegExp(`^${SAN}$`).test(m[2])) { // "18… c5 loses a pawn": the number stays with its move
     const move = new RegExp(`^${SAN}`).exec(m[2]), rest = tr(m[2]);
     return move ? rest.replace(move[0], () => m[1] + move[0]) : m[1] + rest;

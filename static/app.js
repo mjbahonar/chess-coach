@@ -207,10 +207,18 @@ function scrollBack({ view, scroll }) {
   };
   step();
 }
+/** On a phone the menu is a row that scrolls: keep the chosen button in it. */
+function intoView(row, on) {
+  if (!on || row.scrollWidth <= row.clientWidth) return;
+  const a = row.getBoundingClientRect(), b = on.getBoundingClientRect();
+  if (b.left < a.left || b.right > a.right) row.scrollLeft += b.left + b.width / 2 - a.left - a.width / 2;
+}
+const railInView = () => intoView($(".rail"), $(".rail [data-view].on"));
 function show(view) {
   visit();
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("on", v.id === view));
   document.querySelectorAll(".rail [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === (view === "editor" ? "lab" : view)));
+  setTimeout(railInView);
   if (view === "games") loadGames();
   if (view === "mistakes") loadMistakes();
   if (view === "review") draw();
@@ -229,7 +237,7 @@ const saveSetting = (body) => api("/api/settings", "POST", body).catch(() => {})
 /** How the program looks: light or dark, its colours, the board and the pieces. The choices are attributes of <html>, which the style sheet reads. */
 const LOOKS = {
   mode: [["system", "System", "screen"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]],
-  colour: [["sage", "Sage"], ["blue", "Blue"], ["sand", "Sand"]],
+  colour: [["sage", "Sage"], ["blue", "Blue"], ["sand", "Sand"], ["mac", "macOS"]],
   board: [["theme", "Like the theme"], ["sage", "Sage"], ["blue", "Blue"], ["wood", "Wood"], ["grey", "Grey"]],
   pieces: [["staunty", "Staunty"], ["classic", "Classic"], ["modern", "Modern"]],
 };
@@ -2767,6 +2775,7 @@ function drawReport(r) {
   $("#c-reset").onclick = () => { Object.assign(card, start); loadReport(); };
   $("#c-tabs").replaceChildren(...TABS.map(([id, t]) => el("button", { class: card.tab === id ? "on" : "", role: "tab", ariaSelected: String(card.tab === id), onclick: () => { card.tab = id; drawReport(r); } }, t)));
   $("#c-tabs").hidden = !r.games;
+  intoView($("#c-tabs"), $("#c-tabs .on"));
   const seeTheme = (t) => { theme = t; $("#f-cls").value = ""; show("mistakes"); };
   /** Rows with a bar each. x: {name, value, text}; the longest bar fills the track. */
   const bars = (rows, open) => { const most = Math.max(...rows.map((x) => x.value), 0.0001);

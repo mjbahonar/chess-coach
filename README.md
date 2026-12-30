@@ -53,7 +53,7 @@ It runs in your browser on your own computer, with no account and no subscriptio
 
 The facts are the same with all three. Only the way of saying them changes.
 
-The app can be light, dark or follow your system. There are three theme colours, four boards and three sets of pieces. The whole app is available in English and Persian (right to left).
+The app can be light, dark or follow your system. There are four themes (one looks like macOS), four boards and three sets of pieces. The whole app is available in English and Persian (right to left).
 
 ## Install
 

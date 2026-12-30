@@ -40,7 +40,7 @@ BUILD = hashlib.sha256(b"".join(PAGES.values()) + b"".join(
 PACKAGES = {d.metadata["Name"]: d.version for d in metadata.distributions() if d.metadata["Name"] in ("chess", "backports.zstd")}
 MAX_BODY = 10 * 1024 * 1024
 MAX_GAMES = 200
-LOOKS = {"mode": ("system", "light", "dark"), "colour": ("sage", "blue", "sand"), "board": ("theme", "sage", "blue", "wood", "grey"),
+LOOKS = {"mode": ("system", "light", "dark"), "colour": ("sage", "blue", "sand", "mac"), "board": ("theme", "sage", "blue", "wood", "grey"),
          "pieces": ("staunty", "classic", "modern")}  # the first of each is the usual one
 SETTINGS = {*LOOKS, "theme", "hints", "lichess", "chesscom", "level", "count", "lang", "glide", "sound", "g_warn", "g_ahead", "g_clock", "g_talk", "g_turn", "g_who", "g_white", "g_black", "tone", "band", "later"}
 
