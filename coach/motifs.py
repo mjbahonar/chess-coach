@@ -16,8 +16,10 @@ KING, PAWN = chess.KING, chess.PAWN
 
 def exchange(board, sq):
     """Points the side to move wins by starting captures on `sq` (0 if none)."""
-    captures = list(board.generate_legal_captures(to_mask=chess.BB_SQUARES[sq]))
-    captures = [m for m in captures if m.to_square == sq and board.piece_type_at(sq)]
+    attackers = board.attackers_mask(board.turn, sq)
+    if not attackers or not board.piece_type_at(sq):  # most squares: nothing to work out
+        return 0
+    captures = [m for m in board.generate_legal_captures(attackers, chess.BB_SQUARES[sq]) if m.to_square == sq]
     if not captures:
         return 0
     move = min(captures, key=lambda m: VALUE[board.piece_type_at(m.from_square)] or 100)
